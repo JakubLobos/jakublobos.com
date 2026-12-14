@@ -22,7 +22,6 @@ const rawFacts = {
   en: [
     'Software Engineer',
     'Kraków, Poland',
-    'Building for people',
     'Sole frontend dev at two teams',
     'Mentor to interns',
     'Computer Science student',
@@ -31,7 +30,6 @@ const rawFacts = {
   pl: [
     'Software Engineer',
     'Kraków, Polska',
-    'Tworzę dla ludzi',
     'Jedyny frontendowiec w dwóch zespołach',
     'Mentor dla stażystów',
     'Student informatyki',
