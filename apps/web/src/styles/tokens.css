@@ -237,6 +237,9 @@
   --hero-city-bleed-top: 24px;
   --hero-city-bleed-bottom: 40px;
   --hero-city-blur: 1.6px;
+  /* Where the tallest roofs reach, as a share of the city canvas height (lib/paper-city/camera.ts). */
+  --hero-city-skyline: 0.48;
+  --hero-city-clearance: var(--space-16); /* minimum gap between the intro and the roofs */
   --duration-city-fade: 900ms;
   /* City materials and lines, read by scripts/paper-city.ts (accent roofs reuse --paint-*). */
   --city-paper: var(--color-surface);

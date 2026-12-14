@@ -13,17 +13,40 @@
 </script>
 
 <style>
-  /* Full viewport width behind the hero; the bottom fades out into the skill bands. */
+  /* Full viewport width behind the hero; the bottom fades out into the skill bands. The height is
+     fixed to the hero's, because the scene scales with the canvas height. */
   .city {
     position: absolute;
     z-index: -1;
     top: calc(var(--hero-city-bleed-top) * -1);
-    bottom: calc(var(--hero-city-bleed-bottom) * -1);
+    height: calc(100% + var(--hero-city-bleed-top) + var(--hero-city-bleed-bottom));
     left: 50%;
     width: 100vw;
     transform: translateX(-50%);
     pointer-events: none;
     mask-image: linear-gradient(to bottom, #000 84%, transparent);
+  }
+
+  /* Where the city would push its roofs into the hero's intro (short or narrow viewports), it
+     slides down so the skyline stays just below the text. The roofs reach --hero-city-skyline of the
+     canvas height. Browsers without anchor positioning keep the top above. */
+  @supports (top: anchor(--hero-intro bottom)) {
+    .city {
+      top: max(
+        calc(var(--hero-city-bleed-top) * -1),
+        calc(
+          anchor(--hero-intro bottom) + var(--hero-city-clearance) - var(--hero-city-skyline) *
+            (100% + var(--hero-city-bleed-top) + var(--hero-city-bleed-bottom))
+        )
+      );
+    }
+  }
+
+  /* On short viewports there is no room left under the intro for a city worth showing. */
+  @media (height < 640px) {
+    .city {
+      display: none;
+    }
   }
 
   paper-city {
