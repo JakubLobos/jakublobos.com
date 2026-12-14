@@ -14,8 +14,6 @@ export const CAMERA = {
   far: 400,
   /** Horizon height as a fraction of the canvas height, from the top. */
   horizon: 0.67,
-  swayX: 2.4,
-  swayPeriod: 44,
 } as const;
 
 const DIP =
@@ -36,12 +34,13 @@ const normalize = (a: Vec3): Vec3 => {
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 
-/** Writes the column-major view-projection matrix for time `t` (seconds) into `out`. */
-export function viewProjection(out: Float32Array, aspect: number, t: number): Float32Array {
-  const dx = CAMERA.swayX * Math.sin((t * Math.PI * 2) / CAMERA.swayPeriod);
-  const eye: Vec3 = [dx, CAMERA.height, CAMERA.distance];
-  const target: Vec3 = [dx * 0.6, CAMERA.height - Math.tan(DIP) * 100, CAMERA.distance - 100];
-  const z = normalize(sub(eye, target));
+// The camera is fixed: a sideways sway made the whole city drift left and right behind the text.
+const EYE: Vec3 = [0, CAMERA.height, CAMERA.distance];
+const TARGET: Vec3 = [0, CAMERA.height - Math.tan(DIP) * 100, CAMERA.distance - 100];
+
+/** Writes the column-major view-projection matrix into `out`. */
+export function viewProjection(out: Float32Array, aspect: number): Float32Array {
+  const z = normalize(sub(EYE, TARGET));
   const x = normalize(cross([0, 1, 0], z));
   const y = cross(z, x);
 
@@ -55,9 +54,9 @@ export function viewProjection(out: Float32Array, aspect: number, t: number): Fl
   const p14 = (2 * far * near) / (near - far);
 
   // view = [x y z | -eye·axes]; projection = perspective with the vertical shift in p9.
-  const tx = -dot(x, eye);
-  const ty = -dot(y, eye);
-  const tz = -dot(z, eye);
+  const tx = -dot(x, EYE);
+  const ty = -dot(y, EYE);
+  const tz = -dot(z, EYE);
   const cols: [number, number, number, number][] = [
     [x[0], y[0], z[0], 0],
     [x[1], y[1], z[1], 0],

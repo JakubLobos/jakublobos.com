@@ -16,7 +16,7 @@ import { CITY_LINE_TOKENS, CITY_MATERIAL_TOKENS, readColors } from '../lib/paper
 import { fillFragment, fillVertex, lineFragment, lineVertex } from '../lib/paper-city/shaders.ts';
 
 const MAX_PIXEL_RATIO = 1.5;
-/** After the intro the city only sways and drives, so 30 fps is plenty and halves the GPU work. */
+/** After the intro the city only drives and rebuilds, so 30 fps is plenty and halves the GPU work. */
 const IDLE_FRAME_MS = 1000 / 30;
 
 interface Program {
@@ -274,7 +274,7 @@ class PaperCity extends HTMLElement {
     // The line pass leaves depth writes off, and clear() honours the depth mask.
     gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    viewProjection(this.matrix, width / height, t);
+    viewProjection(this.matrix, width / height);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.stateTexture);
 
