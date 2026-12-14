@@ -8,11 +8,11 @@ export const hero = defineMessages({
   en: {
     title: 'Engineering centered around the user',
     intro: {
-      before: 'Specializing in ',
-      build: 'web application development',
+      before: 'Focusing on user-centered web applications, combining ',
+      build: 'frontend engineering',
       join: ' and ',
       design: 'interface design',
-      after: ' using modern web technologies.',
+      after: ' to make complex experiences feel simple and intuitive.',
     },
     contact: 'Reach me out',
     resume: 'Get my resume',
@@ -28,11 +28,11 @@ export const hero = defineMessages({
   pl: {
     title: 'Inżynieria z myślą o relacji z użytkownikiem',
     intro: {
-      before: 'Specjalizuję się w ',
-      build: 'tworzeniu aplikacji webowych',
+      before: 'Skupiam się na aplikacjach webowych projektowanych z myślą o użytkowniku, łącząc ',
+      build: 'inżynierię frontendu',
       join: ' i ',
-      design: 'projektowaniu interfejsów',
-      after: ' z użyciem nowoczesnych technologii webowych.',
+      design: 'projektowanie interfejsów',
+      after: ', aby nawet złożone doświadczenia były proste i intuicyjne.',
     },
     contact: 'Napisz do mnie',
     resume: 'Pobierz moje CV',
