@@ -45,7 +45,9 @@ test.describe('@resume download', () => {
       await page.getByRole('button', { name: 'Get my resume' }).click();
 
       await expect(page.getByText(text)).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Get my resume' })).toBeEnabled();
+      await expect(page.getByRole('button', { name: 'Get my resume' })).not.toHaveAttribute(
+        'aria-busy',
+      );
       expect(downloads).toEqual([]);
     });
   }
