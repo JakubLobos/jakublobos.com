@@ -1,0 +1,62 @@
+# Changelog
+
+The redesign to the "Skeuo" look lands on the `redesign` branch, one pull request per task. The orchestrator updates this file after every merge into `redesign`: what changed, the PR, what was removed, and the decisions and deviations from the prototype.
+
+## Unreleased: redesign
+
+### Decisions (owner, 2026-12-21)
+
+The prototype shows the look only; the current app stays the source of truth for behaviour.
+
+**Content**
+
+- The Projects section goes. Its links move into the experience chapters.
+- "Outside of work" with the photos stays, restyled, between Skills and Guestbook.
+- Experience uses the prototype's short texts: Archon (2026 to now), Vitresoft (2023 to 2026), Fundacja Peryskop, WSB-NLU.
+- Skills use one list on every screen size: the prototype's desktop list.
+- Removed with the old design: the marquee bands, logo, mascot, paint drips, paper city, side social links, and the hero paragraph.
+- The Polish arc title is "Inżynieria skupiona wokół użytkownika". The orchestrator drafts the rest of the Polish copy, and the final PR lists it for the owner's review.
+
+**Behaviour kept where the prototype differs**
+
+- The phone number stays behind the Turnstile check ("Show number"); the prototype's plain `tel:` link is not built.
+- The resume download keeps its Turnstile flow and status messages.
+- The contact form keeps its failure state, draft, copy-email links, privacy notice, and "Send another".
+- The cookie banner keeps the current, accurate wording.
+- The LinkedIn link comes from `content/profile.ts`.
+- External-link arrows are SVG icons, not "↗" glyphs.
+
+**Changes the prototype introduces**
+
+- Guestbook status shows inline where the quote is, instead of a dialog. All five review outcomes stay, as do loading, empty and error with retry, and resuming after a reload.
+- Guestbook colours: the API keeps its paint IDs (`red`, `coral`, `yellow`, `purple`, `violet`, `blue`). Only the colours and names shown in the UI change, so stored notes take the new colours.
+- Dark theme: follows the system setting by default. The header toggle stores the visitor's choice in the browser, which the privacy policy mentions. The contact section is always night.
+
+**Additions the prototype lacks**
+
+- Language switcher in the navigation pill (desktop) and in the menu (mobile).
+- Footer links to the privacy policy and cookie settings.
+- Privacy and 404 pages in the new style.
+- The favicon and the share image are redone after the redesign.
+
+**Animation**
+
+The prototype's look and motion stay; the technique changes. On 2026-12-21, with the CPU throttled 4×, the prototype ran at 5 to 17 fps. Two things caused it: the particle blob is shaded pixel by pixel in JavaScript, and the planet re-initialises on every update. A spike with the same physics drawn in WebGL looked the same and ran at 61 to 93 fps.
+
+The bar for every animated section, with the CPU throttled 4×: an average of at least 60 fps, and 95 % of frames under 20 ms.
+
+**Process**
+
+Implementers are Opus agents at medium effort, each in its own worktree. They open one PR per task to `redesign`; the orchestrator reviews and merges. The PR from `redesign` to `main` is left for the owner to merge.
+
+### Baseline before the redesign (`main` at 912b7fb)
+
+Checked on 2026-12-21 before any change:
+
+- `pnpm verify` passes: format, lint, typecheck, 957 unit tests (contracts 154, server 422, web 381), build, budgets (critical JS 18.0 of 35 KB, CSS 13.5 of 25 KB on `/pl`).
+- `pnpm test:e2e` passes locally on Chromium desktop, Chromium mobile and WebKit: 154 passed, 38 skipped by design (single-engine and real-send journeys).
+- CI on `main` is green for this commit.
+- Already failing: the Nightly workflow, every run since 2026-10-27.
+  - Stability job: the real-server guestbook journey hits the API's global cap of 20 notes an hour when repeated 5 times, and gets a 503.
+  - Firefox job: 2 failed and 3 flaky (CORS console errors, font downloads, focus).
+  - T01 fixes the stability job; Firefox is left for a separate fix.
