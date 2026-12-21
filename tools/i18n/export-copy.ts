@@ -13,7 +13,7 @@ import { experience } from '../../apps/web/src/content/experience.ts';
 import { marqueeFacts, marqueeTech } from '../../apps/web/src/content/marquee.ts';
 import { profile } from '../../apps/web/src/content/profile.ts';
 import { projects } from '../../apps/web/src/content/projects.ts';
-import { skillGroups } from '../../apps/web/src/content/skills.ts';
+import { skillRings } from '../../apps/web/src/content/skills.ts';
 import { common } from '../../apps/web/src/i18n/messages/common.ts';
 import { contactMessages } from '../../apps/web/src/i18n/messages/contact.ts';
 import { cookies } from '../../apps/web/src/i18n/messages/cookies.ts';
@@ -203,13 +203,13 @@ add(
   })),
 );
 add(
-  'Content: skill groups',
+  'Content: skills (translated names only)',
   'content/skills.ts',
-  skillGroups.map((group) => ({
-    key: `group.${group.label.en}`,
-    en: group.label.en,
-    pl: plain(group.label.pl),
-  })),
+  skillRings
+    .flat()
+    .flatMap((skill) =>
+      typeof skill === 'string' ? [] : [{ key: `skill.${skill.en}`, en: skill.en, pl: skill.pl }],
+    ),
 );
 add('Content: marquee', 'content/marquee.ts', [
   ...marqueeTech.map((tech, index) => ({ key: `tech[${index}]`, en: tech, pl: tech })),
