@@ -94,6 +94,28 @@
     0 -1px 1px light-dark(rgb(22 34 64 / 0.12), transparent),
     0 1px 1px light-dark(transparent, rgb(0 0 0 / 0.45)),
     0 0 10px light-dark(transparent, rgb(180 200 255 / 0.25));
+  /* The live (jelly) drop's SVG layer. Its body and bottom glow reuse the colours above. */
+  --drop-live-bleed: 30px;
+  --drop-glass-filter: blur(2px) saturate(1.8) brightness(1.05);
+  --drop-sheen: #fff;
+  --drop-blue-shadow: rgb(18 52 150 / 0.3);
+  --drop-blue-shadow-near: rgb(10 30 100 / 0.3);
+  --drop-blue-rim: rgb(4 22 92 / 0.48);
+  --drop-blue-edge: rgb(8 34 120 / 0.5);
+  --drop-blue-edge-inner: rgb(190 220 255 / 0.8);
+  --drop-blue-edge-pressed: rgb(170 205 255 / 0.7);
+  --drop-blue-pressed: rgb(2 14 60 / 0.2);
+  --drop-blue-pressed-inset: rgb(2 12 52 / 0.75);
+  --drop-blue-dent-shade: rgb(3 15 64);
+  --drop-clear-shadow: rgb(24 44 92 / 0.2);
+  --drop-clear-shadow-near: rgb(24 44 92 / 0.22);
+  --drop-clear-rim: rgb(44 74 136 / 0.2);
+  --drop-clear-edge: rgb(60 90 150 / 0.42);
+  --drop-clear-edge-inner: rgb(255 255 255 / 0.95);
+  --drop-clear-edge-pressed: rgb(255 255 255 / 0.95);
+  --drop-clear-pressed: rgb(30 50 100 / 0.07);
+  --drop-clear-pressed-inset: rgb(28 46 96 / 0.42);
+  --drop-clear-dent-shade: rgb(23 41 84);
   /* Sending: a flat pill; sent: a pale blue pill, the same in both themes. */
   --surface-drop-busy: light-dark(rgb(31 42 68 / 0.06), rgb(255 255 255 / 0.08));
   --drop-busy-rim: light-dark(rgb(31 42 68 / 0.18), rgb(255 255 255 / 0.18));
@@ -157,7 +179,34 @@
     inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.1),
     0 30px 60px -30px rgb(0 0 0 / 0.6);
 
-  /* Section backgrounds, top to bottom. Dark stars are added by T05. */
+  /* Star fields (components/decor/Stars.astro): the dark theme's sky, and the night sky of the
+     contact section in both themes. Tiled 1px dots, painted once. */
+  --star-sky-1: rgb(255 255 255 / 0.85);
+  --star-sky-2: rgb(255 255 255 / 0.6);
+  --star-sky-3: rgb(255 255 255 / 0.75);
+  --star-sky-4: rgb(255 255 255 / 0.5);
+  --stars-sky:
+    radial-gradient(1.3px 1.3px at 12% 18%, var(--star-sky-1), transparent) 0 0 / 240px 240px,
+    radial-gradient(1px 1px at 68% 42%, var(--star-sky-2), transparent) 0 0 / 310px 310px,
+    radial-gradient(1.4px 1.4px at 38% 76%, var(--star-sky-3), transparent) 0 0 / 370px 370px,
+    radial-gradient(1px 1px at 86% 12%, var(--star-sky-4), transparent) 0 0 / 190px 190px;
+  --star-night-1: rgb(255 255 255 / 0.9);
+  --star-night-2: rgb(255 255 255 / 0.7);
+  --star-night-3: rgb(255 255 255 / 0.85);
+  --star-night-4: rgb(255 255 255 / 0.6);
+  --star-night-5: rgb(255 255 255 / 0.5);
+  --stars-night:
+    radial-gradient(1.3px 1.3px at 12% 18%, var(--star-night-1), transparent) 0 0 / 240px 240px,
+    radial-gradient(1px 1px at 68% 42%, var(--star-night-2), transparent) 0 0 / 310px 310px,
+    radial-gradient(1.5px 1.5px at 38% 76%, var(--star-night-3), transparent) 0 0 / 370px 370px,
+    radial-gradient(1px 1px at 86% 12%, var(--star-night-4), transparent) 0 0 / 190px 190px,
+    radial-gradient(1px 1px at 52% 58%, var(--star-night-5), transparent) 0 0 / 280px 280px;
+
+  /* The prototype's grain: its SVG noise tile renders as this flat grey in Chromium (measured),
+     so the visible grain is none; only the overlay's slight lift of the sky remains. */
+  --grain-tone: rgb(189 189 189);
+
+  /* Section backgrounds, top to bottom. The dark stars are a separate layer (Stars.astro). */
   --gradient-sky: linear-gradient(
     180deg,
     light-dark(#a9c6ef, #070c1f) 0%,

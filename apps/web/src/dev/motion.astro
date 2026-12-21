@@ -1,7 +1,13 @@
 ---
 // Dev-only test bed for the blob engine (T04): every slot kind, the travelling blob, static
-// blobs, the theme and reduced motion. Also the page the fps probe scrolls through.
+// blobs, the theme and reduced motion. Below it, the sky decoration (T05) in three bands laid out
+// like the prototype's hero, guestbook and contact. Also the page the fps probes scroll through.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Clouds from '../components/decor/Clouds.astro';
+import Fog from '../components/decor/Fog.astro';
+import Grain from '../components/decor/Grain.astro';
+import Planet from '../components/decor/Planet.astro';
+import Stars from '../components/decor/Stars.astro';
 import Blob from '../components/motion/Blob.astro';
 import { SHAPE_KEYS, type ShapeKey } from '../lib/blob/shapes.ts';
 
@@ -75,6 +81,34 @@ const chapters: { key: string; features: ShapeKey[] }[] = [
       </div>
     </section>
   </main>
+
+  <div class="sky-demo" data-sky-demo>
+    <section class="band hero-band" data-band="hero">
+      <Stars variant="sky" />
+      <Grain />
+      <Fog layer="back" />
+      <div class="hero-stage">
+        <Planet placement="hero" />
+        <h2 class="title band-title">Hero sky</h2>
+      </div>
+      <Fog layer="front" />
+    </section>
+
+    <section class="band gb-band" data-band="guestbook">
+      <Stars variant="sky" />
+      <Clouds />
+      <h2 class="title band-title">Guestbook clouds</h2>
+    </section>
+
+    <section class="band night-band" data-band="night">
+      <div class="night-sky" data-scheme="night">
+        <Stars variant="night" />
+        <Stars variant="sky" />
+        <Planet placement="footer" />
+        <h2 class="title band-title">Night sky</h2>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
 
 <script>
@@ -231,6 +265,62 @@ const chapters: { key: string; features: ShapeKey[] }[] = [
     display: none;
   }
 
+  .sky-demo {
+    overflow-x: clip;
+  }
+
+  .band {
+    position: relative;
+    overflow: hidden;
+    color: var(--ink-primary);
+  }
+
+  .band-title {
+    position: relative;
+    text-align: center;
+  }
+
+  /* The prototype's hero sky: the viewport plus the 150px it reaches below the hero. */
+  .hero-band {
+    --stage-w: clamp(400px, min(100vw, calc((100svh - 88px) * 1.6)), 1440px);
+    height: calc(100svh + 150px);
+    background: var(--gradient-sky);
+  }
+
+  .hero-stage {
+    position: relative;
+    width: var(--stage-w);
+    aspect-ratio: 1000 / 520;
+    margin: calc(88px + clamp(32px, 8svh, 88px)) auto 0 calc(50% - var(--stage-w) / 2);
+  }
+
+  .hero-stage .band-title {
+    padding-top: 12%;
+  }
+
+  .hero-band :global(.fog-front) {
+    z-index: 1;
+  }
+
+  .gb-band {
+    display: grid;
+    place-items: center;
+    min-height: min(100svh, 980px);
+    background: var(--gradient-guestbook);
+  }
+
+  .night-band {
+    background: var(--gradient-contact);
+  }
+
+  .night-sky {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: max(100svh, 900px);
+    color: var(--ink-primary);
+  }
+
   @media (width < 760px) {
     .intro,
     .chapter,
@@ -249,6 +339,14 @@ const chapters: { key: string; features: ShapeKey[] }[] = [
     .feature {
       min-height: 0;
       padding: var(--space-48) 0;
+    }
+
+    .hero-band {
+      --stage-w: 150vw;
+    }
+
+    .hero-stage {
+      margin-top: calc(76px + max(150px, 24svh));
     }
   }
 </style>

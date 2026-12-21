@@ -1,18 +1,21 @@
 import { defineMessages } from '../t.ts';
 
-// PL is a draft for owner review (D-02).
+// PL is a draft for owner review.
 export const experience = defineMessages({
   en: {
-    // Already upper-cased: SectionHeading renders it as given.
-    eyebrow: 'EXPERIENCE',
-    title: 'My journey',
-    timeline: 'Experience timeline',
-    kind: { experience: 'EXPERIENCE', education: 'EDUCATION' },
+    title: 'Where I work',
+    lead: 'The products I build, and the parts of them I’m proudest of.',
+    link: {
+      webApp: 'Web app code',
+      uiLibrary: 'UI library code',
+    },
   },
   pl: {
-    eyebrow: 'DOŚWIADCZENIE',
-    title: 'Moja droga',
-    timeline: 'Oś czasu doświadczenia',
-    kind: { experience: 'DOŚWIADCZENIE', education: 'WYKSZTAŁCENIE' },
+    title: 'Gdzie pracuję',
+    lead: 'Produkty, które tworzę, i ich części, z których jestem najbardziej dumny.',
+    link: {
+      webApp: 'Kod aplikacji webowej',
+      uiLibrary: 'Kod biblioteki UI',
+    },
   },
 });
