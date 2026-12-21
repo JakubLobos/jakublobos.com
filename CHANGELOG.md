@@ -199,3 +199,15 @@ Checked on 2026-12-21 before any change:
 - Chip positions are computed at build time by `lib/skill-orbit.ts`, a pure helper with tests.
 - Rotation runs on CSS transforms only. It pauses off screen, through an IntersectionObserver flag, and stops under reduced motion.
 - Performance: p95 frame 8–15 ms with the CPU throttled 4×.
+
+#### T10: outside of work (#59)
+
+- The prototype has no such section. It is designed from the system, between Skills and Guestbook.
+- **Background:** a new `--gradient-outside` token that starts and ends on the Skills/Guestbook seam colour, so the seams are invisible in both themes.
+- **Text:** a `SectionHeading` with the owner's EN body, unchanged, as the lead.
+- **Photos:** three tilted prints in a 12-column grid, placed straight on the section background with no panel. Each is a `<figure>` with a mono place caption. The responsive AVIF/WebP pipeline is kept, with corrected `sizes`.
+- **Motion:** a 6 px hover lift on fine pointers only, and nothing under reduced motion.
+- Left for T14:
+  - add `--gradient-outside` to `e2e/contrast.spec.ts`;
+  - export the captions in `tools/i18n/export-copy.ts`;
+  - replace " - " with an en dash in the PL body.
