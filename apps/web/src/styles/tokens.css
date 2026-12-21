@@ -94,6 +94,28 @@
     0 -1px 1px light-dark(rgb(22 34 64 / 0.12), transparent),
     0 1px 1px light-dark(transparent, rgb(0 0 0 / 0.45)),
     0 0 10px light-dark(transparent, rgb(180 200 255 / 0.25));
+  /* The live (jelly) drop's SVG layer. Its body and bottom glow reuse the colours above. */
+  --drop-live-bleed: 30px;
+  --drop-glass-filter: blur(2px) saturate(1.8) brightness(1.05);
+  --drop-sheen: #fff;
+  --drop-blue-shadow: rgb(18 52 150 / 0.3);
+  --drop-blue-shadow-near: rgb(10 30 100 / 0.3);
+  --drop-blue-rim: rgb(4 22 92 / 0.48);
+  --drop-blue-edge: rgb(8 34 120 / 0.5);
+  --drop-blue-edge-inner: rgb(190 220 255 / 0.8);
+  --drop-blue-edge-pressed: rgb(170 205 255 / 0.7);
+  --drop-blue-pressed: rgb(2 14 60 / 0.2);
+  --drop-blue-pressed-inset: rgb(2 12 52 / 0.75);
+  --drop-blue-dent-shade: rgb(3 15 64);
+  --drop-clear-shadow: rgb(24 44 92 / 0.2);
+  --drop-clear-shadow-near: rgb(24 44 92 / 0.22);
+  --drop-clear-rim: rgb(44 74 136 / 0.2);
+  --drop-clear-edge: rgb(60 90 150 / 0.42);
+  --drop-clear-edge-inner: rgb(255 255 255 / 0.95);
+  --drop-clear-edge-pressed: rgb(255 255 255 / 0.95);
+  --drop-clear-pressed: rgb(30 50 100 / 0.07);
+  --drop-clear-pressed-inset: rgb(28 46 96 / 0.42);
+  --drop-clear-dent-shade: rgb(23 41 84);
   /* Sending: a flat pill; sent: a pale blue pill, the same in both themes. */
   --surface-drop-busy: light-dark(rgb(31 42 68 / 0.06), rgb(255 255 255 / 0.08));
   --drop-busy-rim: light-dark(rgb(31 42 68 / 0.18), rgb(255 255 255 / 0.18));
