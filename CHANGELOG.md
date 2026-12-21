@@ -68,3 +68,17 @@ Checked on 2026-12-21 before any change:
 - Transitive `vite` 8.3.5 → 8.3.8 in `pnpm-lock.yaml` for the critical advisory GHSA-p4f5-76q4-ffq7. That advisory made the CI `audit` job fail on every branch.
 - `rolldown` stays at 1.2.18: 1.2.19 pulls a beta `@emnapi/runtime` that breaks `astro check`.
 - Left for T14: moderate and low findings in `astro` (≤ 7.4.6, needs an Astro upgrade), `css-what` and `semver`.
+
+#### T01: E2E safety net (#49)
+
+- Nightly stability fixed: the real-server guestbook journey runs once per invocation (`repeatEachIndex`), so `--repeat-each=5` no longer hits the API's global cap of 20 notes an hour. Server limits are unchanged.
+- New flow coverage:
+  - resume download: success, 429 and 503, against a generated fixture PDF in the e2e temp dir;
+  - copy email (Chromium only, where Playwright grants clipboard permissions);
+  - contact draft across a reload, and after "Send another";
+  - guestbook review status resumed after a reload.
+- Looks are no longer tested:
+  - removed: the guestbook "keeps its height" test, and the privacy page's "readable measure" and "no overflow" checks;
+  - replaced: inline tint `style` checks, now done through a new `data-paint` hook on the quote and echo; class selectors (`.panel-static`) and pixel positions (`toBeInViewport`).
+- Still look-based, adapted by later tasks: `contrast.spec.ts` (T02) and `motion.spec.ts` (T06).
+- Follow-up for T14: `docs/testing.md` §4 still lists the deleted height check.
