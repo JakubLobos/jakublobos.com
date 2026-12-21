@@ -2,10 +2,11 @@
 import type { Locale } from '../../i18n/locales.ts';
 import { common } from '../../i18n/messages/common.ts';
 import { nav } from '../../i18n/messages/nav.ts';
-import ChromeButton from '../ui/ChromeButton.astro';
+import { navHref } from '../../lib/nav.ts';
+import GlassCard from '../ui/GlassCard.astro';
+import Icon from '../ui/Icon.astro';
 import DesktopNav from './DesktopNav.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
-import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
@@ -15,38 +16,42 @@ interface Props {
 }
 
 const { locale, path } = Astro.props;
+const m = common(locale);
 ---
 
 <header data-site-header>
-  <Logo locale={locale} {path} />
-  <div class="actions">
-    <div class="end capsule">
+  {path !== '/' && (
+    <a class="home" href={navHref(locale, path)}>
+      {m.siteName}
+    </a>
+  )}
+  <div class="pill" data-nav-pill>
+    {/* The glass fades in behind the pill once the page scrolls (data-solid). */}
+    <GlassCard class="pill-glass" shape="pill" pad="none" aria-hidden="true" />
+    <div class="wide">
       <DesktopNav locale={locale} {path} />
       <span class="divider" aria-hidden="true"></span>
       <LanguageSwitcher locale={locale} {path} />
     </div>
     <ThemeToggle {locale} />
-    <div class="menu-trigger">
-      <ChromeButton
-        icon="menu"
-        ariaLabel={nav(locale).openMenu}
-        aria-haspopup="dialog"
-        aria-controls="mobile-menu"
-        aria-expanded="false"
-        data-menu-trigger
-      >
-        {common(locale).menu}
-      </ChromeButton>
-    </div>
+    <button
+      type="button"
+      class="burger chip-button"
+      aria-label={nav(locale).openMenu}
+      aria-haspopup="dialog"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      data-menu-trigger
+    >
+      <Icon name="menu" />
+      {m.menu}
+    </button>
   </div>
 </header>
 
 <script>
-  // D-16: the mobile header turns translucent once the page has scrolled (see the D-16 block below).
-  const header = document.querySelector('[data-site-header]');
-  const sync = () => {
-    if (header) header.toggleAttribute('data-scrolled', window.scrollY > 8);
-  };
+  const pill = document.querySelector('[data-nav-pill]');
+  const sync = () => pill?.toggleAttribute('data-solid', window.scrollY > 24);
   window.addEventListener('scroll', sync, { passive: true });
   sync();
 </script>
@@ -56,60 +61,104 @@ const { locale, path } = Astro.props;
     position: sticky;
     top: 0;
     z-index: var(--z-header);
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: var(--space-24);
-    padding: var(--header-pad);
+    gap: var(--space-16);
+    padding: var(--space-18) var(--space-40) var(--space-10);
+    /* Only the controls take clicks; the rest of the bar lets the page through. */
+    pointer-events: none;
   }
 
-  /* One paper capsule for the navigation and the switcher, so the links stay legible over the
-     hero's city and over content scrolling under the transparent header (D-38). */
-  .end {
+  .home,
+  .pill {
+    pointer-events: auto;
+  }
+
+  .home {
+    grid-column: 1;
+    justify-self: start;
+    font-family: var(--font-display);
+    font-size: var(--type-aside);
+    line-height: var(--leading-aside);
+    color: var(--ink-primary);
+  }
+
+  .home:hover {
+    color: var(--accent);
+  }
+
+  .pill {
+    grid-column: 2;
+    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--space-12);
-    padding: var(--space-4) var(--space-6);
+    gap: var(--space-4);
+    padding: var(--space-6);
+  }
+
+  .pill > :global(.pill-glass) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+  }
+
+  .pill:global([data-solid]) > :global(.pill-glass) {
+    opacity: 1;
+  }
+
+  .wide {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
   }
 
   .divider {
     flex: none;
     width: var(--border-hairline);
     height: var(--space-16);
-    background: var(--color-line-strong);
+    margin-inline: var(--space-4);
+    background: var(--line-default);
   }
 
-  /* Keeps the theme toggle (T02) beside the capsule on desktop and the Menu button on mobile. */
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-8);
-  }
-
-  .menu-trigger {
+  .burger {
     display: none;
   }
 
   @media (width < 760px) {
-    .end {
+    header {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-12) var(--space-14) var(--space-10);
+    }
+
+    .pill {
+      margin-left: auto;
+    }
+
+    .wide {
       display: none;
     }
 
-    .menu-trigger {
-      display: block;
+    .burger {
+      display: inline-flex;
     }
   }
 
-  /* D-16: mobile only. Desktop stays transparent as designed. */
-  @media (width < 760px) {
-    header {
-      border-bottom: var(--border-hairline) solid transparent;
+  @media (prefers-reduced-motion: no-preference) {
+    .pill > :global(.pill-glass) {
+      transition: opacity var(--duration-surface) var(--ease-standard);
     }
 
-    header:global([data-scrolled]) {
-      background: color-mix(in srgb, var(--color-bg) 90%, transparent);
-      border-bottom-color: var(--color-line);
-      backdrop-filter: blur(6px);
+    .home {
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .pill > :global(.pill-glass) {
+      opacity: 1;
     }
   }
 </style>

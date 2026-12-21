@@ -23,7 +23,6 @@ class MobileMenuElement extends HTMLElement {
         dialog.showModal();
         root.dataset.menuOpen = '';
         trigger.setAttribute('aria-expanded', 'true');
-        // Start on Close rather than the logo, the dialog's first focusable element.
         dialog.querySelector<HTMLElement>('[data-menu-close]')?.focus();
       },
       { signal },
@@ -60,7 +59,7 @@ class MobileMenuElement extends HTMLElement {
       () => {
         delete root.dataset.menuOpen;
         trigger.setAttribute('aria-expanded', 'false');
-        // After a resize the Menu button is hidden; the logo is the visible stand-in.
+        // After a resize the Menu button is hidden; the first header link stands in.
         const target = trigger.checkVisibility()
           ? trigger
           : document.querySelector<HTMLElement>('[data-site-header] a[href]');

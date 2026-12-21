@@ -10,7 +10,6 @@ import { registerHooks } from 'node:module';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { experience } from '../../apps/web/src/content/experience.ts';
-import { marqueeFacts, marqueeTech } from '../../apps/web/src/content/marquee.ts';
 import { profile } from '../../apps/web/src/content/profile.ts';
 import { projects } from '../../apps/web/src/content/projects.ts';
 import { skillGroups } from '../../apps/web/src/content/skills.ts';
@@ -22,7 +21,6 @@ import { experience as experienceMessages } from '../../apps/web/src/i18n/messag
 import { footer } from '../../apps/web/src/i18n/messages/footer.ts';
 import { guestbook } from '../../apps/web/src/i18n/messages/guestbook.ts';
 import { hero } from '../../apps/web/src/i18n/messages/hero.ts';
-import { marquee } from '../../apps/web/src/i18n/messages/marquee.ts';
 import { nav } from '../../apps/web/src/i18n/messages/nav.ts';
 import { notFound } from '../../apps/web/src/i18n/messages/not-found.ts';
 import { outsideMessages } from '../../apps/web/src/i18n/messages/outside.ts';
@@ -154,7 +152,6 @@ function add(name: string, source: string, pairs: Pair[]): void {
 add('Common', 'i18n/messages/common.ts', fromMessages('common', common));
 add('Navigation', 'i18n/messages/nav.ts', fromMessages('nav', nav));
 add('Hero', 'i18n/messages/hero.ts', fromMessages('hero', hero));
-add('Marquee labels', 'i18n/messages/marquee.ts', fromMessages('marquee', marquee));
 add('Projects labels', 'i18n/messages/projects.ts', fromMessages('projects', projectsMessages));
 add('Outside labels', 'i18n/messages/outside.ts', fromMessages('outside', outsideMessages));
 add('Skills labels', 'i18n/messages/skills.ts', fromMessages('skills', skillsMessages));
@@ -211,13 +208,6 @@ add(
     pl: plain(group.label.pl),
   })),
 );
-add('Content: marquee', 'content/marquee.ts', [
-  ...marqueeTech.map((tech, index) => ({ key: `tech[${index}]`, en: tech, pl: tech })),
-  ...pairUp('marquee facts', marqueeFacts.en, marqueeFacts.pl).map((pair) => ({
-    ...pair,
-    key: `facts${pair.key}`,
-  })),
-]);
 add('Content: profile', 'content/profile.ts', [
   { key: 'role', en: profile.role.en, pl: profile.role.pl },
   { key: 'languages', en: profile.languages.en, pl: plain(profile.languages.pl) },
@@ -251,10 +241,7 @@ for (const area of areas) {
     if (pair.en !== pair.pl || pair.en.trim() === '') continue;
     const lastSegment = pair.key.split('.').pop() ?? '';
     const allowed =
-      WHITELIST.has(pair.en) ||
-      WHITELIST_PATTERN.test(pair.en) ||
-      (area.name === 'Content: marquee' && pair.key.startsWith('tech')) ||
-      lastSegment === 'domain';
+      WHITELIST.has(pair.en) || WHITELIST_PATTERN.test(pair.en) || lastSegment === 'domain';
     identical.push({ area: area.name, pair, allowed });
   }
 }

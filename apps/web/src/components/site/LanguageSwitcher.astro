@@ -1,6 +1,6 @@
 ---
 // Plain links through the Worker's /set-language endpoint, so it works without JS (ADR-0007).
-// The size follows `--switcher-size` (12 px in the mobile menu); the default is the nav's caption size.
+// The menu raises the targets with `--switcher-h`; the default matches the nav pill's links.
 import { alternatePath, LOCALES, type Locale } from '../../i18n/locales.ts';
 import { nav } from '../../i18n/messages/nav.ts';
 
@@ -47,35 +47,39 @@ const m = nav(locale);
     display: flex;
     align-items: center;
     font-family: var(--font-mono);
-    font-size: var(--switcher-size, var(--text-caption));
+    font-size: var(--type-label);
     letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
   }
 
   .item {
-    padding: var(--nav-pill-y) var(--nav-pill-x-compact);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--switcher-h, var(--control-icon-size));
+    padding: 0 var(--space-8);
     border-radius: var(--radius-pill);
-    color: var(--color-text-muted);
+    color: var(--ink-label);
   }
 
   .item[aria-current='true'] {
-    color: var(--color-ink);
-    text-decoration: underline var(--border-thick) var(--color-ink);
+    color: var(--ink-primary);
+    text-decoration: underline var(--border-hairline);
     text-underline-offset: var(--space-4);
   }
 
   a.item:hover {
-    color: var(--color-ink);
-    background: var(--color-hover);
+    color: var(--ink-primary);
+    background: var(--line-faint);
   }
 
   .sep {
-    color: var(--color-line-strong);
+    color: var(--ink-faint);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .item {
-      transition: background var(--duration-hover) var(--ease-standard);
+      transition:
+        color var(--duration-fast) var(--ease-standard),
+        background var(--duration-fast) var(--ease-standard);
     }
   }
 </style>

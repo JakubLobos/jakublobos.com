@@ -5,7 +5,6 @@ test.use({ reducedMotion: 'reduce', locale: 'en-US' });
 
 const SECTIONS = [
   { id: 'experience', name: 'Experience' },
-  { id: 'projects', name: 'Projects' },
   { id: 'skills', name: 'Skills' },
   { id: 'guestbook', name: 'Guestbook' },
   { id: 'contact', name: 'Contact' },
@@ -28,6 +27,33 @@ test.describe('@nav desktop', () => {
       await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
       await expect(page.locator(`#${id}`), `#${id} is scrolled into view`).toBeInViewport();
     }
+  });
+
+  test('the pill holds the links, the language switcher and the theme toggle', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'the pill shows the menu button on narrow screens');
+    await page.goto('/');
+    const header = page.locator('header');
+    await expect(header.getByRole('link', { name: 'Projects' })).toHaveCount(0);
+    await expect(header.getByRole('group', { name: 'Language' })).toBeVisible();
+    await expect(header.getByRole('button', { name: /theme/i })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Open menu' })).toBeHidden();
+    // No home link on the home page; the subpages get one.
+    await expect(header.getByRole('link', { name: 'Jakub Łobos' })).toHaveCount(0);
+
+    await page.goto('/privacy');
+    await header.getByRole('link', { name: 'Jakub Łobos' }).click();
+    await expect(page).toHaveURL('/');
+  });
+
+  test('subpage nav links lead to the home sections', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the desktop nav is replaced by the menu on narrow screens');
+    await page.goto('/privacy');
+    await page.locator('scroll-spy').getByRole('link', { name: 'Guestbook', exact: true }).click();
+    await expect(page).toHaveURL(/\/#guestbook$/);
+    await expect(page.locator('#guestbook')).toBeInViewport();
   });
 });
 
@@ -73,10 +99,30 @@ test.describe('@nav mobile menu', () => {
   test('a link click closes the menu and goes to the section', async ({ page }) => {
     await trigger(page).click();
     await dialog(page)
-      .getByRole('link', { name: /Projects/ })
+      .getByRole('link', { name: /Skills/ })
       .click();
     await expect(dialog(page)).toBeHidden();
-    await expect(page).toHaveURL(/#projects$/);
+    await expect(page).toHaveURL(/#skills$/);
     await expect(page.locator('html')).not.toHaveAttribute('data-menu-open', '');
+  });
+
+  test('the theme toggle sits beside the menu button; the language switcher is in the menu', async ({
+    page,
+  }) => {
+    await expect(page.locator('header').getByRole('button', { name: /theme/i })).toBeVisible();
+    await expect(page.locator('header').getByRole('group', { name: 'Language' })).toBeHidden();
+    await trigger(page).click();
+    await dialog(page).getByRole('link', { name: /PL/ }).click();
+    await expect(page).toHaveURL('/pl');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
+  });
+
+  test('the cookie banner hides while the menu is open', async ({ page }) => {
+    const banner = page.getByRole('region', { name: 'Cookie consent' });
+    await expect(banner).toBeVisible();
+    await trigger(page).click();
+    await expect(banner).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(banner).toBeVisible();
   });
 });
