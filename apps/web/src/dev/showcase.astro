@@ -66,12 +66,139 @@ const spaces = [2, 4, 6, 8, 10, 12, 14, 16, 20, 22, 24, 28, 32, 36, 40, 48, 56, 
 const radii = ['sm', 'md', 'lg', 'drip', 'sketch'].map((n) => `--radius-${n}`);
 const quote = 'Zażółć gęślą jaźń, a quote that spans several lines of text in the guestbook';
 const shadows = ['card', 'dialog', 'thumb'].map((n) => `--shadow-${n}`);
+
+// Skeuo tokens (T02). The header toggle switches the theme; the night panel is dark in both.
+const inks = ['primary', 'body', 'subtle', 'label', 'strong', 'faint', 'danger'].map(
+  (n) => `--ink-${n}`,
+);
+const lines = ['faint', 'subtle', 'default', 'strong'].map((n) => `--line-${n}`);
+const plainColours = ['--surface-page', '--accent', '--focus-color', '--glow-warm', '--glow-cool'];
+const typeScale = [
+  ['display-xl', 'serif'],
+  ['quote', 'serif-italic'],
+  ['display', 'serif'],
+  ['section', 'serif'],
+  ['chapter', 'serif'],
+  ['menu', 'serif'],
+  ['prompt', 'serif'],
+  ['feature', 'serif'],
+  ['aside-lg', 'serif-italic'],
+  ['aside', 'serif-italic'],
+  ['lead', 'sans'],
+  ['body', 'sans'],
+  ['small', 'sans'],
+  ['nav', 'sans'],
+  ['caption', 'sans'],
+  ['label', 'mono'],
+  ['micro', 'mono'],
+  ['hero-caption', 'mono'],
+].map(([name, family]) => ({ token: `--type-${name}`, family }));
+const skeuoRadii = ['pill', 'round', 'panel', 'field-multiline', 'dialog'].map(
+  (n) => `--radius-${n}`,
+);
+const glasses = ['glass', 'field', 'chip'];
+const gradients = [
+  'sky',
+  'floor',
+  'intro',
+  'experience',
+  'skills',
+  'guestbook',
+  'contact',
+  'menu',
+].map((n) => `--gradient-${n}`);
 ---
 
 <BaseLayout locale="en" seoKey="home" path="/__showcase">
   <main class="container showcase">
     <h1 class="display">Token showcase</h1>
     <p class="note">Dev only. Not part of the production build.</p>
+
+    <section class="tk" aria-labelledby="tk-title">
+      <h2 id="tk-title" class="tk-title">
+        Tokens
+      </h2>
+      <p class="tk-note">
+        Skeuo tokens (tokens.css). Switch the theme with the header toggle; the night panel stays
+        dark in both themes.
+      </p>
+
+      <h3 class="tk-h">Text roles on the page</h3>
+      <div class="tk-inks">
+        {inks.map((t) => (
+          <p class="tk-ink" data-token={t} data-prop="color">
+            <code>{t}</code> Zażółć gęślą jaźń
+          </p>
+        ))}
+        <p class="tk-ink" data-token="--accent" data-prop="color">
+          <code>--accent</code> Zażółć gęślą jaźń
+        </p>
+      </div>
+
+      <h3 class="tk-h">Colours and lines</h3>
+      <ul class="tk-swatches">
+        {[...plainColours, ...lines].map((t) => (
+          <li>
+            <span class="tk-swatch" data-token={t} data-prop="background"></span>
+            <code>{t}</code>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="tk-h">Type scale</h3>
+      {typeScale.map(({ token, family }) => (
+        <p class="tk-type" data-family={family} data-token={token} data-prop="font-size">
+          <code>{token}</code> Łobos: żółć
+        </p>
+      ))}
+
+      <h3 class="tk-h">Radii</h3>
+      <ul class="tk-swatches">
+        {skeuoRadii.map((t) => (
+          <li>
+            <span class="tk-shape" data-token={t} data-prop="border-radius"></span>
+            <code>{t}</code>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="tk-h">Glass surfaces over the sky</h3>
+      <div class="tk-backdrop">
+        {glasses.map((name) => (
+          <div class="tk-glass" data-kind={name}>
+            <code>{name}</code>
+            <span class="tk-ink-body">Zażółć gęślą jaźń</span>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="tk-h">Night scope</h3>
+      <div class="tk-night" data-scheme="night">
+        {inks.map((t) => (
+          <p class="tk-ink" data-token={t} data-prop="color">
+            <code>{t}</code> Zażółć gęślą jaźń
+          </p>
+        ))}
+        <div class="tk-glass" data-kind="night">
+          <code>night glass</code>
+          <span class="tk-ink-body">Zażółć gęślą jaźń</span>
+        </div>
+        <div class="tk-glass" data-kind="field">
+          <code>field</code>
+          <span class="tk-ink-body">Zażółć gęślą jaźń</span>
+        </div>
+      </div>
+
+      <h3 class="tk-h">Section gradients</h3>
+      <ul class="tk-gradients">
+        {gradients.map((t) => (
+          <li>
+            <span class="tk-strip" data-token={t} data-prop="background"></span>
+            <code>{t}</code>
+          </li>
+        ))}
+      </ul>
+    </section>
 
     <h2>Fonts and Polish glyphs</h2>
     <p class="f-display">JAKUB ŁOBOS ŁÓDŹ</p>
@@ -397,6 +524,159 @@ const shadows = ['card', 'dialog', 'thumb'].map((n) => `--shadow-${n}`);
 </script>
 
 <style>
+  /* Tokens section (T02): only Skeuo tokens, so it reads the same as the prototype per theme. */
+  .tk {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-top: var(--space-40);
+    color: var(--ink-primary);
+  }
+  .tk-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-section);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-snug);
+    color: var(--ink-primary);
+  }
+  .tk-note {
+    margin: 0;
+    font-size: var(--type-lead);
+    color: var(--ink-body);
+  }
+  .tk-h {
+    margin: var(--space-24) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--type-label);
+    font-weight: var(--weight-regular);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--ink-label);
+  }
+  .tk code {
+    margin-right: var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--type-micro);
+    letter-spacing: var(--tracking-label);
+  }
+  .tk-inks {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .tk-ink {
+    margin: 0;
+    font-size: var(--type-body);
+    line-height: var(--leading-ui);
+  }
+  .tk-swatches,
+  .tk-gradients {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tk-swatch,
+  .tk-shape {
+    display: block;
+    height: var(--space-48);
+    border: var(--border-hairline) solid var(--line-default);
+  }
+  .tk-swatch {
+    border-radius: var(--radius-panel);
+  }
+  .tk-shape {
+    background: var(--surface-chip);
+    box-shadow: var(--shadow-chip);
+  }
+  .tk-type {
+    margin: 0;
+    overflow-wrap: anywhere;
+    line-height: var(--leading-snug);
+  }
+  .tk-type code {
+    font-size: var(--type-micro);
+  }
+  .tk-type[data-family='serif'],
+  .tk-type[data-family='serif-italic'] {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-snug);
+  }
+  .tk-type[data-family='serif-italic'] {
+    font-style: italic;
+    color: var(--ink-subtle);
+  }
+  .tk-type[data-family='sans'] {
+    font-family: var(--font-body);
+    line-height: var(--leading-text);
+    color: var(--ink-body);
+  }
+  .tk-type[data-family='mono'] {
+    font-family: var(--font-mono);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--ink-label);
+  }
+  .tk-backdrop,
+  .tk-night {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-24);
+    padding: var(--space-40) var(--space-24);
+    border-radius: var(--radius-panel);
+  }
+  .tk-backdrop {
+    background: var(--gradient-sky);
+  }
+  .tk-night {
+    flex-direction: column;
+    gap: var(--space-8);
+    background: var(--surface-page);
+    color: var(--ink-primary);
+  }
+  .tk-glass {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 200px;
+    padding: var(--space-24);
+    border-radius: var(--radius-panel);
+  }
+  .tk-glass[data-kind='glass'] {
+    background: var(--surface-glass);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: var(--glass-blur);
+  }
+  .tk-glass[data-kind='field'] {
+    border-radius: var(--radius-pill);
+    background: var(--surface-field);
+    box-shadow: var(--shadow-field);
+    backdrop-filter: var(--field-blur);
+  }
+  .tk-glass[data-kind='chip'] {
+    border-radius: var(--radius-pill);
+    background: var(--surface-chip);
+    box-shadow: var(--shadow-chip);
+  }
+  .tk-glass[data-kind='night'] {
+    background: var(--surface-night-glass);
+    box-shadow: var(--shadow-night-glass);
+    backdrop-filter: var(--glass-blur);
+  }
+  .tk-ink-body {
+    font-size: var(--type-small);
+    color: var(--ink-body);
+  }
+  .tk-strip {
+    display: block;
+    height: 180px;
+    border: var(--border-hairline) solid var(--line-default);
+    border-radius: var(--radius-panel);
+  }
+
   .showcase {
     padding-block: var(--space-48);
   }
