@@ -101,3 +101,20 @@ Checked on 2026-12-21 before any change:
   - dark `--ink-label` and `--ink-subtle` alpha 0.66 and 0.68.
 - Temporary: in dark mode the old components (logo, capsules, paper city) look wrong until their views are redesigned.
 - Left for T14: `legacy-tokens.css`, `tools/fonts/`, `subset-font`, the old focus offset and grid, and a stale comment in `tools/check-budgets.mjs`.
+
+#### T03: base components and paint palette (#52)
+
+- `ui/Button.astro` is the "drop" pill, restyled in place:
+  - variants: `primary` (blue drop) and `secondary` (clear drop);
+  - faces: hover, press, focus, sending (`data-busy`) and sent (`data-done`), plus icon-only;
+  - `data-drop` is the hook for the jelly motion (T05b).
+- `ui/TypingField.astro` and `contact/FormField.astro` are glass pills with a mono tag label, a counter slot and an error state. The typing mirror is unchanged.
+- New `ui/GlassCard.astro` (tones `glass` and `night`), `ui/Icon.astro` (13 typed icons) and a shared `.mono-label` utility. `ui/SectionHeading.astro` gets eyebrow, lead, aside and size variants.
+- Paints: API ids are unchanged, and the UI names follow the prototype.
+  - Mapping: blue → Sky, violet → Lavender, coral → Peach, red → Blush, yellow → Mint, purple → Ink.
+  - The picker follows the prototype's order and preselects Peach. Text-safe variants pass AA on the guestbook gradient.
+- Deviations from the prototype:
+  - **Visible labels.** Fields show the mono tag as a visible label. The prototype's markup uses placeholder-only fields, but its CSS has the tag style, and visible labels keep the forms accessible.
+  - **Darker blue drop.** The blue drop is deeper so its white label passes AA (the prototype's is 3.4:1).
+  - **Label font.** The drop label is Poppins 500, as the prototype's own override sets it.
+- Left for T14: `CheckIcon.astro`, `ExternalLinkIcon.astro`, `ChromeButton.astro` (after T06), the legacy paint tokens and `PAINT_ORDER`.
