@@ -1,9 +1,4 @@
-/**
- * Picks the feature in view of each experience chapter: the last one whose centre has passed 62 %
- * of the viewport height (the prototype's line). The chapter's stage slot takes that feature's
- * shape; CSS fades the other features. Before the first feature passes, the stage shows the plain
- * blob.
- */
+// Each chapter's stage takes the shape of its last feature past the 62 % line, as in the prototype.
 interface Chapter {
   slot: HTMLElement | null;
   features: readonly HTMLElement[];
@@ -33,8 +28,7 @@ if (section) {
     chapter.slot?.setAttribute('data-active', chapter.features[active]?.dataset.feature ?? 'blob');
   };
 
-  // The root reaches far above the viewport and ends at the 62 % line, so "half of the feature
-  // is inside the root" means "its centre has passed the line", with no layout reads.
+  // The root ends at the 62 % line, so ratio >= 0.5 means the feature's centre has passed it.
   const observer = new IntersectionObserver(
     (entries) => {
       const changed = new Set<Chapter>();

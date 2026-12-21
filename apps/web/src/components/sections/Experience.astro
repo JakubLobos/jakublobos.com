@@ -312,8 +312,14 @@ const chapters = experience.map((chapter, i) => ({
       color: LinkText;
       text-decoration-color: currentColor;
     }
+  }
 
-    /* Faded text would lose its system colour contrast. */
+  /* Faded text is about 1.6:1: never for focused content, higher contrast or system colours. */
+  .experience:global([data-enhanced]) .feature:focus-within {
+    opacity: 1;
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
     .experience:global([data-enhanced]) .feature:not(:global([data-current])) {
       opacity: 1;
     }

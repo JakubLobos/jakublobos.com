@@ -61,6 +61,26 @@ test.describe('@experience chapters', () => {
       });
     await expect(stage).toHaveAttribute('data-active', 'shop');
   });
+
+  test('a focused link is never faded', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium-desktop', 'features only fade on desktop');
+    await gotoLocale(page, 'en');
+    // The chat feature is in view, so the UI library feature below it is faded.
+    await page
+      .getByRole('heading', { level: 4, name: 'Real-time support chat' })
+      .locator('..')
+      .evaluate((feature) => {
+        feature.scrollIntoView({ block: 'center' });
+      });
+    const link = page.getByRole('link', { name: 'Web app code', exact: true });
+    const feature = page.locator('#experience [data-feature="match"]');
+    await expect(feature).not.toHaveAttribute('data-current');
+    await link.evaluate((el) => {
+      el.focus({ preventScroll: true });
+    });
+    await expect(link).toBeFocused();
+    await expect(feature).toHaveCSS('opacity', '1');
+  });
 });
 
 // Without JavaScript the fixtures' page guards cannot run, so this uses the plain test.
