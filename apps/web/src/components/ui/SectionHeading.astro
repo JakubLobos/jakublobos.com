@@ -1,33 +1,53 @@
 ---
-// The only section heading (design-system §3.5). `eyebrow` is the localized label, already
-// upper-cased in the message data, so the copy is exact per locale (no CSS text-transform).
+// `eyebrow` is upper-cased in the messages (no text-transform), so Polish copy stays exact.
 interface Props {
-  index: string;
-  eyebrow: string;
   title: string;
   as?: 'h1' | 'h2' | 'h3';
+  id?: string;
+  eyebrow?: string;
+  /** Prefixes the eyebrow: "01 — EXPERIENCE". */
+  index?: string;
+  /** Sans paragraph under the title (Experience). */
+  lead?: string;
+  /** Italic serif line under the title (Skills). */
+  aside?: string;
+  /** `section` the default, `prompt` the guestbook's smaller title, `display` the contact's. */
+  size?: 'section' | 'prompt' | 'display';
   align?: 'start' | 'center';
   titleMaxWidth?: 520 | 640;
-  id?: string;
 }
 
-const { index, eyebrow, title, as: Tag = 'h2', align = 'start', titleMaxWidth, id } = Astro.props;
+const {
+  title,
+  as: Tag = 'h2',
+  id,
+  eyebrow,
+  index,
+  lead,
+  aside,
+  size = 'section',
+  align = 'start',
+  titleMaxWidth,
+} = Astro.props;
+
+const label = eyebrow && (index ? `${index} — ${eyebrow}` : eyebrow);
 ---
 
-<div class="heading" data-align={align} data-max={titleMaxWidth}>
-  <span class="eyebrow">
-    {index} — {eyebrow}
-  </span>
+<div class="heading" data-size={size} data-align={align} data-max={titleMaxWidth}>
+  {label && <span class="mono-label">{label}</span>}
   <Tag class="title" id={id}>
     {title}
+    <slot name="title-end" />
   </Tag>
+  {lead && <p class="lead">{lead}</p>}
+  {aside && <p class="aside">{aside}</p>}
 </div>
 
 <style>
   .heading {
     display: flex;
     flex-direction: column;
-    gap: var(--space-20);
+    gap: var(--space-18);
   }
 
   .heading[data-align='center'] {
@@ -35,27 +55,51 @@ const { index, eyebrow, title, as: Tag = 'h2', align = 'start', titleMaxWidth, i
     text-align: center;
   }
 
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    letter-spacing: var(--tracking-label);
-    color: var(--color-text-muted);
-  }
-
   .heading :global(.title) {
     margin: 0;
     font-family: var(--font-display);
     font-weight: var(--weight-regular);
-    font-size: var(--text-h2);
-    line-height: var(--leading-heading);
+    font-size: var(--type-section);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-snug);
+    color: var(--ink-primary);
+    text-wrap: balance;
+  }
+
+  .heading[data-size='prompt'] :global(.title) {
+    font-size: var(--type-prompt);
+    line-height: var(--leading-snug);
+  }
+
+  .heading[data-size='display'] :global(.title) {
+    font-size: var(--type-display-xl);
+    letter-spacing: var(--tracking-tight);
   }
 
   .heading[data-max='520'] :global(.title) {
-    max-width: var(--title-max-narrow);
+    max-width: var(--heading-max-narrow);
   }
 
   .heading[data-max='640'] :global(.title) {
-    max-width: var(--title-max-wide);
-    text-wrap: balance;
+    max-width: var(--heading-max-wide);
+  }
+
+  .lead {
+    margin: 0;
+    max-width: var(--heading-max-wide);
+    font-size: var(--type-lead);
+    line-height: var(--leading-text);
+    color: var(--ink-body);
+    text-wrap: pretty;
+  }
+
+  /* The aside hugs the title more closely than a lead does. */
+  .aside {
+    margin: calc(var(--space-6) - var(--space-18)) 0 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--type-aside);
+    line-height: var(--leading-aside);
+    color: var(--ink-subtle);
   }
 </style>

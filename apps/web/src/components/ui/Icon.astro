@@ -1,0 +1,53 @@
+---
+// Every UI icon: decorative inline SVG in currentColor. The accessible name belongs to the control
+// around it (aria-label or visible text), never to the icon.
+import { ICONS, type IconName } from './icons.ts';
+
+interface Props {
+  name: IconName;
+  /** `md` 18px, `sm` 16px, `inline` follows the text size. */
+  size?: 'md' | 'sm' | 'inline';
+  class?: string;
+}
+
+const { name, size = 'md', class: className, ...rest } = Astro.props;
+const icon: { paths: readonly string[]; stroke?: number } = ICONS[name];
+---
+
+<svg
+  class:list={['icon', className]}
+  data-icon={name}
+  data-size={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={icon.stroke ?? 1.8}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  {...rest}
+>
+  {icon.paths.map((d) => (
+    <path d={d} />
+  ))}
+</svg>
+
+<style>
+  .icon {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  .icon[data-size='sm'] {
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+  }
+
+  .icon[data-size='inline'] {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+  }
+</style>

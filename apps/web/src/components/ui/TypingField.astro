@@ -1,24 +1,16 @@
 ---
-// A real <input>/<textarea> (forms work without JS) plus a decorative, aria-hidden mirror that
-// animates newly typed characters. There is no label here: pair it with <label for={id}> (or pass
-// `ariaLabel`), and put the counter and error text in your own markup, referenced by `describedBy`.
-//
-// Contract for consumers:
-// - Invalid state is the `aria-invalid="true"` attribute on the control (`invalid` sets it at render
-//   time; scripts toggle it with setAttribute). The control keeps its own `input`/`blur`/`change`
-//   events; there are no custom events.
-// - `variant="underline"` draws the 2px bottom line (contact fields). `variant="bare"` draws neither
-//   the line nor the keyboard focus ring; the consuming row owns both (guestbook).
-// - Query the element as `typing-field`; `reset()` clears the value and the mirror and fires `input`.
-// - Inputs are always `type="text"`: `type="email"` trims `value`, so the mirror would drift from the
-//   raw text. Email fields use `inputmode="email"` + `autocomplete="email"` and validate in script.
+// A real control plus an aria-hidden mirror that animates newly typed glyphs; the control keeps
+// the value, so forms work without JS. Inputs stay type="text": type="email" trims the value.
 interface Props {
   as?: 'input' | 'textarea';
   id: string;
   name: string;
   maxlength: number;
   placeholder: string;
-  variant?: 'underline' | 'bare';
+  /** `bare`: no chrome or focus ring; the consuming row draws both (guestbook until T11). */
+  variant?: 'glass' | 'bare';
+  /** Glass only: visible mono label in the pill. The `end` slot holds the counter. */
+  tag?: string;
   autocomplete?: string;
   inputmode?: 'text' | 'email';
   rows?: number;
@@ -38,7 +30,8 @@ const {
   name,
   maxlength,
   placeholder,
-  variant = 'underline',
+  variant = 'glass',
+  tag: label,
   autocomplete,
   inputmode,
   rows = 3,
@@ -51,6 +44,7 @@ const {
 } = Astro.props;
 
 const multiline = tag === 'textarea';
+const glass = variant === 'glass';
 const control = {
   id,
   name,
@@ -66,32 +60,150 @@ const control = {
 };
 ---
 
-<typing-field
-  data-variant={variant}
-  data-multiline={multiline || undefined}
-  data-auto-grow={(multiline && autoGrow) || undefined}
->
-  <div class="mirror" data-mirror aria-hidden="true"></div>
-  {multiline ? (
-    <textarea rows={rows} {...control} />
-  ) : (
-    <input type="text" inputmode={inputmode} {...control} />
-  )}
-</typing-field>
+{glass ? (
+  <div class="glass" data-multiline={multiline || undefined}>
+    {label && (
+      <label class="tag mono-label" for={id}>
+        {label}
+      </label>
+    )}
+    <typing-field
+      data-variant={variant}
+      data-multiline={multiline || undefined}
+      data-auto-grow={(multiline && autoGrow) || undefined}
+    >
+      <div class="mirror" data-mirror aria-hidden="true"></div>
+      {multiline ? (
+        <textarea rows={rows} {...control} />
+      ) : (
+        <input type="text" inputmode={inputmode} {...control} />
+      )}
+    </typing-field>
+    {Astro.slots.has('end') && (
+      <span class="end">
+        <slot name="end" />
+      </span>
+    )}
+  </div>
+) : (
+  <typing-field
+    data-variant={variant}
+    data-multiline={multiline || undefined}
+    data-auto-grow={(multiline && autoGrow) || undefined}
+  >
+    <div class="mirror" data-mirror aria-hidden="true"></div>
+    {multiline ? (
+      <textarea rows={rows} {...control} />
+    ) : (
+      <input type="text" inputmode={inputmode} {...control} />
+    )}
+  </typing-field>
+)}
 
 <script>
   import '../../scripts/typing-field.ts';
 </script>
 
 <style>
-  typing-field {
-    --mirror-bottom: var(--border-thick);
+  /* The glass pill. Focus, error and disabled read the control's state through :has(). */
+  .glass {
     position: relative;
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    min-height: calc(var(--control-min-h) + var(--space-16));
+    padding: 0 var(--space-24);
+    border-radius: var(--radius-pill);
+    background: var(--surface-field);
+    box-shadow: var(--shadow-field);
+    -webkit-backdrop-filter: var(--field-blur);
+    backdrop-filter: var(--field-blur);
+    cursor: text;
   }
 
-  typing-field[data-variant='bare'] {
-    --mirror-bottom: 0;
+  .glass[data-multiline] {
+    align-items: stretch;
+    border-radius: var(--radius-field-multiline);
+  }
+
+  .glass:hover {
+    background: var(--surface-field-hover);
+  }
+
+  .glass:has(.control[aria-invalid='true']) {
+    box-shadow:
+      var(--shadow-field),
+      inset 0 0 0 1.5px var(--ink-danger);
+  }
+
+  /* After the error ring: a focused field shows focus, its message still shows the error. */
+  .glass:focus-within {
+    background: var(--surface-field-focus);
+    box-shadow:
+      var(--shadow-field),
+      inset 0 0 0 1.5px var(--focus-color),
+      0 0 12px -2px color-mix(in srgb, var(--focus-color) 45%, transparent);
+  }
+
+  .glass:has(.control:disabled) {
+    background: var(--line-faint);
+    box-shadow: none;
+    cursor: default;
+  }
+
+  /* D-31: the keyboard ring wraps the whole pill; pointer focus shows only the glow above. */
+  :global(:root:not([data-modality='pointer'])) .glass:has(.control:focus-visible) {
+    outline: var(--focus-outline);
+    outline-offset: var(--space-4);
+  }
+
+  .tag {
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    padding-right: var(--space-16);
+    border-right: var(--border-hairline) solid var(--line-default);
+    font-size: var(--type-micro);
+    white-space: nowrap;
+    cursor: inherit;
+  }
+
+  .glass[data-multiline] .tag {
+    align-items: flex-start;
+    padding-top: var(--space-22);
+  }
+
+  .glass:has(.control[aria-invalid='true']) .tag {
+    color: var(--ink-danger);
+  }
+
+  .glass:focus-within .tag {
+    color: var(--accent);
+  }
+
+  .glass typing-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .end {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--type-micro);
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-subtle);
+  }
+
+  .glass[data-multiline] .end {
+    position: absolute;
+    right: var(--space-22);
+    bottom: var(--space-14);
+  }
+
+  typing-field {
+    position: relative;
+    display: block;
   }
 
   /* Identical metrics are what keeps the mirror's glyphs on top of the control's. */
@@ -99,9 +211,9 @@ const control = {
   .mirror {
     padding: var(--space-10) 0;
     font-family: var(--font-body);
-    font-size: var(--text-field);
+    font-size: var(--type-lead);
     font-weight: var(--weight-regular);
-    line-height: var(--leading-field);
+    line-height: var(--leading-ui);
     font-kerning: none;
     font-variant-ligatures: none;
     letter-spacing: normal;
@@ -110,65 +222,43 @@ const control = {
     text-transform: none;
   }
 
+  .glass .control,
+  .glass .mirror {
+    padding-block: var(--space-18);
+  }
+
+  /* The counter's strip belongs to the textarea, so a click there still lands in it. */
+  .glass[data-multiline] .control,
+  .glass[data-multiline] .mirror {
+    padding-bottom: calc(var(--space-18) + var(--space-24));
+  }
+
   .control {
     position: relative;
     display: block;
     width: 100%;
     margin: 0;
-    color: var(--color-ink);
-    caret-color: var(--color-ink);
+    color: var(--ink-primary);
+    caret-color: var(--ink-primary);
     background: transparent;
     border: 0;
-    border-bottom: var(--border-thick) solid var(--color-ink);
     border-radius: 0;
     resize: none;
     /* A visible scrollbar would narrow the control and desync wrapping from the mirror. */
     scrollbar-width: none;
-    transition: border-color var(--duration-hover) var(--ease-standard);
   }
 
-  typing-field[data-variant='bare'] .control {
-    border-bottom-width: 0;
+  .control::placeholder {
+    color: var(--ink-subtle);
   }
 
   typing-field[data-auto-grow] .control {
     overflow: hidden;
   }
 
-  .control[aria-invalid='true'] {
-    border-bottom-color: var(--color-danger);
-  }
-
-  /* Focus fills the line left to right in --color-focus (D-31). The keyboard ring comes from
-     base.css (:focus-visible); bare rows own both the line and the ring. */
-  typing-field[data-variant='underline']::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: var(--border-thick);
-    background: var(--color-focus);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-
-  typing-field[data-variant='underline']:has(.control[aria-invalid='true'])::after {
-    background: var(--color-danger);
-  }
-
-  typing-field[data-variant='underline']:focus-within::after {
-    transform: scaleX(1);
-  }
-
-  /* D-31: no ring on pointer focus (scripts/input-modality.ts); bare rows draw theirs themselves. */
-  :global(:root[data-modality='pointer']) .control:focus-visible,
-  typing-field[data-variant='bare'] .control:focus-visible {
+  /* The glass pill and the bare row draw focus themselves. */
+  .control:focus-visible {
     outline: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    typing-field[data-variant='underline']::after {
-      transition: transform var(--duration-state) var(--ease-out);
-    }
   }
 
   /* Safari dims disabled fields by default; the design keeps them at full strength. */
@@ -179,10 +269,10 @@ const control = {
 
   .mirror {
     position: absolute;
-    inset: 0 0 var(--mirror-bottom);
+    inset: 0;
     display: none;
     overflow: hidden;
-    color: var(--color-ink);
+    color: var(--ink-primary);
     white-space: pre;
     pointer-events: none;
   }
@@ -200,18 +290,24 @@ const control = {
     display: inline-block;
   }
 
-  /* A textarea wraps over-long words per character; an atomic word box moves to a fresh line first
-     and then wraps inside itself, which is the same behaviour. Known limit: the box spans the full
-     width, so text after an over-long token starts on a new line and later lines can reflow
-     differently from the textarea (cosmetic; the value is unaffected). */
+  /* Word boxes wrap like the textarea; text after an over-long token may reflow (cosmetic only). */
   typing-field[data-multiline] .mirror :global([data-word]) {
     display: inline-block;
     max-width: 100%;
     white-space: normal;
   }
 
-  /* The mirror is only on while it can animate and be seen. Everything else (no JS, reduced
-     motion, forced colours) falls back to the control's own text. */
+  @media (prefers-reduced-motion: no-preference) {
+    .glass,
+    .tag {
+      transition:
+        background var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard),
+        color var(--duration-fast) var(--ease-standard);
+    }
+  }
+
+  /* No JS, reduced motion or forced colours: the control shows its own text. */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     typing-field:defined .mirror {
       display: block;
@@ -230,18 +326,22 @@ const control = {
     }
 
     .mirror :global([data-glyph][data-fresh]) {
-      animation: type-in var(--duration-type) var(--ease-type) both;
+      animation: type-in var(--duration-glyph) var(--ease-settle) both;
     }
   }
 
   @media (forced-colors: active) {
-    typing-field[data-variant='underline']::after {
-      background: Highlight;
+    .glass {
+      border: var(--border-hairline) solid CanvasText;
+    }
+
+    .glass:focus-within {
+      outline: var(--border-thick) solid Highlight;
     }
 
     /* Colour alone can't carry the error state here. */
-    .control[aria-invalid='true'] {
-      border-bottom-style: double;
+    .glass:has(.control[aria-invalid='true']) {
+      border: 3px double CanvasText;
     }
   }
 </style>
