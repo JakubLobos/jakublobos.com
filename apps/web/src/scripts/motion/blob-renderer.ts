@@ -1,6 +1,4 @@
-// Draws one particle blob into its canvas with WebGL2:
-// splats → density (additive) → separable blur → coverage mask (¼ res) → blurred shadow →
-// surface shading with the shadow underneath.
+// The prototype's per-pixel canvas shading, moved to the GPU so a frame costs almost no CPU.
 import type { BlobQuality } from '../../lib/blob/quality.ts';
 import type { Rgba } from '../../lib/motion/css-color.ts';
 import {

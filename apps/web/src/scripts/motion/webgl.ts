@@ -79,10 +79,7 @@ export interface Target {
 
 export type TargetFormat = 'half-float' | 'rgba8';
 
-/**
- * Half float keeps the summed splats smooth; it needs EXT_color_buffer_float to be renderable.
- * Without it, 8-bit RGBA still works (the original drew into an 8-bit canvas too).
- */
+/** Half float keeps summed splats smooth; 8-bit is the fallback, as the prototype used. */
 export function pickTargetFormat(gl: WebGL2RenderingContext): TargetFormat {
   if (!gl.getExtension('EXT_color_buffer_float')) return 'rgba8';
   const probe = createTarget(gl, 4, 4, 'half-float');

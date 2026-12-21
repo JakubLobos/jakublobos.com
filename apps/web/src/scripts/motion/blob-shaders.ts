@@ -1,6 +1,4 @@
-// GLSL for the blob: particles are splatted into a density buffer, blurred, then thresholded
-// into a surface and lit by the density gradient. Densities are compared on the 0–255 scale the
-// look was tuned on.
+// Densities are compared on the 0–255 scale the prototype's look was tuned on.
 
 /** Particles in shape units (160 × 100, y down) to clip space. */
 export const SPLAT_VERTEX = `#version 300 es

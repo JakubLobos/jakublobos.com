@@ -1,18 +1,15 @@
 ---
-// The markup hook for the particle blob (scripts/motion/blob.ts).
-// - With `name`: a slot (`data-slot`) that the one travelling blob visits and takes the shape of.
-//   `lock` marks slots in sticky stages, which the blob glides between; `anchor="top"` counts the
-//   slot as centred at its parent's top padding instead of the viewport centre.
-// - Without `name`: a blob drawn in place, which morphs when scrolled into view.
-// Sections size the stage (16:10) and may switch `data-active` at runtime. The placeholder shows
-// without JavaScript or WebGL2 and fades out once the engine draws.
+// Markup only: the lazily loaded engine draws into it, and the placeholder covers no JS or WebGL2.
 import { placeholderId, placeholderPath } from '../../lib/blob/placeholder.ts';
 import type { BlobShape } from '../../lib/blob/shapes.ts';
 
 interface Props {
   shape: BlobShape;
+  /** Makes this a slot of the travelling blob; without it the blob is drawn in place. */
   name?: string;
+  /** A slot in a sticky stage: the blob glides to it instead of drifting. */
   lock?: boolean;
+  /** Centred at the parent's top padding instead of the viewport centre. */
   anchor?: 'top';
   class?: string;
 }

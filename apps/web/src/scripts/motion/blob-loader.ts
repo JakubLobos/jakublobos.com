@@ -1,6 +1,4 @@
-// Fetches the blob engine only when the first blob comes within a screen of the viewport, so it
-// never counts against the first paint. Without WebGL2, or in forced-colours mode, the static
-// placeholders stay.
+// Loads the engine only near the first blob, so it never counts against the first paint.
 const blobs = document.querySelectorAll('[data-slot], canvas[data-blob]');
 
 if (

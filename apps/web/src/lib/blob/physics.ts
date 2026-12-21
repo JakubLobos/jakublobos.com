@@ -71,11 +71,7 @@ export class BlobPhysics {
     return this.pointer;
   }
 
-  /**
-   * Advances the simulation and returns its energy: the mean squared speed, or 1 while the
-   * disc undulates or particles wait to start. A resting pointer lets the particles settle.
-   * `still` (reduced motion) puts every particle on its target without animating.
-   */
+  /** Energy is the mean squared speed, or 1 while the disc breathes, so callers know when to sleep. */
   step(dt: number, still = false): number {
     const h = Math.min(MAX_STEP, Math.max(0, dt));
     if (!still) this.time += h;
@@ -154,10 +150,7 @@ export class BlobPhysics {
     }
   }
 
-  /**
-   * Pairs particles with shape points by rank along the same diagonal, so each travels a short,
-   * non-crossing path; points are resampled evenly when the shape has more or fewer than N.
-   */
+  /** Pairs by rank along one diagonal, so paths are short and do not cross. */
   private assignTargets(points: Float32Array, instant: boolean): void {
     const n = this.count;
     const m = points.length / 2;

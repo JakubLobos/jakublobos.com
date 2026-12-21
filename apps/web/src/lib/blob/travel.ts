@@ -1,6 +1,4 @@
-// Where the travelling blob sits and which shape it shows, given the slots on screen.
-// Desktop: it drifts between slots, or, between two locked slots (sticky stages), glides over in a
-// timed move. Mobile: it leaves a slot off the right edge and slides in at the next one.
+// Pure, so the follow, settle and park rules are testable without a DOM.
 import { parseBlobShape, type BlobShape } from './shapes.ts';
 
 export interface SlotRect {

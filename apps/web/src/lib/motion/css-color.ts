@@ -18,10 +18,7 @@ function channel(text: string, scale: number): number {
   return clamp01(text.endsWith('%') ? value / 100 : value / scale);
 }
 
-/**
- * Parses a computed colour (`getComputedStyle(…).color`): browsers serialise it as rgb()/rgba(),
- * or as color(srgb …) for some inputs. Anything else gives null.
- */
+/** Browsers serialise computed colours as rgb()/rgba(), or color(srgb …) for some inputs. */
 export function parseCssColor(value: string): Rgba | null {
   const text = value.trim();
   const rgb = RGB.exec(text);

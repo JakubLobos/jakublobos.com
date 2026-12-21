@@ -1,12 +1,6 @@
-/**
- * One shared animation loop for every animation on a page.
- *
- * - `subscribe(tick)` adds an awake subscriber and returns its unsubscribe function.
- * - `tick(time, dt)` gets the frame time in ms and the seconds since the previous frame, clamped
- *   to [0, maxDt]; it returns `true` to get the next frame too, `false` to sleep.
- * - `wake()` puts every subscriber back to awake (e.g. on scroll, resize or a theme change).
- * - The loop requests no frame while nobody is awake or while the page is hidden.
- */
+// One shared loop for every animation. `subscribe(tick)` returns an unsubscribe function;
+// `tick(timeMs, dtSeconds)` returns false to sleep, and dt is clamped to maxDt.
+// `wake()` wakes every subscriber. No frame is requested while all sleep or the page is hidden.
 export type FrameTick = (time: number, dt: number) => boolean;
 
 export interface FrameScheduler {

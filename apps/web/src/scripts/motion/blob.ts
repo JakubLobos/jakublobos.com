@@ -1,7 +1,4 @@
-// The blob engine's DOM side, loaded lazily by blob-loader.ts.
-// - Static blobs: `canvas[data-blob]` with a `data-active` shape, morphing when scrolled into view.
-// - The travelling blob: one fixed canvas that follows the `[data-slot]` elements (lib/blob/travel.ts).
-// Each blob runs on the shared frame loop only while it is on screen and still moving.
+// Each blob subscribes to the frame loop only while it is on screen and still moving.
 import { breakpoints, matches } from '../../lib/breakpoints.ts';
 import { BlobPhysics, SETTLED_ENERGY } from '../../lib/blob/physics.ts';
 import {
@@ -41,10 +38,8 @@ const COLOR_TOKENS = {
   shadow: ['--blob-shadow', [31 / 255, 52 / 255, 110 / 255, 0.34]],
 } as const satisfies Record<keyof BlobColors, readonly [string, Rgba]>;
 
-/**
- * Custom properties hold the unresolved light-dark() pair, so each token is resolved through
- * `color` on the canvas itself, where its color-scheme applies. Runs on theme changes only.
- */
+// Custom properties keep light-dark() unresolved, so each token resolves through the canvas's
+// own `color`, where its color-scheme applies.
 function readColors(canvas: HTMLCanvasElement): BlobColors {
   const style = getComputedStyle(canvas);
   const read = ([token, fallback]: readonly [string, Rgba]): Rgba => {
