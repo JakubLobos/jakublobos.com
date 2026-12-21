@@ -24,8 +24,10 @@ test.describe('@nojs', () => {
       page.locator('p, span', { hasText: 'Leaving a mark needs JavaScript.' }).first(),
     ).toBeVisible();
     await expect(
-      page.locator('.panel-static p', { hasText: 'No marks yet. Be the first to leave one!' }),
-    ).toBeVisible();
+      page
+        .locator('#guestbook p', { hasText: 'No marks yet. Be the first to leave one!' })
+        .filter({ visible: true }),
+    ).toHaveCount(1);
     await expect(
       page
         .locator('p, span', { hasText: 'This form needs JavaScript. Please email me instead.' })
