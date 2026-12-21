@@ -60,3 +60,11 @@ Checked on 2026-12-21 before any change:
   - Stability job: the real-server guestbook journey hits the API's global cap of 20 notes an hour when repeated 5 times, and gets a 503.
   - Firefox job: 2 failed and 3 flaky (CORS console errors, font downloads, focus).
   - T01 fixes the stability job; Firefox is left for a separate fix.
+
+### Merged into `redesign`
+
+#### T01b: Vite security fix (#50)
+
+- Transitive `vite` 8.3.5 → 8.3.8 in `pnpm-lock.yaml` for the critical advisory GHSA-p4f5-76q4-ffq7. That advisory made the CI `audit` job fail on every branch.
+- `rolldown` stays at 1.2.18: 1.2.19 pulls a beta `@emnapi/runtime` that breaks `astro check`.
+- Left for T14: moderate and low findings in `astro` (≤ 7.4.6, needs an Astro upgrade), `css-what` and `semver`.
