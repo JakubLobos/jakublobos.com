@@ -1,7 +1,18 @@
 ---
-import { skillGroups } from '../../content/skills.ts';
+// The orbit (desktop) and the curved text (mobile) are decorative copies of one real list, which
+// is what assistive tech reads.
+import { skillName, skillRings } from '../../content/skills.ts';
 import type { Locale } from '../../i18n/locales.ts';
 import { skillsMessages } from '../../i18n/messages/skills.ts';
+import {
+  ORBIT_RINGS,
+  RADIAL_CENTRE,
+  RADIAL_RINGS,
+  arcPath,
+  placeOnRing,
+  splitArc,
+} from '../../lib/skill-orbit.ts';
+import Blob from '../motion/Blob.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 interface Props {
@@ -10,94 +21,388 @@ interface Props {
 
 const { locale } = Astro.props;
 const messages = skillsMessages(locale);
+const names = skillRings.map((ring) => ring.map((skill) => skillName(skill, locale)));
+
+const orbit = names.map((ring, r) => {
+  const geometry = ORBIT_RINGS[r] ?? ORBIT_RINGS[ORBIT_RINGS.length - 1]!;
+  const places = placeOnRing(ring.length, geometry);
+  return {
+    radius: geometry.radius,
+    chips: ring.map((name, k) => ({ name, ...places[k]! })),
+  };
+});
+
+const radial = names.map((ring, r) => {
+  const geometry = RADIAL_RINGS[r] ?? RADIAL_RINGS[RADIAL_RINGS.length - 1]!;
+  const { top, bottom } = splitArc(ring);
+  return {
+    ...geometry,
+    arcs: [
+      {
+        id: `skills-arc-${r}-top`,
+        d: arcPath(geometry.radius, 'top'),
+        dy: geometry.dyTop,
+        names: top,
+      },
+      {
+        id: `skills-arc-${r}-bottom`,
+        d: arcPath(geometry.radius, 'bottom'),
+        dy: geometry.dyBottom,
+        names: bottom,
+      },
+    ],
+  };
+});
+
+const SEPARATOR = ' · ';
 ---
 
-<section id="skills" class="skills" aria-labelledby="skills-heading">
-  <SectionHeading
-    index="03"
-    eyebrow={messages.eyebrow}
-    title={messages.title}
-    id="skills-heading"
-  />
-  <dl class="list">
-    {skillGroups.map((group) => (
-      <div class="row">
-        <dt class="label">{group.label[locale]}</dt>
-        <dd class="items">
-          <ul>
-            {group.items.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </dd>
+<section id="skills" class="skills full-bleed" aria-labelledby="skills-heading" data-skills>
+  <div class="inner">
+    <SectionHeading
+      title={messages.title}
+      aside={messages.aside}
+      id="skills-heading"
+      align="center"
+    />
+
+    <ul class="visually-hidden">
+      {names.flat().map((name) => (
+        <li>{name}</li>
+      ))}
+    </ul>
+
+    <div class="orbit" aria-hidden="true">
+      <svg class="guides" viewBox="0 0 100 100" focusable="false">
+        {orbit.map((ring) => (
+          <circle cx="50" cy="50" r={ring.radius} />
+        ))}
+      </svg>
+      {orbit.map((ring, r) => (
+        <div class="ring" data-ring={r + 1}>
+          {ring.chips.map((chip) => (
+            <span class="anchor" data-x={chip.x} data-y={chip.y}>
+              <span class="upright">
+                <span class="chip">{chip.name}</span>
+              </span>
+            </span>
+          ))}
+        </div>
+      ))}
+      <div class="user">
+        <Blob name="skills" shape="user" />
       </div>
-    ))}
-  </dl>
+    </div>
+
+    <div class="radial" aria-hidden="true">
+      {radial.map((ring, r) => (
+        <svg
+          class="radial-ring"
+          data-ring={r + 1}
+          data-sweep={ring.sweep}
+          viewBox="-8 -8 416 416"
+          focusable="false"
+        >
+          <defs>
+            {ring.arcs.map((arc) => (
+              <path id={arc.id} d={arc.d} />
+            ))}
+          </defs>
+          <circle cx={RADIAL_CENTRE} cy={RADIAL_CENTRE} r={ring.radius} />
+          {ring.arcs.map((arc) => (
+            <text font-size={ring.fontSize} dy={arc.dy} text-anchor="middle">
+              <textPath href={`#${arc.id}`} startOffset="50%">
+                {arc.names.map((name, k) => (
+                  <>
+                    {k > 0 && <tspan class="sep">{SEPARATOR}</tspan>}
+                    <tspan>{name}</tspan>
+                  </>
+                ))}
+              </textPath>
+            </text>
+          ))}
+        </svg>
+      ))}
+      <div class="user">
+        <Blob name="skills" shape="user" />
+      </div>
+    </div>
+  </div>
 </section>
 
+<script>
+  import '../../scripts/skills-orbit.ts';
+</script>
+
 <style>
+  /* Illustration geometry from the prototype. */
   .skills {
+    --skills-max: 1120px;
+    --skills-pad-top: clamp(80px, 10vw, 128px);
+    --skills-pad-bottom: clamp(64px, 8vw, 112px);
+    --skills-gutter: clamp(20px, 5vw, 56px);
+    --skills-gap: clamp(8px, 2vw, 20px);
+    --orbit-max: 820px;
+    --orbit-gap: clamp(8px, 2vw, 24px);
+    --orbit-user: 40%;
+    --orbit-period: 240s;
+    --radial-max: 460px;
+    --radial-gap: clamp(18px, 5vw, 28px);
+    --radial-user: 46%;
+  }
+
+  .skills {
+    position: relative;
+    overflow: clip;
+    background: var(--gradient-skills);
+  }
+
+  .inner {
     display: flex;
     flex-direction: column;
-    gap: var(--space-section-gap);
-    padding-block: var(--space-section-block);
-    background: var(--color-bg);
-    /* Paints the solid background to the viewport edges so the grid and drips are hidden behind
-       the section; the clip keeps the shadow from spilling above and below it. */
-    box-shadow: 0 0 0 100vmax var(--color-bg);
-    clip-path: inset(0 -100vmax);
+    align-items: center;
+    gap: var(--skills-gap);
+    box-sizing: border-box;
+    max-width: var(--skills-max);
+    margin-inline: auto;
+    padding: var(--skills-pad-top) var(--skills-gutter) var(--skills-pad-bottom);
   }
 
-  .list {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
+  /* Desktop: three rings of chips turning around the user. */
+  .orbit {
+    position: relative;
+    width: 100%;
+    max-width: var(--orbit-max);
+    aspect-ratio: 1;
+    margin-top: var(--orbit-gap);
   }
 
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-6) var(--space-32);
-    align-items: baseline;
-    padding-block: var(--space-22);
-    border-bottom: var(--border-hairline) solid var(--color-line);
+  .guides {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--line-faint);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
   }
 
-  .label {
-    flex: 0 0 var(--skill-label-basis);
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    color: var(--color-text-muted);
-    text-transform: uppercase;
+  .guides circle {
+    vector-effect: non-scaling-stroke;
   }
 
-  .items {
-    flex: 1 1 var(--skill-items-basis);
-    min-width: 0;
-    margin: 0;
-    font-size: var(--text-skill);
-    line-height: var(--leading-skill);
-    word-spacing: var(--word-spacing-skill);
-    text-wrap: pretty;
+  .ring {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
 
-  .items ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .anchor {
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    translate: -50% -50%;
   }
 
-  .items li {
-    display: inline;
+  .upright {
+    display: inline-block;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-10) var(--space-20);
+    border: var(--border-hairline) solid transparent;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: var(--type-small);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-ui);
     white-space: nowrap;
+    color: var(--ink-primary);
+    background: var(--surface-chip);
+    box-shadow: var(--shadow-chip);
   }
 
-  /* Visual separator only; the empty alt text keeps it out of the accessible name. The no-break
-     space keeps the slash on the item's line; the trailing normal space is the only break point. */
-  .items li:not(:last-child)::after {
-    content: '\00a0/ ';
-    content: '\00a0/ ' / '';
-    white-space: normal;
+  .ring[data-ring='2'] .chip {
+    padding: var(--space-8) var(--space-16);
+    font-size: var(--type-caption);
+    color: var(--ink-strong);
+  }
+
+  .ring[data-ring='3'] .chip {
+    padding: var(--space-6) var(--space-12);
+    font-size: var(--type-label);
+    color: var(--ink-body);
+  }
+
+  .user {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--orbit-user);
+    translate: -50% -50%;
+  }
+
+  /* Hidden until the script has placed the chips, so they never flash stacked in the centre. */
+  @media (scripting: enabled) {
+    .skills:not([data-placed]) .ring {
+      visibility: hidden;
+    }
+  }
+
+  /* Without scripting the chips can't be placed: show them as rows under the user instead. */
+  @media (scripting: none) {
+    .orbit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-18);
+      aspect-ratio: auto;
+    }
+
+    .guides {
+      display: none;
+    }
+
+    .ring {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-10);
+    }
+
+    .anchor {
+      position: static;
+      translate: none;
+    }
+
+    .orbit .user {
+      position: static;
+      order: -1;
+      translate: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ring,
+    .upright {
+      animation: skills-spin var(--orbit-period) linear infinite paused;
+    }
+
+    /* The chips turn back as fast as their ring turns, so the text stays level. */
+    .upright {
+      animation-direction: reverse;
+    }
+
+    .skills:global([data-live]) .orbit:not(:hover) .ring,
+    .skills:global([data-live]) .orbit:not(:hover) .upright {
+      animation-play-state: running;
+    }
+  }
+
+  @keyframes skills-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* Mobile: the same rings as curved text. */
+  .radial {
+    display: none;
+    position: relative;
+    width: 100%;
+    max-width: var(--radial-max);
+    aspect-ratio: 1;
+    margin-top: var(--radial-gap);
+  }
+
+  .radial-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .radial-ring circle {
+    fill: none;
+    stroke: var(--line-default);
+    stroke-width: 1.2;
+  }
+
+  .radial-ring text {
+    font-family: var(--font-body);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.01em;
+    fill: var(--ink-primary);
+  }
+
+  .radial-ring[data-ring='2'] text {
+    fill: var(--ink-body);
+  }
+
+  .radial-ring[data-ring='3'] text {
+    fill: var(--ink-subtle);
+  }
+
+  .radial-ring .sep {
+    fill: var(--accent);
+    opacity: 0.55;
+  }
+
+  .radial .user {
+    width: var(--radial-user);
+  }
+
+  @media (width < 760px) {
+    .orbit {
+      display: none;
+    }
+
+    .radial {
+      display: block;
+    }
+  }
+
+  /* The text slides round its circle as the section scrolls past, like the prototype. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .radial-ring {
+        animation: skills-turn linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+    }
+  }
+
+  @keyframes skills-turn {
+    from {
+      rotate: calc(var(--sweep, 0deg) * -0.5);
+    }
+
+    to {
+      rotate: calc(var(--sweep, 0deg) * 0.5);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .chip {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+
+    .guides,
+    .radial-ring circle {
+      stroke: GrayText;
+    }
+
+    .radial-ring text,
+    .radial-ring .sep {
+      fill: CanvasText;
+    }
   }
 </style>

@@ -186,3 +186,16 @@ Checked on 2026-12-21 before any change:
   - Grain is a flat tone overlay, because the prototype's noise renders flat in Chromium.
   - There is no guestbook fog, because the prototype has no element for it.
 - Left for T07: the hero glow band.
+
+#### T09: skills orbit (#56)
+
+- Skills is rebuilt to the prototype: "Everything orbits the user".
+  - **Desktop:** three rings of clay chips turn slowly around the user blob, with the chip text kept level.
+  - **Mobile:** the same list runs as curved text around the blob, turning with scroll on a CSS scroll-driven animation, so Firefox shows it still.
+- **List:** one list on every screen, the prototype's desktop list of 19 items.
+  - Gone from the page: Tamagui, MUI, styled-components, react-email, Formik, Yup, Superstruct, i18next, Chart.js, ts-money, gRPC, PostHog, monorepo, Playwright and React Native.
+  - The prototype's mobile "SSG" is Ruby on Rails, as on desktop.
+- Screen readers get one visually hidden list; the orbit and the curved text are `aria-hidden`.
+- Chip positions are computed at build time by `lib/skill-orbit.ts`, a pure helper with tests.
+- Rotation runs on CSS transforms only. It pauses off screen, through an IntersectionObserver flag, and stops under reduced motion.
+- Performance: p95 frame 8–15 ms with the CPU throttled 4×.
