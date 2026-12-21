@@ -142,7 +142,7 @@ test.describe('@guestbook form', () => {
     await page.route(STATUS, (route) => fulfillJson(route, 200, { data: { status: 'pending' } }));
     await openGuestbook(page);
 
-    await leaveMark(page, 'Hello from the modal check', 'Violet');
+    await leaveMark(page, 'Hello from the modal check', 'Lavender');
 
     const modal = page.getByRole('dialog', { name: 'Checking your note…' });
     await expect(modal).toBeVisible();
@@ -188,7 +188,7 @@ test.describe('@guestbook status after a reload', () => {
       ),
     );
     await openGuestbook(page);
-    await leaveMark(page, note, 'Violet');
+    await leaveMark(page, note, 'Lavender');
     await expect.poll(() => polled.length, { timeout: 10_000 }).toBeGreaterThan(0);
     const token = polled[0];
 
@@ -304,7 +304,7 @@ test.describe('@guestbook moderation outcomes (real server)', () => {
 
     // An approval swaps the quote behind the modal without a reload.
     const payload = `<img src=x onerror=window.__xss=1> ${hello}`;
-    await leaveMark(page, payload, 'Violet');
+    await leaveMark(page, payload, 'Lavender');
     await expect(modal.locator('[data-echo-text]')).toHaveText(payload);
     await expect(title).toHaveText('Your note is live!', { timeout: 15_000 });
     const quote = page.locator('[data-quote-text]');

@@ -1,23 +1,31 @@
 ---
-// Inherits the button's text colour so it reads on both primary and secondary backgrounds.
+// Busy indicator for buttons ("Sending…"). Takes the text colour, so it reads on every face.
 ---
 
 <span class="spinner" aria-hidden="true"></span>
 
 <style>
   .spinner {
+    display: inline-block;
     flex: none;
-    width: var(--icon-spinner);
-    height: var(--icon-spinner);
-    /* 40% track alpha is the design's 40%-white ring, taken from the current text colour. */
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+    /* A 40% ring of the text colour with a solid arc, as in the design's sending state. */
     border: var(--border-thick) solid color-mix(in srgb, currentColor 40%, transparent);
     border-top-color: currentColor;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .spinner {
-      animation: spin var(--duration-spin) linear infinite;
+      animation: spin var(--duration-spinner) linear infinite;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .spinner {
+      border-color: GrayText;
+      border-top-color: CanvasText;
     }
   }
 </style>

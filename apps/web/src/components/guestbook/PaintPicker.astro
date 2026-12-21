@@ -1,10 +1,9 @@
 ---
 // Native radio group (D-20): arrow keys, one Tab stop and the checked state come from the browser.
-// The inputs are visually hidden; the label's 40px hit area carries the 24px swatch and its ring.
-import { DEFAULT_PAINT } from '@portfolio/contracts';
+// The inputs are visually hidden; each label is a chip whose bead swells into a blob when checked.
 import type { Locale } from '../../i18n/locales.ts';
 import { guestbook } from '../../i18n/messages/guestbook.ts';
-import { PAINT_ORDER } from '../../lib/paints.ts';
+import { PICKER_DEFAULT, PICKER_ORDER } from '../../lib/paints.ts';
 
 interface Props {
   locale: Locale;
@@ -16,16 +15,16 @@ const m = guestbook(locale);
 
 <fieldset class="paints">
   <legend class="visually-hidden">{m.form.paintLegend}</legend>
-  {PAINT_ORDER.map((id) => (
-    <label class="option" data-paint={id}>
+  {PICKER_ORDER.map((id) => (
+    <label class="chip" data-paint={id}>
       <input
         class="visually-hidden"
         type="radio"
         name="paint"
         value={id}
-        checked={id === DEFAULT_PAINT}
+        checked={id === PICKER_DEFAULT}
       />
-      <span class="swatch" aria-hidden="true"></span>
+      <span class="bead" aria-hidden="true"></span>
       <span class="visually-hidden">{m.paint[id]}</span>
     </label>
   ))}
@@ -43,65 +42,94 @@ const m = guestbook(locale);
     border: 0;
   }
 
-  .option {
+  /* Positioned, so the visually hidden radio stays inside its chip for clicks and scrolling. */
+  .chip {
     position: relative;
     display: grid;
     place-items: center;
-    width: var(--swatch-hit);
-    height: var(--swatch-hit);
+    width: var(--paint-chip-hit);
+    height: var(--paint-chip-hit);
+    border-radius: var(--radius-round);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .swatch {
-    width: var(--swatch-size);
-    height: var(--swatch-size);
-    background: var(--swatch-color);
-    border-radius: 50%;
-    transition: box-shadow var(--duration-hover) var(--ease-standard);
+  /* Phones get the full touch target. */
+  @media (width < 640px) {
+    .chip {
+      width: var(--control-min-h);
+      height: var(--control-min-h);
+    }
   }
 
-  .option[data-paint='red'] {
-    --swatch-color: var(--paint-red);
-  }
-  .option[data-paint='coral'] {
-    --swatch-color: var(--paint-coral);
-  }
-  .option[data-paint='yellow'] {
-    --swatch-color: var(--paint-yellow);
-  }
-  .option[data-paint='purple'] {
-    --swatch-color: var(--paint-purple);
-  }
-  .option[data-paint='violet'] {
-    --swatch-color: var(--paint-violet);
-  }
-  .option[data-paint='blue'] {
-    --swatch-color: var(--paint-blue);
+  .bead {
+    width: var(--paint-chip-bead);
+    height: var(--paint-chip-bead);
+    background:
+      radial-gradient(circle at 32% 26%, var(--paint-bead-light) 0%, transparent 46%),
+      var(--bead-color);
+    border-radius: var(--radius-round);
+    box-shadow: var(--shadow-paint-bead);
   }
 
-  input:checked + .swatch {
-    box-shadow: var(--ring-swatch);
+  .chip[data-paint='blue'] {
+    --bead-color: var(--paint-sky);
+  }
+  .chip[data-paint='violet'] {
+    --bead-color: var(--paint-lavender);
+  }
+  .chip[data-paint='coral'] {
+    --bead-color: var(--paint-peach);
+  }
+  .chip[data-paint='red'] {
+    --bead-color: var(--paint-blush);
+  }
+  .chip[data-paint='yellow'] {
+    --bead-color: var(--paint-mint);
+  }
+  .chip[data-paint='purple'] {
+    --bead-color: var(--paint-ink);
   }
 
-  /* Sits outside the 5px selection ring so both stay readable. */
-  input:focus-visible + .swatch {
-    outline: var(--focus-ring);
-    outline-offset: var(--space-6);
+  .chip:hover .bead {
+    transform: scale(1.15);
+  }
+
+  /* Checked: bigger, blob-shaped, ringed. The outer ring is --ink-faint so it clears 3:1. */
+  input:checked + .bead {
+    transform: scale(1.3);
+    border-radius: 58% 42% 46% 54% / 52% 48% 52% 48%;
+    box-shadow:
+      var(--shadow-paint-bead),
+      0 0 0 2px var(--paint-ring-inner),
+      0 0 0 3.5px var(--ink-faint);
+  }
+
+  .chip:has(input:focus-visible) {
+    outline: var(--focus-outline);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bead {
+      transition:
+        transform var(--duration-surface) var(--ease-bounce),
+        border-radius var(--duration-surface) var(--ease-standard);
+    }
   }
 
   @media (forced-colors: active) {
-    .swatch {
+    .bead {
       forced-color-adjust: none;
     }
 
-    /* The ring from --ring-swatch uses page colours; system colours keep it visible here. */
-    input:checked + .swatch {
+    input:checked + .bead {
       box-shadow:
-        0 0 0 3px Canvas,
-        0 0 0 5px CanvasText;
+        0 0 0 2px Canvas,
+        0 0 0 4px CanvasText;
     }
 
-    input:focus-visible + .swatch {
+    .chip:has(input:focus-visible) {
       outline-color: Highlight;
     }
   }

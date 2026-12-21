@@ -1,8 +1,8 @@
 ---
 import type { PaintId } from '@portfolio/contracts';
 
-// Marker highlight. `tint` is the default marker colour or a paint ID. Runtime changes (the
-// guestbook quote) override with `el.style.setProperty('--tint', 'var(--paint-<id>-tint)')`.
+// Marker highlight. `tint` is the default marker colour or a paint ID (lib/paints.ts maps ids to
+// colours). Runtime changes (the guestbook quote) set `--tint` with guestbook-paint's tintValue().
 interface Props {
   tint?: 'marker' | PaintId;
   pad?: 'sm' | 'md';
@@ -34,22 +34,22 @@ const { tint = 'marker', pad = 'sm' } = Astro.props;
   }
 
   .hl[data-tint='red'] {
-    --tint: var(--paint-red-tint);
+    --tint: var(--paint-blush-tint);
   }
   .hl[data-tint='coral'] {
-    --tint: var(--paint-coral-tint);
+    --tint: var(--paint-peach-tint);
   }
   .hl[data-tint='yellow'] {
-    --tint: var(--paint-yellow-tint);
+    --tint: var(--paint-mint-tint);
   }
   .hl[data-tint='purple'] {
-    --tint: var(--paint-purple-tint);
+    --tint: var(--paint-ink-tint);
   }
   .hl[data-tint='violet'] {
-    --tint: var(--paint-violet-tint);
+    --tint: var(--paint-lavender-tint);
   }
   .hl[data-tint='blue'] {
-    --tint: var(--paint-blue-tint);
+    --tint: var(--paint-sky-tint);
   }
 
   @media (forced-colors: active) {

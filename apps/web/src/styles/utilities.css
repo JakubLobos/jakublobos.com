@@ -36,3 +36,14 @@
   width: 100vw;
   margin-left: calc(50% - 50vw);
 }
+
+/* Mono label: eyebrows, field tags, card captions. The copy is upper-cased in the messages, so
+   Polish keeps its exact letters (no text-transform). */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink-label);
+}

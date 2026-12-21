@@ -108,6 +108,12 @@ const glassOver = (top: string, bottom: string, backdrop: Surface): Surface => (
       .colours(side)
       .flatMap((base) => [top, bottom].map((t) => over(color(token(t), side), base))),
 });
+/** Each translucent fill on its own over every colour of the backdrop. */
+const fillsOver = (fills: string[], backdrop: Surface): Surface => ({
+  name: `${fills.join('/')} over ${backdrop.name}`,
+  colours: (side) =>
+    backdrop.colours(side).flatMap((base) => fills.map((f) => over(color(token(f), side), base))),
+});
 const gradient = (name: string, from = 0): Surface => ({
   name: from > 0 ? `${name} from ${from}%` : name,
   colours: (side) => stops(name, side, from),
@@ -121,6 +127,8 @@ const menu = gradient('--gradient-menu');
 const GLASS = [
   glassOver('--glass-top', '--glass-bottom', page),
   glassOver('--field-top', '--field-bottom', page),
+  glassOver('--field-top-hover', '--field-bottom-hover', page),
+  glassOver('--field-top-focus', '--field-bottom-focus', page),
   glassOver('--chip-top', '--chip-bottom', page),
 ];
 // The contact sky is painted outside its night scope, so it keeps the page theme's stops; its
@@ -137,6 +145,49 @@ const NIGHT_SURFACES: Surface[] = [
   nightSky,
   glassOver('--night-glass-top', '--night-glass-bottom', nightSky),
   glassOver('--field-top', '--field-bottom', nightSky),
+  glassOver('--field-top-hover', '--field-bottom-hover', nightSky),
+  glassOver('--field-top-focus', '--field-bottom-focus', nightSky),
+];
+
+// Drop buttons sit on the page, the section gradients and the night sky; each label is checked
+// on every stop of its own drop.
+const BUTTON_BACKDROPS = [page, experience, guestbook];
+const PAINT_TEXT = ['sky', 'lavender', 'peach', 'blush', 'mint', 'ink'].map(
+  (tone) => `--paint-${tone}-text`,
+);
+const dropChecks = (scope: string, side: Side, backdrops: Surface[]): Check[] => [
+  ...check(
+    scope,
+    side,
+    ['--drop-blue-ink'],
+    backdrops.map((b) =>
+      fillsOver(['--drop-blue-top', '--drop-blue-mid', '--drop-blue-bottom'], b),
+    ),
+    4.5,
+  ),
+  ...check(
+    scope,
+    side,
+    ['--drop-clear-ink'],
+    backdrops.map((b) =>
+      fillsOver(['--drop-clear-top', '--drop-clear-mid', '--drop-clear-bottom'], b),
+    ),
+    4.5,
+  ),
+  ...check(
+    scope,
+    side,
+    ['--ink-primary'],
+    backdrops.map((b) => fillsOver(['--surface-drop-busy'], b)),
+    4.5,
+  ),
+  ...check(
+    scope,
+    side,
+    ['--drop-done-ink'],
+    [solid('--drop-done-top'), solid('--drop-done-bottom')],
+    4.5,
+  ),
 ];
 
 // 4.5:1 for body and small text, 3:1 for large text and UI (separators, focus ring).
@@ -188,6 +239,9 @@ const CHECKS: Check[] = [
       [page, experience, skills, guestbook, menu, ...GLASS],
       3,
     ),
+    ...dropChecks(side, side, BUTTON_BACKDROPS),
+    // Paint-coloured text (the guestbook quote) uses the -text variants, never the pastels.
+    ...check(side, side, PAINT_TEXT, [guestbook], 4.5),
     // The hero's title is large; its caption is small mono over the lower sky.
     ...check(side, side, ['--ink-primary'], [gradient('--gradient-sky')], 3),
     ...check(side, side, ['--ink-label', '--ink-primary'], [gradient('--gradient-sky', 52)], 4.5),
@@ -195,6 +249,7 @@ const CHECKS: Check[] = [
   // A night scope resolves the dark side in either theme; the large heading starts higher up.
   ...check('night', 'dark', BODY, NIGHT_SURFACES, 4.5),
   ...check('night', 'dark', UI, NIGHT_SURFACES, 3),
+  ...dropChecks('night', 'dark', [nightSky]),
   ...(['light', 'dark'] as const).flatMap((side) =>
     stops('--gradient-contact', side, 10).map((bg) => ({
       pair: `night heading on the ${side} contact sky from 10%`,
