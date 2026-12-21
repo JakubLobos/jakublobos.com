@@ -1,8 +1,9 @@
 ---
 import { experience } from '../../content/experience.ts';
-import { parseInlineLinks } from '../../lib/inline-link.ts';
 import type { Locale } from '../../i18n/locales.ts';
 import { experience as messages } from '../../i18n/messages/experience.ts';
+import Blob from '../motion/Blob.astro';
+import ExternalLinkIcon from '../ui/ExternalLinkIcon.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 interface Props {
@@ -11,373 +12,316 @@ interface Props {
 
 const { locale } = Astro.props;
 const m = messages(locale);
-const entries = experience.map((entry) => ({
-  ...entry,
-  ...entry.copy[locale],
-  kindLabel: m.kind[entry.kind],
-  panelId: `experience-${entry.id}`,
+const chapters = experience.map((chapter, i) => ({
+  ...chapter,
+  ...chapter.copy[locale],
+  // Chapters alternate which side the text sits on.
+  side: i % 2 === 0 ? 'start' : 'end',
+  features: chapter.features.map((feature) => ({ ...feature, ...feature.copy[locale] })),
 }));
 ---
 
 <!--
-  The markup is the compact layout (every entry stacked, meta `KIND · DATE`), which is also the
-  no-JS baseline. The rail is hidden until scripts/experience-timeline.ts switches the
-  element to data-mode="sticky".
+  No-JS baseline: every feature at full opacity, the blob placeholders in place.
+  scripts/experience-features.ts marks the section and the feature in view of each chapter.
 -->
-<section id="experience" aria-labelledby="experience-heading">
-  <experience-timeline>
-    <div class="stage">
-      <SectionHeading id="experience-heading" index="01" eyebrow={m.eyebrow} title={m.title} />
-      <div class="body">
-        <div class="rail" role="group" aria-label={m.timeline}>
-          <span class="fill" aria-hidden="true"></span>
-          {entries.map((entry) => (
-            <button
-              type="button"
-              class="step"
-              data-step
-              data-paint={entry.paint}
-              aria-controls={entry.panelId}
-            >
-              <span class="dot" aria-hidden="true" />
-              <span class="date">{entry.date}</span>
-              <span class="org">{entry.org}</span>
-            </button>
-          ))}
-        </div>
-        <div class="panels">
-          {entries.map((entry) => (
-            <article class="panel" id={entry.panelId} data-panel data-paint={entry.paint}>
-              <span class="meta">
-                {entry.kindLabel}
-                <span class="meta-date"> · {entry.date}</span>
+<section
+  id="experience"
+  class="experience full-bleed"
+  aria-labelledby="experience-heading"
+  data-experience
+>
+  <div class="inner">
+    <SectionHeading id="experience-heading" title={m.title} lead={m.lead} />
+    {chapters.map((chapter) => (
+      <article
+        class="chapter"
+        data-chapter
+        data-side={chapter.side}
+        aria-labelledby={`experience-${chapter.id}`}
+      >
+        <div class="text">
+          <header class="chapter-head">
+            <p class="mono-label date">{chapter.date}</p>
+            <h3 class="name" id={`experience-${chapter.id}`}>
+              {chapter.name}
+            </h3>
+            <p class="role">
+              <span class="role-title">{chapter.role}</span>
+              <span class="sep" aria-hidden="true">
+                {' '}
+                ·{' '}
               </span>
-              <div class="titles">
-                <h3>{entry.title}</h3>
-                <p>{entry.sub}</p>
+              <a class="site" href={chapter.site.href} target="_blank" rel="noopener noreferrer">
+                {chapter.site.label}
+              </a>
+            </p>
+            <p class="summary">{chapter.summary}</p>
+          </header>
+          {chapter.features.map((feature) => (
+            <div class="feature" data-feature={feature.shape}>
+              <div class="mslot">
+                <Blob name={`${chapter.id}-${feature.shape}`} shape={feature.shape} />
               </div>
-              {entry.bullets.length > 0 && (
-                <ul>
-                  {entry.bullets.map((bullet) => (
+              <h4 class="feature-title">{feature.title}</h4>
+              <p class="feature-text">{feature.description}</p>
+              <p class="tags">{feature.tags.join(' · ')}</p>
+              {feature.links && (
+                <ul class="links">
+                  {feature.links.map((link) => (
                     <li>
-                      {parseInlineLinks(bullet).map((part) =>
-                        part.kind === 'link' ? (
-                          <a href={part.href} target="_blank" rel="noopener noreferrer">
-                            {part.label}
-                          </a>
-                        ) : (
-                          part.text
-                        ),
-                      )}
+                      <a href={link.href} target="_blank" rel="noopener noreferrer">
+                        {m.link[link.kind]}
+                        <ExternalLinkIcon />
+                      </a>
                     </li>
                   ))}
                 </ul>
               )}
-            </article>
+            </div>
           ))}
         </div>
-      </div>
-    </div>
-  </experience-timeline>
+        <div class="stage-col">
+          <div class="stage">
+            <Blob name={chapter.id} shape="blob" lock />
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
 </section>
 
 <script>
-  import '../../scripts/experience-timeline.ts';
+  import '../../scripts/experience-features.ts';
 </script>
 
 <style>
-  experience-timeline {
-    /* Geometry of the rail illustration (design-analysis §4.8). */
-    --rail-col: 280px;
-    --rail-inset: 8px;
-    --track-x: 5px;
-    --fill-x: 4px;
-    --fill-w: 3px;
-    --fill-radius: 2px;
-    --fill-duration: 80ms;
-    --dot-size: 11px;
-    --dot-scale: 1.3;
-    --panel-max: 600px;
+  /* The prototype's section rhythm; no layout tokens exist for it yet. */
+  .experience {
+    --exp-gutter: clamp(20px, 5vw, 48px);
+    --exp-pad-top: clamp(72px, 9vw, 128px);
+    --exp-pad-bottom: clamp(64px, 8vw, 120px);
+    --exp-chapter-gap: clamp(64px, 9vw, 128px);
+    --exp-col-gap: clamp(40px, 6vw, 96px);
+    --exp-head-max: 470px;
+    --exp-feature-max: 440px;
+    --exp-feature-h: 62svh;
+    --exp-faded: 0.32;
 
-    display: block;
-  }
-
-  [data-paint='red'] {
-    --entry: var(--paint-red);
-    --entry-text: var(--paint-red-text);
-  }
-  [data-paint='coral'] {
-    --entry: var(--paint-coral);
-  }
-  [data-paint='yellow'] {
-    --entry: var(--paint-yellow);
-  }
-  [data-paint='purple'] {
-    --entry: var(--paint-purple);
-  }
-  [data-paint='violet'] {
-    --entry: var(--paint-violet);
-    --entry-text: var(--paint-violet-text);
-  }
-  [data-paint='blue'] {
-    --entry: var(--paint-blue);
-    --entry-text: var(--paint-blue-text);
+    position: relative;
+    padding-block: var(--exp-pad-top) var(--exp-pad-bottom);
+    background: var(--gradient-experience);
   }
 
-  .stage {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-48);
-    padding-block: var(--space-exp-stage);
+  .inner {
+    box-sizing: border-box;
+    max-width: var(--section-max);
+    margin-inline: auto;
+    padding-inline: var(--exp-gutter);
   }
 
-  .body {
+  .chapter {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-exp-cols);
-    align-items: start;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    column-gap: var(--exp-col-gap);
+    margin-top: var(--exp-chapter-gap);
   }
 
-  .panels {
-    display: grid;
-    gap: var(--space-56);
+  .chapter[data-side='end'] {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   }
 
-  .panel {
+  .text,
+  .stage-col {
+    min-width: 0;
+  }
+
+  .chapter[data-side='end'] .text {
+    order: 2;
+  }
+
+  /* Pulls the stage slightly towards the page edge, as in the prototype. */
+  .chapter[data-side='end'] .stage-col {
+    order: 1;
+    margin-left: calc((100% - var(--exp-col-gap)) * -0.052);
+  }
+
+  .chapter-head {
     display: flex;
     flex-direction: column;
-    gap: var(--space-16);
+    gap: var(--space-12);
+    max-width: var(--exp-head-max);
+    padding-bottom: 8vh;
   }
 
-  .meta {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    color: var(--entry-text);
-  }
-
-  .titles {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  h3 {
+  .date,
+  .name,
+  .role,
+  .summary,
+  .feature-title,
+  .feature-text,
+  .tags {
     margin: 0;
-    font-size: var(--text-h3);
-    font-weight: var(--weight-medium);
-    line-height: var(--leading-h3);
   }
 
-  .titles p {
-    margin: 0;
-    font-size: var(--text-small);
-    color: var(--color-text-muted);
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--type-chapter);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-snug);
+    color: var(--ink-primary);
   }
 
-  ul {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    max-width: var(--panel-max);
-    margin: 0;
-    padding: 0 0 0 var(--space-18);
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    color: var(--color-text-body);
+  .role {
+    font-size: var(--type-small);
+    line-height: var(--leading-ui);
+    color: var(--ink-primary);
   }
 
-  li a {
-    color: var(--color-primary);
+  .role-title {
+    font-weight: var(--weight-semibold);
+  }
+
+  .sep {
+    color: var(--ink-faint);
+  }
+
+  .site,
+  .links a {
+    color: var(--accent);
     text-decoration: underline;
+    text-decoration-color: transparent;
     text-underline-offset: var(--space-4);
   }
 
-  .rail {
-    display: none;
+  .site:hover,
+  .links a:hover {
+    text-decoration-color: currentColor;
   }
 
-  /*
-   * Sticky mode: the element is the tall scroll track, the stage is pinned inside it.
-   * data-mode and data-position are set at runtime, so they are :global() to keep the unused-
-   * selector lint (which only sees the template) from flagging them.
-   */
-  experience-timeline:global([data-mode='sticky']) {
-    height: calc(var(--exp-count) * 80vh + 20vh);
+  .summary {
+    margin-top: var(--space-4);
+    font-size: var(--type-body);
+    line-height: var(--leading-text);
+    color: var(--ink-body);
+    text-wrap: pretty;
   }
 
-  :global([data-mode='sticky']) .stage {
+  .feature {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-12);
+    max-width: var(--exp-feature-max);
+    min-height: var(--exp-feature-h);
+  }
+
+  .feature:last-child {
+    margin-bottom: 20svh;
+  }
+
+  .feature-title {
+    font-family: var(--font-display);
+    font-size: var(--type-feature);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-snug);
+    color: var(--ink-primary);
+  }
+
+  .feature-text {
+    font-size: var(--type-body);
+    line-height: var(--leading-text);
+    color: var(--ink-body);
+    text-wrap: pretty;
+  }
+
+  .tags,
+  .links {
+    font-family: var(--font-mono);
+    font-size: var(--type-label);
+    letter-spacing: var(--tracking-label);
+    color: var(--accent);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-18);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stage {
     position: sticky;
     top: 0;
-    height: 100vh;
-    justify-content: center;
+    display: flex;
+    align-items: center;
+    height: 100svh;
   }
 
-  /*
-   * In a short viewport the tallest panel plus the heading fills the stage, so centring pushes the
-   * heading under the fixed header. Anchor the stage below the header instead and tighten the gap.
-   * --header-clear approximates the header's two-line logo height (it has no token of its own).
-   */
-  @media (height < 820px) {
-    :global([data-mode='sticky']) .stage {
-      --header-clear: 80px;
-
-      justify-content: flex-start;
-      gap: var(--space-24);
-      padding-block: var(--header-clear) 0;
-    }
-  }
-
-  :global([data-mode='sticky']) .body {
-    grid-template-columns: minmax(0, var(--rail-col)) minmax(0, 1fr);
-  }
-
-  :global([data-mode='sticky']) .meta-date {
+  .mslot {
     display: none;
   }
 
-  :global([data-mode='sticky']) .panel {
-    grid-area: 1 / 1;
-  }
-
-  /* Inactive panels stay in the accessibility tree; they are only visually hidden. */
-  :global([data-mode='sticky']) .panel:global([data-position='before']),
-  :global([data-mode='sticky']) .panel:global([data-position='after']) {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  :global([data-mode='sticky']) .rail {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-36);
-    padding-left: var(--space-32);
-  }
-
-  .rail::before {
-    content: '';
-    position: absolute;
-    left: var(--track-x);
-    top: var(--rail-inset);
-    bottom: var(--rail-inset);
-    width: var(--border-hairline);
-    background: var(--color-line-strong);
-  }
-
-  .fill {
-    position: absolute;
-    left: var(--fill-x);
-    top: var(--rail-inset);
-    width: var(--fill-w);
-    height: calc((100% - 2 * var(--rail-inset)) * var(--exp-fill, 0));
-    border-radius: var(--fill-radius);
-    background: var(--color-ink);
-  }
-
-  .step {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: 0;
-    border: 0;
-    background: none;
-    font-family: var(--font-body);
-    text-align: left;
-    color: var(--color-text-muted);
-    cursor: pointer;
-  }
-
-  .step:global([data-position='active']) {
-    color: var(--color-ink);
-  }
-
-  .date {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-date);
-  }
-
-  .org {
-    font-size: var(--text-field);
-    font-weight: var(--weight-medium);
-    line-height: var(--leading-title);
-  }
-
-  .dot {
-    position: absolute;
-    left: calc(-1 * var(--space-32));
-    top: var(--space-4);
-    width: var(--dot-size);
-    height: var(--dot-size);
-    border: var(--border-thick) solid var(--entry);
-    border-radius: 50%;
-    background: var(--color-bg);
-    box-shadow: 0 0 0 var(--space-4) var(--color-bg);
-  }
-
-  .step:global([data-position='before']) .dot,
-  .step:global([data-position='active']) .dot {
-    background: var(--entry);
-  }
-
-  .step:global([data-position='active']) .dot {
-    transform: scale(var(--dot-scale));
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .fill {
-      transition: height var(--fill-duration) linear;
+  @media (width < 760px) {
+    .chapter,
+    .chapter[data-side='end'] {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .step {
-      transition: color var(--duration-state) var(--ease-standard);
+    .stage-col {
+      display: none;
     }
 
-    .dot {
-      transition:
-        transform var(--duration-state) var(--ease-standard),
-        background var(--duration-state) var(--ease-standard);
+    .chapter-head {
+      padding-bottom: 0;
     }
 
-    :global([data-mode='sticky']) .panel {
-      transition:
-        opacity var(--duration-panel) var(--ease-standard),
-        transform var(--duration-panel) var(--ease-standard);
+    .feature {
+      justify-content: flex-start;
+      min-height: 0;
+      padding-top: clamp(64px, 16vw, 96px);
     }
 
-    :global([data-mode='sticky']) .panel:global([data-position='before']) {
-      transform: translateY(calc(-1 * var(--space-16)));
+    .feature:last-child {
+      margin-bottom: 0;
     }
 
-    :global([data-mode='sticky']) .panel:global([data-position='after']) {
-      transform: translateY(var(--space-16));
+    .mslot {
+      display: block;
+      margin-bottom: clamp(18px, 5vw, 28px);
     }
   }
 
-  /* Colour carries the state in the design; these cues keep it readable without colour. */
+  /* The feature in view stays sharp, the rest of the chapter recedes (desktop, with motion only). */
+  @media (width >= 760px) and (prefers-reduced-motion: no-preference) {
+    .feature {
+      transition: opacity var(--duration-glide) var(--ease-standard);
+    }
+
+    .experience:global([data-enhanced]) .feature:not(:global([data-current])) {
+      opacity: var(--exp-faded);
+    }
+  }
+
   @media (forced-colors: active) {
-    .rail::before {
-      background: GrayText;
+    .site,
+    .links a {
+      color: LinkText;
+      text-decoration-color: currentColor;
     }
+  }
 
-    .fill {
-      background: CanvasText;
-    }
+  /* Faded text is about 1.6:1: never for focused content, higher contrast or system colours. */
+  .experience:global([data-enhanced]) .feature:focus-within {
+    opacity: 1;
+  }
 
-    .dot {
-      border-color: CanvasText;
-    }
-
-    .step:global([data-position='before']) .dot,
-    .step:global([data-position='active']) .dot {
-      background: CanvasText;
-    }
-
-    .step:global([data-position='active']) .org {
-      text-decoration: underline;
-      text-underline-offset: var(--space-4);
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .experience:global([data-enhanced]) .feature:not(:global([data-current])) {
+      opacity: 1;
     }
   }
 </style>
