@@ -1,10 +1,5 @@
 ---
-// The one button: the "drop" pill. `primary` is the blue drop, `secondary` the clear one; the
-// element carries `data-drop` so the jelly motion (T05b) can enhance it.
-// `busy` is the "sending" face (native disabled + aria-busy); `disabled` is the "sent" face
-// (aria-disabled only, so it stays focusable). Neither applies to links; `download` and
-// `mimeType` (the link's `type` hint) apply to links only. Scripts may toggle `data-busy` /
-// `data-done` and the matching ARIA at runtime; the faces follow the attributes.
+// `data-drop` is the hook for the jelly motion (T05b). `disabled` is the focusable "sent" face.
 import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
 import type { IconName } from './icons.ts';

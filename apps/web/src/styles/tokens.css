@@ -1,12 +1,5 @@
-/*
- * Skeuo design tokens. Font families (--font-display/-body/-ui/-mono) come from the Fonts API in
- * astro.config.ts. Old components still read legacy-tokens.css until T14.
- *
- * Themed colours are light-dark() pairs in plain (unregistered) custom properties, so they resolve
- * where they are used and follow that element's color-scheme (base.css): a [data-scheme='night']
- * subtree gets the dark side in either theme. Gradients and shadows only combine colour pairs, and
- * both sides share one stop list; a side with no layer repeats its colour or uses transparent.
- */
+/* Themed colours are plain light-dark() properties, so they follow each element's color-scheme:
+   a [data-scheme='night'] subtree gets the dark side in either theme. */
 :root {
   /* Colour: page and text */
   --surface-page: light-dark(#f7f7f6, #0d1430);
@@ -58,8 +51,7 @@
   --surface-field-hover: linear-gradient(180deg, var(--field-top-hover), var(--field-bottom-hover));
   --surface-field-focus: linear-gradient(180deg, var(--field-top-focus), var(--field-bottom-focus));
 
-  /* Drop buttons, static look (T05b adds the jelly). Blue is deeper than the prototype so its
-     white label keeps 4.5:1; the glows sit below the label. */
+  /* Drop buttons. Blue is deeper than the prototype so the white label keeps 4.5:1. */
   --drop-blue-top: rgb(24 70 190 / 0.94);
   --drop-blue-mid: rgb(34 86 206 / 0.94);
   --drop-blue-bottom: rgb(48 104 222 / 0.94);
@@ -111,8 +103,7 @@
   --surface-drop-done: linear-gradient(180deg, var(--drop-done-top), var(--drop-done-bottom));
   --shadow-drop-done: inset 0 1px 0 #fff, 0 10px 24px -12px rgb(120 160 255 / 0.7);
 
-  /* Guestbook paints by UI name; lib/paints.ts maps the API ids onto them. The pastels are fills
-     only; -text variants carry text (AA on the guestbook gradient in both themes). */
+  /* Guestbook paints. The pastels are fills only; text uses the -text variants (AA). */
   --paint-sky: #7fa6ee;
   --paint-sky-tint: rgb(127 166 238 / 0.45);
   --paint-sky-text: light-dark(#4366a9, #7fa6ee);
@@ -296,8 +287,7 @@
   --icon-size-sm: 16px;
   --heading-max-narrow: 520px;
   --heading-max-wide: 640px;
-  /* The send button keeps its size across its faces, and is tall enough that a click still lands
-     when a field error appears above it on mousedown (focusout validates). */
+  /* Tall enough that a click survives the error line appearing above it on mousedown. */
   --drop-form-min-w: 210px;
   --drop-form-min-h: 52px;
   --paint-chip-hit: 34px;

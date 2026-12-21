@@ -1,7 +1,5 @@
 ---
-// One glass field (its label is the pill's mono tag) + error line. The script finds the pieces by
-// their `data-*` hooks; the error line is always in the DOM (empty) so a later text change is
-// announced.
+// The error line is always in the DOM (empty) so a later text change is announced.
 import TypingField from '../ui/TypingField.astro';
 
 interface Props {
@@ -50,8 +48,7 @@ const countId = `${id}-count`;
     gap: var(--space-6);
   }
 
-  /* Kept short: the line appears on focusout, so it must not push the send button out from under
-     a click in progress (see --drop-form-min-h). */
+  /* Short line: it appears on focusout and must not push the send button from under a click. */
   .error {
     margin: 0;
     padding-inline-start: var(--space-24);

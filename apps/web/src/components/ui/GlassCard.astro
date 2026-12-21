@@ -1,7 +1,5 @@
 ---
-// The one glass surface (cookie banner, menu buttons, dialogs, panels). Never put a card inside
-// another: stacked blur and rims turn to mud. `night` is the glass on the contact sky; it renders
-// its contents in the dark scheme in either theme.
+// Never nest cards: stacked blur and rims turn to mud. `night` forces the dark scheme.
 import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {

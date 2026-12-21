@@ -1,28 +1,15 @@
 ---
-// A real <input>/<textarea> (forms work without JS) plus a decorative, aria-hidden mirror that
-// animates newly typed characters.
-//
-// Contract for consumers:
-// - `variant="glass"` (default) is the glass pill. `tag` is its visible mono label (a real <label>);
-//   without it, pass `ariaLabel` or your own <label for={id}>. The `end` slot sits inside the pill
-//   (the counter: inline on one line, bottom-right on a textarea). Error text goes in your markup,
-//   referenced by `describedBy`.
-// - `variant="bare"` draws no chrome and no keyboard focus ring; the consuming row owns both
-//   (guestbook until T11).
-// - Invalid state is the `aria-invalid="true"` attribute on the control (`invalid` sets it at render
-//   time; scripts toggle it with setAttribute). The control keeps its own `input`/`blur`/`change`
-//   events; there are no custom events.
-// - Query the element as `typing-field`; `reset()` clears the value and the mirror and fires `input`.
-// - Inputs are always `type="text"`: `type="email"` trims `value`, so the mirror would drift from the
-//   raw text. Email fields use `inputmode="email"` + `autocomplete="email"` and validate in script.
+// A real control plus an aria-hidden mirror that animates newly typed glyphs; the control keeps
+// the value, so forms work without JS. Inputs stay type="text": type="email" trims the value.
 interface Props {
   as?: 'input' | 'textarea';
   id: string;
   name: string;
   maxlength: number;
   placeholder: string;
+  /** `bare`: no chrome or focus ring; the consuming row draws both (guestbook until T11). */
   variant?: 'glass' | 'bare';
-  /** Glass only: visible mono label inside the pill, already upper-cased in the messages. */
+  /** Glass only: visible mono label in the pill. The `end` slot holds the counter. */
   tag?: string;
   autocomplete?: string;
   inputmode?: 'text' | 'email';
@@ -303,10 +290,7 @@ const control = {
     display: inline-block;
   }
 
-  /* A textarea wraps over-long words per character; an atomic word box moves to a fresh line first
-     and then wraps inside itself, which is the same behaviour. Known limit: the box spans the full
-     width, so text after an over-long token starts on a new line and later lines can reflow
-     differently from the textarea (cosmetic; the value is unaffected). */
+  /* Word boxes wrap like the textarea; text after an over-long token may reflow (cosmetic only). */
   typing-field[data-multiline] .mirror :global([data-word]) {
     display: inline-block;
     max-width: 100%;
@@ -323,8 +307,7 @@ const control = {
     }
   }
 
-  /* The mirror is only on while it can animate and be seen. Everything else (no JS, reduced
-     motion, forced colours) falls back to the control's own text. */
+  /* No JS, reduced motion or forced colours: the control shows its own text. */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     typing-field:defined .mirror {
       display: block;
