@@ -44,3 +44,6 @@ if (indicator && nav) {
   }).observe(nav);
   place();
 }
+
+// Without an import or export the file is a global script and its top-level names collide.
+export {};
