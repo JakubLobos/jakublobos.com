@@ -118,3 +118,21 @@ Checked on 2026-12-21 before any change:
   - **Darker blue drop.** The blue drop is deeper so its white label passes AA (the prototype's is 3.4:1).
   - **Label font.** The drop label is Poppins 500, as the prototype's own override sets it.
 - Left for T14: `CheckIcon.astro`, `ExternalLinkIcon.astro`, `ChromeButton.astro` (after T06), the legacy paint tokens and `PAINT_ORDER`.
+
+#### T04: frame loop and WebGL blob engine (#53)
+
+- One shared frame loop (`scripts/motion/frame-loop.ts`, pure core in `lib/motion/frame-scheduler.ts`). It stops when nothing animates or the tab is hidden.
+- The liquid blob keeps the prototype's physics: 1900 particles, the same springs and shapes.
+  - Physics and shapes run on the CPU (`lib/blob/*`, tested). WebGL2 draws: splats, blur, then threshold and lighting.
+  - The travelling blob follows `[data-slot]` elements.
+  - `components/motion/Blob.astro` is the markup hook.
+  - The engine is lazy-loaded (10.9 KB gzip) when the first blob nears the viewport.
+- Fallbacks:
+  - without JS, without WebGL2, or in forced colours, a static SVG blob;
+  - under reduced motion, shapes stay static;
+  - weak devices get lower quality tiers.
+- Performance: 125 fps (the display cap) with a p95 frame of 8.1 ms at 4× and 6× CPU throttling, on desktop and mobile viewports. The prototype manages 12 fps with a p95 frame of 339 ms. Measured on one machine with a strong GPU.
+- Deviations from the prototype:
+  - A formed shape stops after 0.5 s of calm. The prototype's ~1 px idle drift would keep the loop running forever.
+  - A resting pointer doesn't keep the loop awake.
+- Dev test bed: `/__motion` (dev server only).
