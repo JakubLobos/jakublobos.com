@@ -62,5 +62,5 @@ pnpm test:e2e                    # Playwright + axe against the built site; E2E_
 11. **Tests.** Deterministic. Unit tests next to the code (`*.test.ts`) for logic in `lib/`. E2E tests check user and data flows (e.g. a visitor leaves a note, it appears, and it survives a reload), never looks (colours, sizes, positions, stretching). No real network, credentials, or paid APIs.
 12. **Dependencies.** Only those your brief lists, with exact versions (`pnpm add -E`). Remove what nothing uses.
 13. **Honesty.** Never claim a check passed or a file exists without verifying it in this session. Report gaps in the PR.
-14. **Comments** explain _why_, not _what_. No commented-out code, no dead code.
+14. **Comments only where they are needed**: where the code is not obvious, e.g. a function whose purpose, reason or trick isn't clear from its name and body. Keep them short: one line, two at most. Explain _why_, not _what_. No comments that repeat the code, no commented-out code, no dead code.
 15. **Commits.** Conventional Commits with the task number, e.g. `feat(web): orbiting skills [T09]`. Commit messages in English.
