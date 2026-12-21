@@ -26,8 +26,7 @@ test.describe('@nav desktop', () => {
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
       await expect(link).toHaveAttribute('aria-current', 'location');
       await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
-      const top = await page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top);
-      expect(top, `#${id} is scrolled near the top`).toBeLessThan(300);
+      await expect(page.locator(`#${id}`), `#${id} is scrolled into view`).toBeInViewport();
     }
   });
 });

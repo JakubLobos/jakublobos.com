@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { API, API_PORT, SITE, SITE_PORT } from './e2e/ports.ts';
@@ -19,6 +19,13 @@ if (existingDbDir === undefined) {
   });
 }
 const dbPath = join(dbDir, 'e2e.db');
+
+// Generated stand-in: the real CV holds the owner's phone number.
+const resumeDir = join(dbDir, 'resume');
+if (existingDbDir === undefined) {
+  mkdirSync(resumeDir, { recursive: true });
+  writeFileSync(join(resumeDir, 'cv.pdf'), '%PDF-1.4\n% e2e fixture\n%%EOF\n');
+}
 
 // Never adopt a server that is already listening: a dev API with the real .env would make the
 // results wrong and could touch a dev database. Opt in explicitly with E2E_REUSE=1.
@@ -83,6 +90,7 @@ export default defineConfig({
         HUMAN_VERIFIER: 'fake',
         CONTACT_PHONE: '+48000000000',
         DATABASE_PATH: dbPath,
+        RESUME_DIR: resumeDir,
         CORS_ALLOWED_ORIGINS: SITE,
         // Specs send a distinct X-Real-IP per request (e2e/fixtures.ts) so per-client limits never
         // couple tests together; the global caps still apply.

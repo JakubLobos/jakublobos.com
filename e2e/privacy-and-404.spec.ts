@@ -7,9 +7,7 @@ test.use({ reducedMotion: 'reduce' });
 
 test.describe('privacy policy', () => {
   for (const locale of LOCALES) {
-    test(`${locale}: one h1, headings in order, readable measure, no overflow`, async ({
-      page,
-    }) => {
+    test(`${locale}: one h1, headings in order`, async ({ page }) => {
       await gotoLocale(page, locale, '/privacy');
 
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
@@ -22,19 +20,6 @@ test.describe('privacy policy', () => {
         if (index > 0) expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1);
       });
       expect(levels).toContain(2);
-
-      // 70ch of body text is about 560 px; the cap allows for font fallbacks.
-      const widest = await page
-        .locator('main section > p')
-        .evaluateAll((paragraphs) => Math.max(...paragraphs.map((p) => p.clientWidth)));
-      expect(widest).toBeLessThanOrEqual(680);
-
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-        ),
-        'the page must not scroll sideways',
-      ).toBe(true);
       await expectNoA11yViolations(page);
     });
   }

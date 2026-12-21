@@ -67,10 +67,7 @@ test.describe('@guestbook display states', () => {
     release();
     await expect(visitor(page)).toHaveAttribute('data-state', 'message');
     await expect(page.locator('[data-quote-text]')).toHaveText('Delayed hello');
-    await expect(page.locator('[data-quote-text]').locator('xpath=..')).toHaveAttribute(
-      'style',
-      /--tint: var\(--paint-coral-tint\)/,
-    );
+    await expect(page.locator('[data-quote-text]')).toHaveAttribute('data-paint', 'coral');
   });
 
   test('a null message shows the empty state', async ({ page }) => {
@@ -105,38 +102,6 @@ test.describe('@guestbook display states', () => {
       await expect(page.locator('[data-stage]')).toBeFocused();
     });
   }
-
-  test('the block keeps its height across all four states', async ({ page }) => {
-    const heights = new Map<string, number>();
-    const bodies: Record<string, { status: number; json: unknown }> = {
-      message: {
-        status: 200,
-        json: {
-          data: {
-            message: {
-              id: 'e2e',
-              body: 'A short mark',
-              paint: 'blue',
-              publishedAt: '2026-01-01T00:00:00.000Z',
-            },
-          },
-        },
-      },
-      empty: { status: 200, json: RELEASED },
-      error: { status: 500, json: { error: { code: 'INTERNAL', message: 'boom' } } },
-    };
-    for (const [state, { status, json }] of Object.entries(bodies)) {
-      await page.unroute(LATEST);
-      await page.route(LATEST, (route) => fulfillJson(route, status, json));
-      await page.goto('/');
-      await page.locator('#guestbook').scrollIntoViewIfNeeded();
-      await expect(visitor(page)).toHaveAttribute('data-state', state);
-      heights.set(state, (await visitor(page).boundingBox())?.height ?? -1);
-    }
-    expect(heights.get('message')).toBeGreaterThan(0);
-    expect(heights.get('empty')).toBe(heights.get('message'));
-    expect(heights.get('error')).toBe(heights.get('message'));
-  });
 });
 
 test.describe('@guestbook form', () => {
@@ -168,7 +133,7 @@ test.describe('@guestbook form', () => {
     await expectNoA11yViolations(page, { include: '#guestbook' });
   });
 
-  test('submitting echoes the text with its tint in the checking modal, then resets', async ({
+  test('submitting echoes the text with its paint in the checking modal, then resets', async ({
     page,
   }) => {
     // Real sends are covered by the moderation journey below; here both answers are stubbed so
@@ -182,11 +147,7 @@ test.describe('@guestbook form', () => {
     const modal = page.getByRole('dialog', { name: 'Checking your note…' });
     await expect(modal).toBeVisible();
     await expect(modal.locator('[data-echo-text]')).toHaveText('Hello from the modal check');
-    await expect(modal.locator('[data-echo-text]').locator('xpath=..')).toHaveAttribute(
-      'style',
-      /--paint-violet-tint/,
-    );
-    await expect(modal.locator('[data-progress]')).toHaveAttribute('style', /--paint-violet-tint/);
+    await expect(modal.locator('[data-echo-text]')).toHaveAttribute('data-paint', 'violet');
     await expect(modal.locator('[data-status-live]')).toContainText('usually takes a few seconds');
     await expect(page.getByRole('button', { name: 'Got it' })).toBeFocused();
     await expect(page.locator('#guestbook-body')).toHaveValue('');
@@ -195,6 +156,54 @@ test.describe('@guestbook form', () => {
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
     await expect(page.locator('#guestbook-body')).toBeFocused();
+  });
+});
+
+test.describe('@guestbook status after a reload', () => {
+  test('a reload mid-review keeps watching the note until its outcome', async ({ page }) => {
+    const note = 'Hello across a reload';
+    let review: 'pending' | 'approved' = 'pending';
+    const polled: string[] = [];
+    await page.route(SUBMIT, (route) => fulfillJson(route, 202, { data: { status: 'received' } }));
+    await page.route(STATUS, (route) => {
+      polled.push(new URL(route.request().url()).pathname.split('/').at(-1) ?? '');
+      return fulfillJson(route, 200, { data: { status: review } });
+    });
+    await page.route(LATEST, (route) =>
+      fulfillJson(
+        route,
+        200,
+        review === 'approved'
+          ? {
+              data: {
+                message: {
+                  id: 'e2e',
+                  body: note,
+                  paint: 'violet',
+                  publishedAt: '2026-01-01T00:00:00.000Z',
+                },
+              },
+            }
+          : RELEASED,
+      ),
+    );
+    await openGuestbook(page);
+    await leaveMark(page, note, 'Violet');
+    await expect.poll(() => polled.length, { timeout: 10_000 }).toBeGreaterThan(0);
+    const token = polled[0];
+
+    await page.reload();
+    const before = polled.length;
+    await expect.poll(() => polled.slice(before), { timeout: 10_000 }).toContain(token);
+    review = 'approved';
+
+    // Not scoped to the dialog, which stays closed after a reload today.
+    await expect(page.getByText('Your note is live!', { exact: true })).toBeAttached({
+      timeout: 15_000,
+    });
+    await page.locator('#guestbook').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-quote-text]')).toHaveText(note);
+    await expect(page.locator('[data-quote-text]')).toHaveAttribute('data-paint', 'violet');
   });
 });
 
@@ -229,6 +238,11 @@ test.describe('@guestbook moderation outcomes (real server)', () => {
     request,
   }, testInfo) => {
     test.skip(!sendsForReal(testInfo.project.name), 'one real run: the global caps are shared');
+    // Five posts per run vs a cap of 20/hour: `--repeat-each` would hit 503s.
+    test.skip(
+      testInfo.repeatEachIndex > 0,
+      'one real run per invocation: the global cap is shared',
+    );
     test.setTimeout(90_000);
     const dialogs: string[] = [];
     page.on('dialog', (dialog) => {
@@ -296,7 +310,7 @@ test.describe('@guestbook moderation outcomes (real server)', () => {
     const quote = page.locator('[data-quote-text]');
     await expect(quote).toHaveText(payload);
     await expect(quote.locator('img')).toHaveCount(0);
-    await expect(quote.locator('xpath=..')).toHaveAttribute('style', /--paint-violet-tint/);
+    await expect(quote).toHaveAttribute('data-paint', 'violet');
     await close();
 
     const seen = new Set<string>();

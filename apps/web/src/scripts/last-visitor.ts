@@ -76,9 +76,11 @@ class LastVisitorElement extends HTMLElement {
 
   #show(view: LatestView | { state: 'loading' }): void {
     if (view.state === 'message') {
-      const text = this.querySelector('[data-quote-text]');
+      const text = this.querySelector<HTMLElement>('[data-quote-text]');
       if (text) {
         text.textContent = view.body;
+        // Test hook independent of the look.
+        text.dataset.paint = view.paint;
         // The marker highlight wraps the text span (ui/Highlight.astro reads `--tint`).
         text.parentElement?.style.setProperty('--tint', tintValue(view.paint));
       }

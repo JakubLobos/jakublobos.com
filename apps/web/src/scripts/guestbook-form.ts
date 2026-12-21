@@ -327,6 +327,8 @@ function bind(
         // Fires `input`, which also resyncs the counter.
         field.reset();
         parts.echo.textContent = outcome.body;
+        // Test hook independent of the look.
+        parts.echo.dataset.paint = outcome.paint;
         // The marker highlight wraps the text span (ui/Highlight.astro reads `--tint`).
         parts.echo.parentElement?.style.setProperty('--tint', tintValue(outcome.paint));
         parts.progress.style.setProperty('--tint', tintValue(outcome.paint));
