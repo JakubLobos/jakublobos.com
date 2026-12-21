@@ -82,3 +82,22 @@ Checked on 2026-12-21 before any change:
   - replaced: inline tint `style` checks, now done through a new `data-paint` hook on the quote and echo; class selectors (`.panel-static`) and pixel positions (`toBeInViewport`).
 - Still look-based, adapted by later tasks: `contrast.spec.ts` (T02) and `motion.spec.ts` (T06).
 - Follow-up for T14: `docs/testing.md` §4 still lists the deleted height check.
+
+#### T02: design tokens, light and dark theme, fonts (#51)
+
+- `styles/tokens.css` is the new design system: ink roles, accent, lines, glows, glass, field and chip surfaces, eight section gradients, type scale, radii, motion and z-index.
+  - Every themed colour is a `light-dark()` pair, so `[data-scheme='night']` gives a dark subtree in either theme.
+  - Old tokens moved unchanged to `styles/legacy-tokens.css` until T14 removes them.
+- Theme:
+  - It follows the system until the visitor chooses; the choice is stored in `jl-theme` and synced across tabs.
+  - An inline script in `<head>` applies the stored choice before first paint. Its CSP hash is computed from the BaseLayout source at build time.
+  - The toggle sits in the header for now; T06 moves it into the nav pill.
+- Privacy policy: new `jl-theme` row (strictly necessary), dated 2026-12-21. The PL wording awaits owner review.
+- Fonts: Instrument Serif (normal and italic) replaces Rubik Doodle Shadow as `--font-display`. Preloaded: Instrument Serif 400 and Poppins 500.
+- Deviations from the prototype, for WCAG AA:
+  - focus colour `#9dbbff` in dark;
+  - light `--ink-faint` `#7c859a`;
+  - light `--ink-danger` `#b8354a`;
+  - dark `--ink-label` and `--ink-subtle` alpha 0.66 and 0.68.
+- Temporary: in dark mode the old components (logo, capsules, paper city) look wrong until their views are redesigned.
+- Left for T14: `legacy-tokens.css`, `tools/fonts/`, `subset-font`, the old focus offset and grid, and a stale comment in `tools/check-budgets.mjs`.
