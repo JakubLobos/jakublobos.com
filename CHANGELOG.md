@@ -136,3 +136,21 @@ Checked on 2026-12-21 before any change:
   - A formed shape stops after 0.5 s of calm. The prototype's ~1 px idle drift would keep the loop running forever.
   - A resting pointer doesn't keep the loop awake.
 - Dev test bed: `/__motion` (dev server only).
+
+#### T08: experience chapters (#54)
+
+- Experience is rebuilt to the prototype as four chapters:
+  - Archon, 2026–now
+  - Vitresoft, 2023–2026
+  - Fundacja Peryskop, 2023–now
+  - WSB-NLU, 2023–2027
+- Each chapter uses the prototype's short copy and has 11 features in total.
+- On desktop, each chapter has a sticky stage with a locked blob slot that takes the shape of the feature in view. On mobile, each feature has its own slot.
+- The feature in view is picked by one IntersectionObserver, with no scroll handlers and no layout reads.
+- The removed Projects section's links now sit in the chapters:
+  - each chapter's site sits in its role line;
+  - Peryskop's two repositories sit under "Shared UI library".
+- Features out of view fade to 0.32, as in the prototype. Everything stays at full opacity when focused, for `prefers-contrast: more`, in forced colours, under reduced motion and without JS.
+- Removed: `scripts/experience-timeline.ts`, `lib/timeline.ts` with its test, and `breakpoints.compactExperience`.
+- Deviation: WSB-NLU's role line links wsb-nlu.edu.pl, so "Nowy Sącz" moved into the summary.
+- Left for T14: `docs/architecture.md` and `docs/implementation-plan.md` still mention `lib/timeline.ts`.
