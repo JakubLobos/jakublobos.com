@@ -12,6 +12,7 @@ import SkipLink from '../components/site/SkipLink.astro';
 import SocialAside from '../components/site/SocialAside.astro';
 import { htmlLang, type Locale } from '../i18n/locales.ts';
 import type { SeoKey } from '../i18n/messages/seo.ts';
+import '../styles/legacy-tokens.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/utilities.css';
@@ -31,10 +32,23 @@ const { locale, seoKey, path } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Applies a stored theme before the first paint; must stay tiny and sync (lib/theme.ts). */}
+    <script is:inline data-theme-init>
+      try {
+        const theme = localStorage.getItem('jl-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {
+        // Blocked storage: follow the system setting.
+      }
+    </script>
     <Seo locale={locale} seoKey={seoKey} path={path} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <Font cssVariable="--font-display" preload />
-    <Font cssVariable="--font-body" />
+    {/* The hero's first paint: the serif arc title and the medium-weight buttons and nav. */}
+    <Font
+      cssVariable="--font-display"
+      preload={[{ weight: 400, style: 'normal', subset: 'latin' }]}
+    />
+    <Font cssVariable="--font-body" preload={[{ weight: 500, style: 'normal', subset: 'latin' }]} />
     <Font cssVariable="--font-ui" />
     <Font cssVariable="--font-mono" />
   </head>
@@ -63,12 +77,19 @@ const { locale, seoKey, path } = Astro.props;
     position: relative;
     display: flow-root;
     min-height: 100vh;
-    background-color: var(--color-bg);
+    background-color: var(--surface-page);
+    /* The old paper grid; dark has none. T14 removes it. */
     background-image:
-      linear-gradient(var(--color-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+      linear-gradient(light-dark(var(--color-grid), transparent) 1px, transparent 1px),
+      linear-gradient(90deg, light-dark(var(--color-grid), transparent) 1px, transparent 1px);
     background-size: var(--grid-cell-w) var(--grid-cell-h);
     overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page {
+      transition: background-color var(--duration-theme) var(--ease-standard);
+    }
   }
 
   .page > :global(main) {

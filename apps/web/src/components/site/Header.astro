@@ -6,6 +6,7 @@ import ChromeButton from '../ui/ChromeButton.astro';
 import DesktopNav from './DesktopNav.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   locale: Locale;
@@ -18,22 +19,25 @@ const { locale, path } = Astro.props;
 
 <header data-site-header>
   <Logo locale={locale} {path} />
-  <div class="end capsule">
-    <DesktopNav locale={locale} {path} />
-    <span class="divider" aria-hidden="true"></span>
-    <LanguageSwitcher locale={locale} {path} />
-  </div>
-  <div class="menu-trigger">
-    <ChromeButton
-      icon="menu"
-      ariaLabel={nav(locale).openMenu}
-      aria-haspopup="dialog"
-      aria-controls="mobile-menu"
-      aria-expanded="false"
-      data-menu-trigger
-    >
-      {common(locale).menu}
-    </ChromeButton>
+  <div class="actions">
+    <div class="end capsule">
+      <DesktopNav locale={locale} {path} />
+      <span class="divider" aria-hidden="true"></span>
+      <LanguageSwitcher locale={locale} {path} />
+    </div>
+    <ThemeToggle {locale} />
+    <div class="menu-trigger">
+      <ChromeButton
+        icon="menu"
+        ariaLabel={nav(locale).openMenu}
+        aria-haspopup="dialog"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        data-menu-trigger
+      >
+        {common(locale).menu}
+      </ChromeButton>
+    </div>
   </div>
 </header>
 
@@ -73,6 +77,13 @@ const { locale, path } = Astro.props;
     width: var(--border-hairline);
     height: var(--space-16);
     background: var(--color-line-strong);
+  }
+
+  /* Keeps the theme toggle (T02) beside the capsule on desktop and the Menu button on mobile. */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
   }
 
   .menu-trigger {

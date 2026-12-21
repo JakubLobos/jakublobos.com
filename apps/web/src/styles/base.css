@@ -9,8 +9,22 @@ body {
   margin: 0;
 }
 
-html {
+/* Themed tokens resolve against color-scheme: the system's by default, the stored choice once
+   data-theme is set (lib/theme.ts), and always dark inside a night section. */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
   color-scheme: light;
+}
+
+:root[data-theme='dark'],
+[data-scheme='night'] {
+  color-scheme: dark;
+}
+
+html {
   scroll-padding-top: var(--scroll-offset);
 }
 
@@ -30,11 +44,17 @@ html {
   html {
     scroll-behavior: smooth;
   }
+
+  body {
+    transition:
+      background-color var(--duration-theme) var(--ease-standard),
+      color var(--duration-theme) var(--ease-standard);
+  }
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-ink);
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -61,7 +81,8 @@ textarea::placeholder {
 }
 
 :focus-visible {
-  outline: var(--focus-ring);
+  outline: var(--focus-outline);
+  /* The old 3px offset until T14 restyles the controls that rely on it. */
   outline-offset: var(--focus-ring-offset);
 }
 

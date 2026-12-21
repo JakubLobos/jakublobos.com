@@ -16,7 +16,7 @@ import { profile } from '../../content/profile.ts';
  */
 
 /** ISO date of the last substantive change; shown as "last updated". */
-export const PRIVACY_LAST_UPDATED = '2026-10-28';
+export const PRIVACY_LAST_UPDATED = '2026-12-21';
 
 export type PolicyBlock =
   | { readonly type: 'p'; readonly text: string }
@@ -159,7 +159,7 @@ const en: PrivacyCopy = {
       blocks: [
         {
           type: 'p',
-          text: 'The first three entries are strictly necessary and used without your consent; the rest need it. Choose “Only essential” and nothing else is stored. You can change your choice at any time with “Cookie settings” in the footer; withdrawing consent stops Google Analytics, removes its cookies, and switches PostHog to cookieless counting.',
+          text: 'The first four entries are strictly necessary and used without your consent; the rest need it. Choose “Only essential” and nothing else is stored. You can change your choice at any time with “Cookie settings” in the footer; withdrawing consent stops Google Analytics, removes its cookies, and switches PostHog to cookieless counting.',
         },
         {
           type: 'table',
@@ -186,6 +186,13 @@ const en: PrivacyCopy = {
               'You type in the contact form',
               'Strictly necessary (you asked for it)',
               'Until you close the tab or send the message',
+            ],
+            [
+              'jl-theme (local storage)',
+              'Your light or dark theme choice',
+              'You use the theme switch',
+              'Strictly necessary (you asked for it)',
+              'Until you change it or clear your browser data',
             ],
             [
               '_ga, _ga_* (cookies)',
@@ -353,7 +360,7 @@ const pl: PrivacyCopy = {
       blocks: [
         {
           type: 'p',
-          text: 'Trzy pierwsze wpisy są niezbędne i używane bez Twojej zgody; pozostałe wymagają zgody. Jeśli wybierzesz „Tylko niezbędne”, nic więcej nie jest zapisywane. Wybór możesz zmienić w dowolnej chwili przez „Ustawienia cookies” w stopce; wycofanie zgody zatrzymuje Google Analytics, usuwa jego cookies i przełącza PostHog na zliczanie bez cookies.',
+          text: 'Cztery pierwsze wpisy są niezbędne i używane bez Twojej zgody; pozostałe wymagają zgody. Jeśli wybierzesz „Tylko niezbędne”, nic więcej nie jest zapisywane. Wybór możesz zmienić w dowolnej chwili przez „Ustawienia cookies” w stopce; wycofanie zgody zatrzymuje Google Analytics, usuwa jego cookies i przełącza PostHog na zliczanie bez cookies.',
         },
         {
           type: 'table',
@@ -380,6 +387,13 @@ const pl: PrivacyCopy = {
               'Piszesz w formularzu kontaktowym',
               'Niezbędne (o to prosisz)',
               'Do zamknięcia karty lub wysłania wiadomości',
+            ],
+            [
+              'jl-theme (local storage)',
+              'Wybrany przez Ciebie motyw: jasny lub ciemny',
+              'Używasz przełącznika motywu',
+              'Niezbędne (o to prosisz)',
+              'Do czasu zmiany wyboru lub wyczyszczenia danych przeglądarki',
             ],
             [
               '_ga, _ga_* (cookies)',
