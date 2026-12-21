@@ -1,0 +1,182 @@
+---
+// The guestbook's cloud set: pre-rendered puffs (tools/decor) that sway by transform, with a small
+// pointer parallax over the parent section. Hidden in the dark theme, as in the prototype.
+import { Picture } from 'astro:assets';
+import cloud0 from '../../assets/decor/cloud-0.webp';
+import cloud1 from '../../assets/decor/cloud-1.webp';
+import cloud2 from '../../assets/decor/cloud-2.webp';
+import cloud3 from '../../assets/decor/cloud-3.webp';
+import cloud4 from '../../assets/decor/cloud-4.webp';
+import cloud5 from '../../assets/decor/cloud-5.webp';
+import cloud6 from '../../assets/decor/cloud-6.webp';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const clouds = [cloud0, cloud1, cloud2, cloud3, cloud4, cloud5, cloud6];
+---
+
+<div class:list={['clouds', className]} data-clouds aria-hidden="true">
+  {clouds.map((src, i) => (
+    <div class={`cloud cloud-${i}`}>
+      <div class="cloud-sway">
+        <Picture
+          src={src}
+          alt=""
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          widths={[420, 840]}
+          sizes="(width < 640px) 59vw, 420px"
+          loading="lazy"
+          decoding="async"
+          class="cloud-img"
+        />
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+  import '../../scripts/motion/cloud-parallax.ts';
+</script>
+
+<style>
+  .clouds {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* --px: how far the pointer parallax moves this cloud. */
+  .cloud {
+    position: absolute;
+    transform: translate3d(
+      calc(var(--cloud-x, 0) * var(--px) * -1),
+      calc(var(--cloud-y, 0) * var(--px) * -0.6),
+      0
+    );
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    will-change: transform;
+  }
+
+  .cloud-sway {
+    aspect-ratio: 2 / 1;
+    animation: decor-cloud-sway var(--sway) ease-in-out var(--sway-delay) infinite alternate;
+  }
+
+  /* The image covers the 300 x 150 box plus the filter's spill: -60..360 x -60..210 units. */
+  .cloud .cloud-sway :global(.cloud-img) {
+    display: block;
+    width: 140%;
+    max-width: none;
+    height: auto;
+    margin: -20% 0 0 -20%;
+  }
+
+  .cloud-0 {
+    --px: 26px;
+    --sway: 46s;
+    --sway-delay: -8s;
+    top: 9%;
+    left: -2%;
+    width: 300px;
+    opacity: 0.95;
+  }
+
+  .cloud-1 {
+    --px: 18px;
+    --sway: 52s;
+    --sway-delay: -20s;
+    top: 5%;
+    left: 79%;
+    width: 240px;
+    opacity: 0.9;
+  }
+
+  .cloud-2 {
+    --px: 12px;
+    --sway: 40s;
+    --sway-delay: -5s;
+    top: 45%;
+    left: 7%;
+    width: 170px;
+    opacity: 0.85;
+  }
+
+  .cloud-3 {
+    --px: 22px;
+    --sway: 58s;
+    --sway-delay: -30s;
+    top: 41%;
+    left: 85%;
+    width: 210px;
+    opacity: 0.9;
+  }
+
+  .cloud-4 {
+    --px: 30px;
+    --sway: 50s;
+    --sway-delay: -14s;
+    top: 68%;
+    left: -5%;
+    width: 270px;
+    opacity: 0.95;
+  }
+
+  .cloud-5 {
+    --px: 34px;
+    --sway: 44s;
+    --sway-delay: -25s;
+    top: 65%;
+    left: 76%;
+    width: 290px;
+  }
+
+  .cloud-6 {
+    --px: 10px;
+    --sway: 62s;
+    --sway-delay: -40s;
+    top: 2%;
+    left: 43%;
+    width: 130px;
+    opacity: 0.75;
+  }
+
+  @media (width < 640px) {
+    .cloud {
+      width: 42vw;
+    }
+  }
+
+  :global(:root[data-theme='dark']) .clouds {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .clouds {
+      display: none;
+    }
+  }
+
+  @keyframes decor-cloud-sway {
+    from {
+      transform: translateX(-34px);
+    }
+
+    to {
+      transform: translateX(34px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloud {
+      transition: none;
+    }
+
+    .cloud-sway {
+      animation: none;
+    }
+  }
+</style>
