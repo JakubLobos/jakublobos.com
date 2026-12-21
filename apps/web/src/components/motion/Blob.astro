@@ -1,0 +1,111 @@
+---
+// Markup only: the lazily loaded engine draws into it, and the placeholder covers no JS or WebGL2.
+import { placeholderId, placeholderPath } from '../../lib/blob/placeholder.ts';
+import type { BlobShape } from '../../lib/blob/shapes.ts';
+
+interface Props {
+  shape: BlobShape;
+  /** Makes this a slot of the travelling blob; without it the blob is drawn in place. */
+  name?: string;
+  /** A slot in a sticky stage: the blob glides to it instead of drifting. */
+  lock?: boolean;
+  /** Centred at the parent's top padding instead of the viewport centre. */
+  anchor?: 'top';
+  class?: string;
+}
+
+const { shape, name, lock = false, anchor, class: className } = Astro.props;
+const path = placeholderPath();
+const shadowId = placeholderId();
+const isSlot = name !== undefined;
+---
+
+<div
+  class:list={['blob-stage', className]}
+  data-slot={name}
+  data-active={isSlot ? shape : undefined}
+  data-lock={isSlot && lock ? '' : undefined}
+  data-anchor={isSlot ? anchor : undefined}
+  aria-hidden="true"
+>
+  {!isSlot && <canvas class="blob-canvas" data-blob data-active={shape} />}
+  <svg class="blob-placeholder" viewBox="0 0 160 100" focusable="false">
+    <defs>
+      <radialGradient id={shadowId}>
+        <stop class="blob-shadow-stop" offset="0.55"></stop>
+        <stop class="blob-shadow-stop blob-shadow-edge" offset="1"></stop>
+      </radialGradient>
+    </defs>
+    <ellipse cx="80" cy="56" rx="38" ry="34" fill={`url(#${shadowId})`}></ellipse>
+    <path class="blob-body" d={path}></path>
+  </svg>
+</div>
+
+<script>
+  import '../../scripts/motion/blob-loader.ts';
+</script>
+
+<style>
+  /* Zero specificity: sections size and place the stage. */
+  :global(:where(.blob-stage)) {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .blob-canvas,
+  .blob-placeholder {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .blob-canvas {
+    touch-action: pan-y;
+  }
+
+  .blob-placeholder {
+    overflow: visible;
+    pointer-events: none;
+    transition: opacity var(--duration-fade) var(--ease-standard);
+  }
+
+  :global(.blob-stage[data-blob-live]) .blob-placeholder {
+    opacity: 0;
+  }
+
+  /* A soft pre-drawn shadow instead of a live filter. */
+  .blob-shadow-stop {
+    stop-color: var(--blob-shadow);
+  }
+
+  .blob-shadow-edge {
+    stop-opacity: 0;
+  }
+
+  .blob-body {
+    fill: var(--blob-fill);
+    stroke: var(--blob-rim);
+    stroke-width: 1;
+  }
+
+  @media (forced-colors: active) {
+    .blob-placeholder {
+      display: none;
+    }
+  }
+
+  /* Created by the engine; transform and opacity follow the slots. */
+  :global(.blob-travel) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-float);
+    pointer-events: none;
+    transform-origin: 0 0;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+</style>
