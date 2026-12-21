@@ -1,0 +1,104 @@
+---
+// Light/dark switch (lib/theme.ts). Hidden until scripts/theme-toggle.ts runs, so without JS the
+// page simply follows the system setting.
+import type { Locale } from '../../i18n/locales.ts';
+import { theme } from '../../i18n/messages/theme.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  aria-label={theme(locale).toggle}
+  aria-pressed="false"
+  data-theme-toggle
+  hidden
+>
+  <svg
+    class="icon moon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
+  </svg>
+  <svg
+    class="icon sun"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4.2"></circle>
+    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path>
+  </svg>
+</button>
+
+<script>
+  import '../../scripts/theme-toggle.ts';
+</script>
+
+<style>
+  .theme-toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--control-icon-size);
+    height: var(--control-icon-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-round);
+    color: var(--ink-primary);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .theme-toggle[hidden] {
+    display: none;
+  }
+
+  .theme-toggle:hover {
+    background: var(--line-faint);
+  }
+
+  .icon {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  /* The icon shows the theme a press switches to: the moon in light, the sun in dark. */
+  .theme-toggle:not([aria-pressed='false']) .moon,
+  .theme-toggle[aria-pressed='false'] .sun {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-toggle {
+      transition:
+        background var(--duration-fast) var(--ease-standard),
+        transform var(--duration-theme) var(--ease-glide);
+    }
+
+    .theme-toggle:active {
+      transform: rotate(-20deg) scale(0.92);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .theme-toggle {
+      color: ButtonText;
+      border: var(--border-hairline) solid ButtonText;
+    }
+  }
+</style>
