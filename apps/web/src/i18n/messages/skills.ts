@@ -1,7 +1,13 @@
 import { defineMessages } from '../t.ts';
 
-// PL is a draft pending owner review (D-02). Eyebrows are upper-cased here, not via CSS.
+// PL is a draft pending owner review.
 export const skillsMessages = defineMessages({
-  en: { eyebrow: 'SKILLS', title: 'My toolbox' },
-  pl: { eyebrow: 'UMIEJĘTNOŚCI', title: 'Moje narzędzia' },
+  en: {
+    title: 'Everything orbits the user',
+    aside: '…and they shouldn’t even notice.',
+  },
+  pl: {
+    title: 'Wszystko krąży wokół użytkownika',
+    aside: '…a on nie powinien nawet tego zauważyć.',
+  },
 });
