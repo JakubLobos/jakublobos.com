@@ -112,6 +112,41 @@ test.describe('@contact form', () => {
   });
 });
 
+test.describe('@contact draft', () => {
+  test('typed fields survive a reload; after a send only the message starts over', async ({
+    page,
+  }, testInfo) => {
+    if (!sendsForReal(testInfo.project.name)) {
+      await page.route(CONTACT, (route) => fulfillJson(route, 200, { data: { status: 'sent' } }));
+    }
+    const name = page.getByLabel('YOUR NAME');
+    const email = page.getByLabel('EMAIL', { exact: true });
+    const message = page.getByLabel('MESSAGE', { exact: true });
+    const open = async () => {
+      await page.locator('#contact').scrollIntoViewIfNeeded();
+      await expect(page.locator('#contact form')).not.toHaveAttribute('inert');
+    };
+
+    await gotoLocale(page, 'en');
+    await open();
+    await fillForm(page, 'A draft that should outlive a reload.');
+    await page.reload();
+    await open();
+    await expect(name).toHaveValue('Jane Doe');
+    await expect(email).toHaveValue('jane@company.com');
+    await expect(message).toHaveValue('A draft that should outlive a reload.');
+
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.getByRole('button', { name: 'Message sent' })).toBeVisible();
+    await page.getByRole('button', { name: 'Send another' }).click();
+    await page.reload();
+    await open();
+    await expect(name).toHaveValue('Jane Doe');
+    await expect(email).toHaveValue('jane@company.com');
+    await expect(message).toHaveValue('');
+  });
+});
+
 test.describe('@contact phone reveal', () => {
   // The failing request is logged by the browser as a failed resource load.
   test.use({ ignoredConsoleErrors: [/Failed to load resource|status of 4\d\d/i] });
