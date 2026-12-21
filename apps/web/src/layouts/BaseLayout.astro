@@ -4,6 +4,7 @@ import Seo from '../components/seo/Seo.astro';
 import CookieBanner from '../components/site/CookieBanner.astro';
 import CopyEmail from '../components/site/CopyEmail.astro';
 import CustomScrollbar from '../components/site/CustomScrollbar.astro';
+import EdgeGlow from '../components/site/EdgeGlow.astro';
 import Footer from '../components/site/Footer.astro';
 import Header from '../components/site/Header.astro';
 import MobileMenu from '../components/site/MobileMenu.astro';
@@ -59,6 +60,7 @@ const { locale, seoKey, path, footerTone = 'page' } = Astro.props;
       <CustomScrollbar />
       <slot />
       <Footer locale={locale} tone={footerTone} />
+      <EdgeGlow />
       <CookieBanner locale={locale} />
       <MobileMenu locale={locale} path={path} />
       <CopyEmail {locale} />
