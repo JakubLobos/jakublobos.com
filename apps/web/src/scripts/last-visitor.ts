@@ -79,6 +79,8 @@ class LastVisitorElement extends HTMLElement {
       const text = this.querySelector('[data-quote-text]');
       if (text) {
         text.textContent = view.body;
+        // Test hook independent of the look.
+        text.setAttribute('data-paint', view.paint);
         // The marker highlight wraps the text span (ui/Highlight.astro reads `--tint`).
         text.parentElement?.style.setProperty('--tint', tintValue(view.paint));
       }
