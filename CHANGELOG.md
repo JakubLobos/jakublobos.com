@@ -154,3 +154,35 @@ Checked on 2026-12-21 before any change:
 - Removed: `scripts/experience-timeline.ts`, `lib/timeline.ts` with its test, and `breakpoints.compactExperience`.
 - Deviation: WSB-NLU's role line links wsb-nlu.edu.pl, so "Nowy Sącz" moved into the summary.
 - Left for T14: `docs/architecture.md` and `docs/implementation-plan.md` still mention `lib/timeline.ts`.
+
+#### T05b: drop button jelly motion (#57)
+
+- `[data-drop]` buttons get the prototype's live jelly face. The press mode is "balloon", the only one the prototype uses:
+  - the outline springs and a sheen follows the pointer;
+  - pressing dents the drop;
+  - releasing makes it bulge, then settle.
+- `lib/motion/drop-physics.ts` holds the springs and outline, pure and tested. `scripts/motion/drops.ts` builds the SVG layer with DOM APIs.
+- It runs on the shared frame loop only while a drop moves. Layout is read only on pointer events, cached per scroll position.
+- `Button.astro` loads the code lazily after first paint. It never loads under reduced motion or forced colours.
+  - Touch devices get a press bounce.
+  - Busy, sent and disabled buttons keep their static faces.
+- Performance: p95 frame 8.1 ms with the CPU throttled 4×, and 0 rAF calls once every drop settles.
+- Deviations from the prototype:
+  - The live blue uses T03's deeper, AA-safe blue.
+  - Space on links keeps its native behaviour.
+
+#### T05: planet, fog, clouds, stars and grain (#58)
+
+- New decor components in `components/decor/`: `Planet` (`placement` hero|footer), `Fog` (`layer` back|front), `Clouds`, `Stars` (`variant` sky|night) and `Grain`.
+- **Planet:**
+  - One WebGL2 canvas per page moves to whichever planet is on screen, so the texture uploads once.
+  - The light map comes from mipmaps, and the fade and dimming happen in the shader.
+  - It redraws only when the surface has moved half a device pixel. Pixel ratio is capped at 1.5, and context loss is handled.
+  - Without JS or WebGL2, or under reduced motion, a masked static image shows instead.
+- **Fog and clouds** are pre-rendered from the prototype's SVG turbulence by `tools/decor/render-decor.mjs`. Only the current theme's image loads, and the drift is transform-only.
+- **Stars** are CSS gradients from tokens, and cost nothing in light.
+- Performance: about 127 fps (the display cap) with a p95 frame of about 8.2 ms at 4× and 6× CPU throttling. The texture uploads once, and the loop sleeps with no planet in view.
+- Deviations from the prototype:
+  - Grain is a flat tone overlay, because the prototype's noise renders flat in Chromium.
+  - There is no guestbook fog, because the prototype has no element for it.
+- Left for T07: the hero glow band.
