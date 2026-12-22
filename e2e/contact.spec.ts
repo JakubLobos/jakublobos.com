@@ -24,8 +24,8 @@ async function fillForm(page: Page, message: string): Promise<void> {
 // The API's global cap is 20 messages/hour, so only one project sends real ones; the others get
 // the same status codes stubbed and still exercise every state of the form.
 test.describe('@contact form', () => {
-  // The stubbed 503 of the mailer-failure journey is logged by the browser as a failed load.
-  test.use({ ignoredConsoleErrors: [/Failed to load resource|status of 503/i] });
+  // The stubbed 503 and 429 responses are logged by the browser as a failed load.
+  test.use({ ignoredConsoleErrors: [/Failed to load resource|status of (503|429)/i] });
 
   test.beforeEach(async ({ page }) => {
     await gotoLocale(page, 'en');
@@ -108,6 +108,20 @@ test.describe('@contact form', () => {
     await expect(page.getByLabel('YOUR NAME')).toHaveValue('Jane Doe');
     await expect(page.getByLabel('EMAIL', { exact: true })).toHaveValue('jane@company.com');
     await expect(page.getByLabel('MESSAGE', { exact: true })).toHaveValue(message);
+    // The drop turns into the retry and keeps focus.
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
+  });
+
+  test('a rate limit has its own message and no retry offer', async ({ page }) => {
+    await page.route(CONTACT, (route) =>
+      fulfillJson(route, 429, { error: { code: 'RATE_LIMITED', message: 'slow down' } }),
+    );
+    await fillForm(page, 'I would love to talk about a project.');
+    await page.getByRole('button', { name: 'Send message' }).click();
+
+    await expect(page.locator('#contact [data-status]')).toHaveText(
+      'Too many messages. Please try again later.',
+    );
     await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled();
   });
 });

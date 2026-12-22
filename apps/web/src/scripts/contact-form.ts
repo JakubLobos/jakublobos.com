@@ -26,6 +26,8 @@ import { bindLimitNudge } from './limit-nudge.ts';
 
 type Control = HTMLInputElement | HTMLTextAreaElement;
 type Phase = 'idle' | 'sending' | 'sent';
+/** The submit button's faces: a failed send turns the idle face into a retry. */
+type Face = Phase | 'retry';
 
 interface FieldParts {
   control: Control;
@@ -127,9 +129,14 @@ class ContactFormElement extends HTMLElement {
       }
     };
 
+    const showFace = (next: Face) => {
+      for (const face of faces) face.hidden = face.dataset.when !== next;
+    };
+
     const setPhase = (next: Phase) => {
       phase = next;
-      for (const face of faces) face.hidden = face.dataset.when !== next;
+      this.dataset.phase = next;
+      showFace(next);
       for (const name of CONTACT_FIELDS) fields[name].control.disabled = next !== 'idle';
 
       submit.disabled = next === 'sending';
@@ -174,6 +181,8 @@ class ContactFormElement extends HTMLElement {
             outcome.kind === 'rate_limited' ? copy.form.rateLimited : copy.form.failure,
             'error',
           );
+          // A rate limit asks for patience, so only a plain failure invites an immediate retry.
+          if (outcome.kind === 'failure') showFace('retry');
           submit.focus();
           return;
       }

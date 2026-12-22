@@ -1,18 +1,18 @@
 import { defineMessages } from '../t.ts';
 
-// PL is a draft pending owner review (D-02). Eyebrow and labels are upper-cased here, not via CSS.
+// PL is a draft pending owner review (D-02). Labels are upper-cased here, not via CSS.
 // EN field errors are the prototype's exact copy; their keys are the contract's FieldErrorCodes.
 export const contactMessages = defineMessages({
   en: {
-    eyebrow: 'CONTACT',
     title: 'Let’s build something',
-    lead: 'Have a project, a role or a question? Send me a message.',
+    lead: 'Have a project, a role or a question? Tell me about it and I’ll write back.',
     details: {
+      label: 'Contact details',
       email: 'EMAIL',
       phone: 'PHONE',
       github: 'GITHUB',
       linkedin: 'LINKEDIN',
-      languages: 'LANGUAGES',
+      newTab: '(opens in a new tab)',
     },
     phone: {
       show: 'Show number',
@@ -24,14 +24,16 @@ export const contactMessages = defineMessages({
     form: {
       label: 'Contact form',
       noScript: 'This form needs JavaScript. Please email me instead.',
-      name: { label: 'YOUR NAME', placeholder: 'Jane Doe' },
-      email: { label: 'EMAIL', placeholder: 'jane@company.com' },
+      name: { label: 'YOUR NAME', placeholder: 'Your name' },
+      email: { label: 'EMAIL', placeholder: 'Email address' },
       message: { label: 'MESSAGE', placeholder: 'Tell me a bit about your idea…' },
       trap: 'Leave this field empty',
       submit: 'Send message',
       sending: 'Sending…',
       sent: 'Message sent',
       sendAnother: 'Send another',
+      retry: 'Try again',
+      hint: 'Press ⌘/Ctrl + Enter to send',
       statusSending: 'Sending your message…',
       statusSent: 'Thanks! I’ll get back to you at {email}.',
       failure: 'Couldn’t send your message right now. Please try again, or email me directly.',
@@ -58,15 +60,15 @@ export const contactMessages = defineMessages({
     },
   },
   pl: {
-    eyebrow: 'KONTAKT',
     title: 'Zbudujmy coś razem',
-    lead: 'Masz projekt, ofertę pracy lub pytanie? Napisz do mnie.',
+    lead: 'Masz projekt, ofertę pracy lub pytanie? Opowiedz mi o nim, a odpiszę.',
     details: {
+      label: 'Dane kontaktowe',
       email: 'E-MAIL',
       phone: 'TELEFON',
       github: 'GITHUB',
       linkedin: 'LINKEDIN',
-      languages: 'JĘZYKI',
+      newTab: '(otwiera się w nowej karcie)',
     },
     phone: {
       show: 'Pokaż numer',
@@ -78,14 +80,16 @@ export const contactMessages = defineMessages({
     form: {
       label: 'Formularz kontaktowy',
       noScript: 'Ten formularz wymaga JavaScriptu. Napisz do mnie e-mailem.',
-      name: { label: 'TWOJE IMIĘ', placeholder: 'Jan Kowalski' },
-      email: { label: 'E-MAIL', placeholder: 'jan@firma.pl' },
+      name: { label: 'TWOJE IMIĘ', placeholder: 'Twoje imię' },
+      email: { label: 'E-MAIL', placeholder: 'Adres e-mail' },
       message: { label: 'WIADOMOŚĆ', placeholder: 'Opowiedz mi o swoim pomyśle…' },
       trap: 'Zostaw to pole puste',
       submit: 'Wyślij wiadomość',
       sending: 'Wysyłanie…',
       sent: 'Wiadomość wysłana',
       sendAnother: 'Wyślij kolejną',
+      retry: 'Spróbuj ponownie',
+      hint: 'Naciśnij ⌘/Ctrl + Enter, aby wysłać',
       statusSending: 'Wysyłam Twoją wiadomość…',
       statusSent: 'Dziękuję! Odpowiem na adres {email}.',
       failure:
