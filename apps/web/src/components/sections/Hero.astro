@@ -197,9 +197,17 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     letter-spacing: 0.2px;
   }
 
+  /* The arc circle's centre. */
   .arc-turn {
     transform-box: view-box;
     transform-origin: 500px 830px;
+  }
+
+  /* Forced colours leave SVG fills alone, so the title would keep its theme ink. */
+  @media (forced-colors: active) {
+    .arc {
+      fill: CanvasText;
+    }
   }
 
   .cta {
