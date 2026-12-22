@@ -60,10 +60,21 @@ test.describe('@motion', () => {
 });
 
 test.describe('@motion field light', () => {
-  // The light's centre, in px from the field's corner; empty while it sits at the CSS default.
-  const lightAt = (field: Element) => {
+  interface Probe {
+    light: [string, string];
+    /** Where the last pointermove was, from the field's corner, measured now. */
+    pointer: [number, number];
+  }
+
+  // Read in one go in the page: the section can still shift while the guestbook loads.
+  const probe = (field: Element): Probe => {
     const style = (field as HTMLElement).style;
-    return [style.getPropertyValue('--mx'), style.getPropertyValue('--my')];
+    const box = field.getBoundingClientRect();
+    const last = (window as unknown as { lastPointer: [number, number] }).lastPointer;
+    return {
+      light: [style.getPropertyValue('--mx'), style.getPropertyValue('--my')],
+      pointer: [last[0] - box.left, last[1] - box.top],
+    };
   };
 
   for (const reduced of [false, true]) {
@@ -72,32 +83,52 @@ test.describe('@motion field light', () => {
     }) => {
       await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
       await gotoLocale(page, 'en');
+      await page.evaluate(() => {
+        document.addEventListener('pointermove', (e) => {
+          (window as unknown as { lastPointer: [number, number] }).lastPointer = [
+            e.clientX,
+            e.clientY,
+          ];
+        });
+      });
       const field = page
         .locator('[data-field-glow]')
         .filter({ has: page.locator('#guestbook-body') });
       await field.scrollIntoViewIfNeeded();
-      const box = await field.boundingBox();
-      if (!box) throw new Error('the guestbook field has no box');
+      // The latest note loads above the field and can move it; a light written before a shift
+      // stays put until the pointer moves again, so wait for the layout to settle.
+      await expect
+        .poll(async () => {
+          const before = await field.boundingBox();
+          await page.waitForTimeout(250);
+          return JSON.stringify(before) === JSON.stringify(await field.boundingBox());
+        })
+        .toBe(true);
 
-      const marks: string[][] = [];
-      for (const dx of [40, box.width - 60]) {
-        await page.mouse.move(box.x + dx, box.y + 20);
+      const probes: Probe[] = [];
+      for (const from of ['left', 'right'] as const) {
+        const box = await field.boundingBox();
+        if (!box) throw new Error('the guestbook field has no box');
+        await page.mouse.move(from === 'left' ? box.x + 40 : box.x + box.width - 60, box.y + 20);
         // Two frames: the move is written on the shared frame loop.
         await page.evaluate(
           () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
         );
-        marks.push(await field.evaluate(lightAt));
+        probes.push(await field.evaluate(probe));
       }
 
-      if (reduced) {
-        expect(marks.flat()).toEqual(['', '', '', '']);
-      } else {
-        // Engines round the pointer to whole pixels differently, so allow a pixel either way.
-        const [first, second] = marks.map((mark) => mark.map((value) => Number.parseFloat(value)));
-        const near = (value: number | undefined, target: number) =>
-          value !== undefined && Math.abs(value - target) <= 1;
-        expect(near(first?.[0], 40) && near(first?.[1], 20)).toBe(true);
-        expect(near(second?.[0], box.width - 60) && near(second?.[1], 20)).toBe(true);
+      for (const { light, pointer } of probes) {
+        if (reduced) {
+          expect(light).toEqual(['', '']);
+        } else {
+          // Engines round the pointer to whole pixels differently, so allow a pixel either way.
+          expect(Math.abs(Number.parseFloat(light[0]) - pointer[0])).toBeLessThanOrEqual(1);
+          expect(Math.abs(Number.parseFloat(light[1]) - pointer[1])).toBeLessThanOrEqual(1);
+        }
+      }
+      if (!reduced) {
+        const [left, right] = probes.map((p) => p.pointer[0]);
+        expect((right ?? 0) - (left ?? 0)).toBeGreaterThan(100);
       }
     });
   }
