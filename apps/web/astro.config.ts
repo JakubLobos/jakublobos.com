@@ -111,15 +111,6 @@ export default defineConfig({
       fallbacks: ['sans-serif'],
     },
     {
-      name: 'Ubuntu',
-      cssVariable: '--font-ui',
-      provider,
-      weights: [500],
-      styles: ['normal'],
-      subsets,
-      fallbacks: ['sans-serif'],
-    },
-    {
       name: 'JetBrains Mono',
       cssVariable: '--font-mono',
       provider,

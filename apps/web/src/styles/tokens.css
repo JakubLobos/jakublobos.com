@@ -14,15 +14,9 @@
   --accent: light-dark(#2a64e0, #9dbbff);
   /* The prototype keeps #2a64e0 in dark, which misses 3:1 on dark glass. */
   --focus-color: light-dark(#2a64e0, #9dbbff);
-  /* Marker yellow: text selection and the copy tag's tick, the same in both themes. */
+  /* Marker yellow: text selection, the same in both themes. */
   --marker: #fdf25c;
   --marker-ink: #1f1f1e;
-
-  /* Paper tags (skip link, the copy tag): an ink outline on paper, the same in both themes. */
-  --tag-ink: #2b2b2b;
-  --tag-paper: #fbfbfa;
-  --shadow-tag: 2px 3px 0 var(--tag-ink);
-  --shadow-tag-raised: 0 4px 0 var(--tag-ink);
 
   /* Colour: lines, from the text colour at low alpha */
   --line-faint: light-dark(rgb(31 42 68 / 0.08), rgb(226 232 246 / 0.08)); /* hover fills */
@@ -398,8 +392,6 @@
   --radius-panel: 24px; /* cookie banner, popovers */
   --radius-field-multiline: 26px;
   --radius-dialog: 30px;
-  --radius-tag-sm: 6px;
-  --radius-tag: 8px;
   --border-hairline: 1px;
   --border-thick: 2px;
   --focus-outline: 2px solid var(--focus-color);

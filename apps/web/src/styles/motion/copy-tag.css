@@ -1,13 +1,13 @@
-/* D-36 "Copied!" tag: sticks on with a small tilt, then fades. Applied by CopyEmail.astro. */
+/* D-36 "Copied!" tag: pops in, then fades. Applied by CopyEmail.astro. */
 
-@keyframes copy-tag-stick {
+@keyframes copy-tag-pop {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.85) rotate(-7deg);
+    transform: translateY(6px) scale(0.85);
   }
   to {
     opacity: 1;
-    transform: rotate(-2deg);
+    transform: none;
   }
 }
 

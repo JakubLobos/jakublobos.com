@@ -30,6 +30,7 @@ const m = common(Astro.props.locale).copyEmail;
 </script>
 
 <style is:global>
+  /* A small glass pill (GlassCard's tokens) that pops in next to the copied address. */
   .copy-tag {
     position: fixed;
     inset: auto;
@@ -39,19 +40,20 @@ const m = common(Astro.props.locale).copyEmail;
     display: inline-flex;
     align-items: center;
     gap: var(--space-6);
-    padding: var(--space-6) var(--space-12);
+    padding: var(--space-6) var(--space-14);
     overflow: visible;
-    color: var(--tag-ink);
-    background: var(--tag-paper);
-    border: var(--border-thick) solid var(--tag-ink);
-    border-radius: var(--radius-tag-sm);
-    box-shadow: var(--shadow-tag);
-    font-family: var(--font-ui);
+    color: var(--ink-primary);
+    background: var(--surface-glass);
+    border: 0;
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    font-family: var(--font-body);
     font-size: var(--type-caption);
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-medium);
     white-space: nowrap;
     pointer-events: none;
-    transform: rotate(-2deg);
   }
 
   /* The display above would otherwise override the popover's own display: none. */
@@ -60,13 +62,10 @@ const m = common(Astro.props.locale).copyEmail;
   }
 
   .copy-tag svg {
-    width: var(--icon-size);
-    height: var(--icon-size);
-    padding: 1px;
-    background: var(--marker);
-    border-radius: var(--radius-round);
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
     fill: none;
-    stroke: var(--marker-ink);
+    stroke: var(--accent);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -78,7 +77,7 @@ const m = common(Astro.props.locale).copyEmail;
 
   @media (prefers-reduced-motion: no-preference) {
     .copy-tag[data-state='in'] {
-      animation: copy-tag-stick var(--duration-fast) var(--ease-bounce);
+      animation: copy-tag-pop var(--duration-fast) var(--ease-bounce);
     }
   }
 
@@ -86,11 +85,10 @@ const m = common(Astro.props.locale).copyEmail;
     .copy-tag {
       color: CanvasText;
       background: Canvas;
-      border-color: CanvasText;
+      border: var(--border-hairline) solid CanvasText;
     }
 
     .copy-tag svg {
-      background: transparent;
       stroke: CanvasText;
     }
   }
