@@ -14,6 +14,7 @@ export const ICONS = {
     ],
   },
   'arrow-right': { paths: ['M5 12h14', 'M13 6l6 6-6 6'] },
+  'arrow-up': { paths: ['M12 19V5', 'M6 11l6-6 6 6'] },
   'arrow-up-right': { paths: ['M7 17L17 7', 'M8 7h9v9'], stroke: 2.2 },
   mail: {
     paths: [

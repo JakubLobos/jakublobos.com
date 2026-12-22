@@ -72,7 +72,9 @@ const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: '
                         <thead>
                           <tr>
                             {block.head.map((cell) => (
-                              <th scope="col">{cell}</th>
+                              <th scope="col" class="mono-label">
+                                {cell}
+                              </th>
                             ))}
                           </tr>
                         </thead>
@@ -217,11 +219,6 @@ const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: '
   }
 
   th {
-    font-family: var(--font-mono);
-    font-size: var(--type-label);
-    font-weight: var(--weight-regular);
-    letter-spacing: var(--tracking-mono);
-    color: var(--ink-label);
     border-bottom: var(--border-hairline) solid var(--line-default);
   }
 
