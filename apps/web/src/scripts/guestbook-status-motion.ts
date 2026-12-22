@@ -2,11 +2,15 @@ import type { StatusView } from '../lib/guestbook-status.ts';
 import { prefersReducedMotion, tokenTiming } from './motion.ts';
 
 // Kept out of guestbook-form.ts so that file stays about the form, the submission and the polling.
+// The crossfades between the quotes and between the status panels are CSS transitions
+// (GuestbookQuote.astro); these are the one-shot accents on the quote, transform only.
 
-const INK_OUT: Keyframe[] = [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-0.3em)' }];
-const INK_IN: Keyframe[] = [{ opacity: 0, transform: 'translateY(0.3em)' }, { opacity: 1 }];
-
-// One-shot accents on the card when the review ends (approved settles, the others get a nudge).
+// Sending presses the note onto the wall; approval settles it; the others get a small nudge.
+const STAMP: Keyframe[] = [
+  { transform: 'scale(1.07)' },
+  { transform: 'scale(0.965)', offset: 0.38 },
+  { transform: 'scale(1)' },
+];
 const SETTLE: Keyframe[] = [
   { transform: 'scale(1) rotate(0)' },
   { transform: 'scale(1.03) rotate(-0.8deg)', offset: 0.35 },
@@ -20,68 +24,36 @@ const NUDGE: Keyframe[] = [
   { transform: 'translateX(-3px)', offset: 0.7 },
   { transform: 'translateX(0)' },
 ];
-const ACCENTS: Partial<Record<StatusView['state'], Keyframe[]>> = {
+const ACCENTS: Record<StatusView['state'] | 'checking', Keyframe[] | null> = {
+  checking: STAMP,
   approved: SETTLE,
   rejected: NUDGE,
   superseded: NUDGE,
+  slow: null,
 };
 
 export interface StatusMotion {
-  /**
-   * Replaces the status texts: at once under reduced motion, otherwise the old texts lift away,
-   * `write` runs and the new ones settle in, plus the outcome accent on the card. A newer call or
-   * `cancel()` stops the running animations, which rejects `finished` and leaves the text to the
-   * newer call.
-   */
-  swap: (state: StatusView['state'] | 'checking', write: () => void) => void;
-  cancel: () => void;
+  /** Plays the accent for `state` on the quote; nothing under reduced motion. */
+  accent: (state: StatusView['state'] | 'checking') => void;
 }
 
 export function createStatusMotion({
-  card,
-  texts,
+  quote,
   signal,
 }: {
-  card: HTMLElement;
-  texts: readonly HTMLElement[];
+  quote: HTMLElement;
   signal: AbortSignal;
 }): StatusMotion {
-  let inking: Animation[] = [];
-
-  function cancel(): void {
-    for (const animation of inking) animation.cancel();
-    inking = [];
-  }
-  signal.addEventListener('abort', cancel, { once: true });
-
-  async function reink(write: () => void): Promise<void> {
-    const timing = tokenTiming(card, '--duration-hover', '--ease-type', 'both');
-    const out = texts.map((element) => element.animate(INK_OUT, timing));
-    inking = out;
-    try {
-      await Promise.all(out.map((animation) => animation.finished));
-    } catch {
-      return;
-    }
-    // Held open by `fill`; released in the same task as the write, so no frame shows the old text.
-    for (const animation of out) animation.cancel();
-    write();
-    inking = texts.map((element) => element.animate(INK_IN, timing));
-  }
+  let running: Animation | null = null;
+  signal.addEventListener('abort', () => running?.cancel(), { once: true });
 
   return {
-    swap(state, write) {
-      cancel();
-      if (prefersReducedMotion()) {
-        write();
-        return;
-      }
-      void reink(write);
-      const accent = state === 'checking' ? undefined : ACCENTS[state];
-      if (accent) {
-        card.animate(accent, tokenTiming(card, '--duration-panel', '--ease-standard'));
-      }
+    accent(state) {
+      running?.cancel();
+      running = null;
+      const keyframes = ACCENTS[state];
+      if (!keyframes || prefersReducedMotion()) return;
+      running = quote.animate(keyframes, tokenTiming(quote, '--duration-slow', '--ease-settle'));
     },
-    cancel,
   };
 }

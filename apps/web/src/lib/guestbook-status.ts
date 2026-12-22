@@ -1,15 +1,15 @@
-import { SUBMISSION_REASONS, type PaintId, type SubmissionReason } from '@portfolio/contracts';
+import type { PaintId, SubmissionReason } from '@portfolio/contracts';
 import type { ApiResult } from './api/client.ts';
 import type { GuestbookStatusData } from './api/guestbook.ts';
 import { isPaintId } from './guestbook-paint.ts';
 
-/** Fired on `document` when a note is approved, so the quote behind the modal refetches. */
+/** Fired on `document` when a note is approved, so the last-visitor quote refetches. */
 export const APPROVED_EVENT = 'guestbook:approved';
 
 /** Waits before the 1st, 2nd and 3rd poll; every later poll waits `POLL_STEADY_MS`. */
 export const POLL_DELAYS_MS = [1_500, 2_000, 3_000] as const;
 export const POLL_STEADY_MS = 5_000;
-/** After this long without a result the modal says it is taking longer and polling stops. */
+/** After this long without a result the status says it is taking longer and polling stops. */
 export const POLL_BUDGET_MS = 60_000;
 
 /**
@@ -51,89 +51,6 @@ export function toStatusStep(result: ApiResult<GuestbookStatusData>): StatusStep
       return { kind: 'done', view: { state: 'superseded' } };
     case 'rejected':
       return { kind: 'done', view: { state: 'rejected', reason: reason ?? 'inappropriate' } };
-  }
-}
-
-export interface StatusCopy {
-  eyebrow: string;
-  title: string;
-  body: string;
-}
-
-/** The modal's localized texts; the component serializes them into `data-messages`. */
-export interface StatusMessages {
-  checking: StatusCopy;
-  approved: StatusCopy;
-  superseded: StatusCopy;
-  slow: StatusCopy;
-  rejected: { eyebrow: string; title: string; reasons: Record<SubmissionReason, string> };
-}
-
-function isCopy(value: unknown): value is StatusCopy {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'eyebrow' in value &&
-    typeof value.eyebrow === 'string' &&
-    'title' in value &&
-    typeof value.title === 'string' &&
-    'body' in value &&
-    typeof value.body === 'string'
-  );
-}
-
-function isRejected(value: unknown): value is StatusMessages['rejected'] {
-  if (typeof value !== 'object' || value === null) return false;
-  if (!('eyebrow' in value) || typeof value.eyebrow !== 'string') return false;
-  if (!('title' in value) || typeof value.title !== 'string') return false;
-  if (!('reasons' in value) || typeof value.reasons !== 'object' || value.reasons === null) {
-    return false;
-  }
-  const reasons = value.reasons;
-  return SUBMISSION_REASONS.every(
-    (reason) => reason in reasons && typeof Reflect.get(reasons, reason) === 'string',
-  );
-}
-
-export function parseStatusMessages(raw: string | undefined): StatusMessages | null {
-  if (raw === undefined) return null;
-  let value: unknown;
-  try {
-    value = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (typeof value !== 'object' || value === null) return null;
-  const checking: unknown = Reflect.get(value, 'checking');
-  const approved: unknown = Reflect.get(value, 'approved');
-  const superseded: unknown = Reflect.get(value, 'superseded');
-  const slow: unknown = Reflect.get(value, 'slow');
-  const rejected: unknown = Reflect.get(value, 'rejected');
-  return isCopy(checking) &&
-    isCopy(approved) &&
-    isCopy(superseded) &&
-    isCopy(slow) &&
-    isRejected(rejected)
-    ? { checking, approved, superseded, slow, rejected }
-    : null;
-}
-
-/** The text block for the modal's current state; `null` means still checking. */
-export function copyFor(messages: StatusMessages, view: StatusView | null): StatusCopy {
-  if (view === null) return messages.checking;
-  switch (view.state) {
-    case 'approved':
-      return messages.approved;
-    case 'superseded':
-      return messages.superseded;
-    case 'slow':
-      return messages.slow;
-    case 'rejected':
-      return {
-        eyebrow: messages.rejected.eyebrow,
-        title: messages.rejected.title,
-        body: messages.rejected.reasons[view.reason],
-      };
   }
 }
 
