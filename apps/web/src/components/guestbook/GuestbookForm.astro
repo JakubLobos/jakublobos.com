@@ -106,6 +106,12 @@ const messages = {
     display: none;
   }
 
+  /* The prototype shows no counter on an empty field, and it would cut the Polish placeholder at
+     390. display (not visibility) so the placeholder gets the room; the counter is aria-hidden. */
+  :global(.glass:has(#guestbook-body:placeholder-shown) > .end) {
+    display: none;
+  }
+
   .row {
     display: flex;
     flex-wrap: wrap;

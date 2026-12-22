@@ -286,6 +286,16 @@ const control = {
     color: var(--ink-subtle);
   }
 
+  /* Overflow ends in an ellipsis, not a cut glyph (single line only). */
+  input.control {
+    text-overflow: ellipsis;
+  }
+
+  /* The mirror shows the typed text, so it ends in the same ellipsis once the field is left. */
+  typing-field:not([data-multiline], :focus-within) .mirror {
+    text-overflow: ellipsis;
+  }
+
   typing-field[data-auto-grow] .control {
     overflow: hidden;
   }
