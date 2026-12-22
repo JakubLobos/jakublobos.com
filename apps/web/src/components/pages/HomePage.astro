@@ -5,6 +5,7 @@ import Contact from '../sections/Contact.astro';
 import Experience from '../sections/Experience.astro';
 import Guestbook from '../sections/Guestbook.astro';
 import Hero from '../sections/Hero.astro';
+import Intro from '../sections/Intro.astro';
 import Outside from '../sections/Outside.astro';
 import Skills from '../sections/Skills.astro';
 
@@ -19,9 +20,8 @@ const { locale } = Astro.props;
     section keeps the old centred column through its `container` wrapper; drop it with the restyle. */}
 <BaseLayout locale={locale} seoKey="home" path="/" footerTone="night">
   <main id="top">
-    <div class="container">
-      <Hero locale={locale} />
-    </div>
+    <Hero locale={locale} />
+    <Intro locale={locale} />
     <div class="container">
       <Experience locale={locale} />
     </div>
