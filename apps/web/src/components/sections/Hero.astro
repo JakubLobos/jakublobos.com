@@ -327,7 +327,11 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
       .stage,
       .arc-turn,
       .sky {
-        animation: auto linear both;
+        /* Longhands only: the minifier folds a shorthand plus the timeline into one shorthand,
+           which browsers reject. */
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
         animation-range: 0 100vh;
       }
