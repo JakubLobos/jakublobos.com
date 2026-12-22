@@ -96,6 +96,13 @@ test.describe('@nav mobile menu', () => {
     await expect(trigger(page)).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('the open menu is accessible in the dark theme', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await trigger(page).click();
+    await expect(dialog(page)).toBeVisible();
+    await expectNoA11yViolations(page, { include: '#mobile-menu' });
+  });
+
   test('a link click closes the menu and goes to the section', async ({ page }) => {
     await trigger(page).click();
     await dialog(page)
