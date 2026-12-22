@@ -97,14 +97,14 @@ A single-page, bilingual (EN/PL) personal portfolio for Jakub Łobos, a frontend
 
 ## 5. Content and assets inventory
 
-| Item                                                                                              | Status                                                                                        |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| English copy (all sections)                                                                       | In the message and content modules (`apps/web/src/i18n/messages/*`, `apps/web/src/content/*`) |
-| Polish copy                                                                                       | Agents write it during implementation; the owner reviews it once at the end (D-02, T-034)     |
-| Resume PDF (one English CV)                                                                       | The owner uploads it to the Railway volume; it is served behind Turnstile (D-35, ADR-0018)    |
-| Privacy policy text                                                                               | Agents draft it (T-033); owner and legal review before launch                                 |
-| Production domain                                                                                 | `jakublobos.com` (site) and `api.jakublobos.com` (API) (D-14)                                 |
-| Open Graph image                                                                                  | Generated per locale from real components (D-15, T-035)                                       |
-| Fonts: Instrument Serif 400 (normal, italic), Poppins 400/500/600, Ubuntu 500, JetBrains Mono 400 | Self-hosted by the Astro Fonts API (OFL / Ubuntu Font Licence)                                |
-| Decor: planet textures, fog, clouds                                                               | Pre-rendered WebP in `apps/web/src/assets/decor/` (`tools/decor/render-decor.mjs`)            |
-| Outside-of-work photos                                                                            | `apps/web/src/assets/outside/` (D-34)                                                         |
+| Item                                                                                  | Status                                                                                        |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| English copy (all sections)                                                           | In the message and content modules (`apps/web/src/i18n/messages/*`, `apps/web/src/content/*`) |
+| Polish copy                                                                           | Agents write it during implementation; the owner reviews it once at the end (D-02, T-034)     |
+| Resume PDF (one English CV)                                                           | The owner uploads it to the Railway volume; it is served behind Turnstile (D-35, ADR-0018)    |
+| Privacy policy text                                                                   | Agents draft it (T-033); owner and legal review before launch                                 |
+| Production domain                                                                     | `jakublobos.com` (site) and `api.jakublobos.com` (API) (D-14)                                 |
+| Open Graph image                                                                      | Generated per locale from real components (D-15, T-035)                                       |
+| Fonts: Instrument Serif 400 (normal, italic), Poppins 400/500/600, JetBrains Mono 400 | Self-hosted by the Astro Fonts API (OFL)                                                      |
+| Decor: planet textures, fog, clouds                                                   | Pre-rendered WebP in `apps/web/src/assets/decor/` (`tools/decor/render-decor.mjs`)            |
+| Outside-of-work photos                                                                | `apps/web/src/assets/outside/` (D-34)                                                         |
