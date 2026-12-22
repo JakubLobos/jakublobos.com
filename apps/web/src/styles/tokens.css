@@ -276,6 +276,8 @@
   /* Type scale: rem = px / 16; fluid sizes go from 390 to 1440 px wide */
   --type-display-xl: clamp(3.25rem, 7.4vw, 6.75rem); /* contact heading */
   --type-quote: clamp(2.75rem, 7.2vw, 7rem); /* guestbook quote */
+  --type-quote-md: clamp(2.25rem, 5.2vw, 5.125rem); /* guestbook quote, 34 to 69 characters */
+  --type-quote-sm: clamp(1.75rem, 3.8vw, 3.75rem); /* guestbook quote, 70 and more */
   --type-display: clamp(2.75rem, 6.2vw, 5.75rem); /* intro statement */
   --type-section: clamp(2.75rem, 5.6vw, 4.75rem); /* section headings */
   --type-chapter: clamp(2.875rem, 5.2vw, 4.25rem); /* experience chapters */
@@ -371,6 +373,7 @@
   --duration-slow: 900ms;
   --duration-glyph: 240ms; /* a typed character settling in */
   --duration-spinner: 700ms;
+  --duration-caret: 1050ms; /* the typing caret */
   --ease-standard: ease;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-glide: cubic-bezier(0.3, 0.8, 0.2, 1);

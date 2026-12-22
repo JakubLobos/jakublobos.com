@@ -4,7 +4,6 @@ import { defineMessages } from '../t.ts';
 // CSS. `{n}` is replaced at runtime (lib/guestbook-form.ts).
 export const guestbook = defineMessages({
   en: {
-    eyebrow: 'GUESTBOOK',
     title: 'I love connecting people through the power of frontend',
     lastVisitor: 'THE LAST VISITOR SAID',
     loading: 'Loading the latest mark…',
@@ -13,6 +12,7 @@ export const guestbook = defineMessages({
     retry: 'Try again',
     form: {
       label: 'Your message',
+      tag: 'NOTE',
       placeholder: 'Leave your mark for the next visitor…',
       paintLegend: 'Pick your paint',
       submit: 'Leave a mark',
@@ -46,45 +46,39 @@ export const guestbook = defineMessages({
       rateLimited: 'You’ve left a few marks already. Try again in a few minutes.',
       retry: 'Couldn’t send that right now. Please try again in a moment.',
     },
-    modal: {
-      close: 'Got it',
-    },
-    // Live review progress shown in the dialog after sending (ADR-0017). Reasons are deliberately vague.
+    // The inline review status under the quote (ADR-0017). `note` is the mono line; reasons are
+    // deliberately vague. Only `approved` may promise that the note greets the next visitor.
     status: {
       checking: {
-        eyebrow: 'CHECKING',
-        title: 'Checking your note…',
-        body: 'This usually takes a few seconds.',
+        note: 'IN REVIEW',
+        detail: 'Your note is being checked. This usually takes a few seconds.',
       },
       approved: {
-        eyebrow: 'LIVE',
-        title: 'Your note is live!',
-        body: 'It now greets the next visitor.',
+        note: 'LIVE · IT NOW GREETS THE NEXT VISITOR',
+        detail: 'Your note passed review. Thanks for leaving a mark!',
       },
       rejected: {
-        eyebrow: 'NOT PUBLISHED',
-        title: 'Oh no… your note didn’t pass review.',
+        note: 'NOT PUBLISHED',
         reasons: {
-          inappropriate: 'It doesn’t fit the tone of this site.',
-          off_topic: 'It looks like a meme or isn’t about the site.',
-          impersonation: 'Please don’t sign as the site’s author.',
-          personal_data: 'Please leave out personal details.',
+          inappropriate: 'Your note didn’t pass review: it doesn’t fit the tone of this site.',
+          off_topic: 'Your note didn’t pass review: it looks like a meme or isn’t about the site.',
+          impersonation: 'Your note didn’t pass review: please don’t sign as the site’s author.',
+          personal_data: 'Your note didn’t pass review: please leave out personal details.',
         },
       },
       superseded: {
-        eyebrow: 'REPLACED',
-        title: 'Someone was a little faster',
-        body: 'A newer note arrived before yours was reviewed, and the newest one wins. Feel free to try again later!',
+        note: 'REPLACED · SOMEONE WAS A LITTLE FASTER',
+        detail: 'A newer note arrived before yours was reviewed, and the newest one wins.',
       },
       slow: {
-        eyebrow: 'STILL CHECKING',
-        title: 'This is taking longer than usual.',
-        body: 'If your note is approved, it will appear on the site.',
+        note: 'STILL IN REVIEW',
+        detail: 'This is taking longer than usual. If your note is approved, it will appear here.',
       },
+      tryAgain: 'Try again',
+      checkAgain: 'Check again',
     },
   },
   pl: {
-    eyebrow: 'KSIĘGA GOŚCI',
     title: 'Uwielbiam łączyć ludzi siłą frontendu',
     lastVisitor: 'OSTATNI GOŚĆ NAPISAŁ',
     loading: 'Wczytuję najnowszy wpis…',
@@ -93,6 +87,7 @@ export const guestbook = defineMessages({
     retry: 'Spróbuj ponownie',
     form: {
       label: 'Twoja wiadomość',
+      tag: 'WPIS',
       placeholder: 'Zostaw ślad dla kolejnego gościa…',
       paintLegend: 'Wybierz kolor farby',
       submit: 'Zostaw ślad',
@@ -126,40 +121,37 @@ export const guestbook = defineMessages({
       rateLimited: 'Zostawiono już kilka wpisów. Spróbuj ponownie za kilka minut.',
       retry: 'Nie udało się teraz wysłać wiadomości. Spróbuj ponownie za chwilę.',
     },
-    modal: {
-      close: 'Rozumiem',
-    },
     status: {
       checking: {
-        eyebrow: 'SPRAWDZAM',
-        title: 'Sprawdzam Twój wpis…',
-        body: 'Zwykle zajmuje to kilka sekund.',
+        note: 'W WERYFIKACJI',
+        detail: 'Sprawdzam Twój wpis. Zwykle zajmuje to kilka sekund.',
       },
       approved: {
-        eyebrow: 'JUŻ NA STRONIE',
-        title: 'Twój wpis jest już na stronie!',
-        body: 'Wita teraz kolejnego gościa.',
+        note: 'JUŻ NA STRONIE · WITA KOLEJNEGO GOŚCIA',
+        detail: 'Twój wpis przeszedł weryfikację. Dzięki, że zostawiasz ślad!',
       },
       rejected: {
-        eyebrow: 'NIEOPUBLIKOWANY',
-        title: 'Oj… Twój wpis nie przeszedł weryfikacji.',
+        note: 'NIEOPUBLIKOWANY',
         reasons: {
-          inappropriate: 'Nie pasuje do charakteru tej strony.',
-          off_topic: 'Wygląda na mema albo nie jest o tej stronie.',
-          impersonation: 'Nie podpisuj się jako autor strony.',
-          personal_data: 'Pomiń dane osobowe.',
+          inappropriate:
+            'Twój wpis nie przeszedł weryfikacji: nie pasuje do charakteru tej strony.',
+          off_topic:
+            'Twój wpis nie przeszedł weryfikacji: wygląda na mema albo nie jest o tej stronie.',
+          impersonation: 'Twój wpis nie przeszedł weryfikacji: nie podpisuj się jako autor strony.',
+          personal_data: 'Twój wpis nie przeszedł weryfikacji: pomiń dane osobowe.',
         },
       },
       superseded: {
-        eyebrow: 'ZASTĄPIONY',
-        title: 'Ktoś był odrobinę szybszy',
-        body: 'Zanim Twój wpis został sprawdzony, pojawił się nowszy, a wygrywa najnowszy. Spróbuj jeszcze raz później!',
+        note: 'ZASTĄPIONY · KTOŚ BYŁ ODROBINĘ SZYBSZY',
+        detail: 'Zanim Twój wpis został sprawdzony, pojawił się nowszy, a wygrywa najnowszy.',
       },
       slow: {
-        eyebrow: 'WCIĄŻ SPRAWDZAM',
-        title: 'To trwa dłużej niż zwykle.',
-        body: 'Jeśli Twój wpis zostanie zatwierdzony, pojawi się na stronie.',
+        note: 'WCIĄŻ W WERYFIKACJI',
+        detail:
+          'To trwa dłużej niż zwykle. Jeśli Twój wpis zostanie zatwierdzony, pojawi się tutaj.',
       },
+      tryAgain: 'Spróbuj ponownie',
+      checkAgain: 'Sprawdź ponownie',
     },
   },
 });
