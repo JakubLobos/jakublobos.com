@@ -259,3 +259,56 @@ Checked on 2026-12-21 before any change:
   - modal references in `docs/architecture.md`, `docs/design-analysis.md`, `docs/design-system.md` and `docs/guestbook-moderation.md` §10;
   - the `--guestbook-modal-*` and `--guestbook-visitor-*` legacy tokens;
   - the modal shots in `tools/design/`.
+
+#### T13: privacy and 404 pages (#62)
+
+- **404:**
+  - A full-height `--gradient-sky` page, with stars in dark, and an in-place `<Blob shape="notfound">` that draws "404".
+  - Below the blob: the mono eyebrow "404 · NOT FOUND", the serif title and the lead.
+  - Two drops: "Take me home" (blue) and "See my experience" (clear).
+  - The new `notfound` shape is tested in `shapes.test.ts`.
+- **Privacy:**
+  - A reading column on `--surface-page` with no card: the `SectionHeading`, then a mono "Last updated" label, serif h2s and a 68ch measure.
+  - Tables use mono header cells and scroll inside their own focusable region. Below 760 px the first column stays put while the table scrolls sideways.
+  - The policy text is unchanged.
+- **Header:**
+  - On subpages, the "Jakub Łobos" home link gets the pill's glass chip once the header turns solid.
+  - It stays transparent at the top, so the name no longer runs over body text.
+- **Removed:** `Mascot.astro`, `scripts/mascot.ts` and `lib/pupil.ts` with its test.
+- **Deviations:**
+  - Without WebGL, the 404 shows the plain static blob, not "404". The eyebrow carries the meaning.
+  - On mobile, tables scroll sideways rather than stacking rows.
+- **Left for later:**
+  - T14: the `[data-pupil]` mask in `tools/design/compare.mjs`.
+  - T15: at 390 px the home chip sits 2 px from the screen edge.
+
+#### T07: hero and intro (#63)
+
+- **Hero:**
+  - `--gradient-sky` with stars in dark, grain, the back fog and the planet.
+  - The arc title: one line on desktop and two on phones. The size is fitted per locale by measurement; PL desktop is set at 62 instead of 66.
+  - The front fog and floor, then a mono caption built from `profile.ts` (plus a new `city`) and `hero.focus`.
+  - Two drops: "Reach me out" (blue, `#contact`) and "Resume" / "CV" (clear, document icon).
+- **Hero details:**
+  - The resume logic is unchanged, and its accessible name is still "Get my resume" / "Pobierz moje CV".
+  - The `<h1>` holds the plain title, visually hidden; the SVG arc is `aria-hidden`.
+  - The glow band is a masked static gradient, rotated −8°, instead of a live blur.
+- **Scroll motion** is CSS scroll-driven only, with no JS:
+  - the planet and title sink, shrink and fade;
+  - the words slide along the arc;
+  - the sky moves slower than the page.
+  - It is static in Firefox (no `animation-timeline`) and under reduced motion.
+  - It uses longhand properties, because the minifier folded the shorthand into one that browsers reject.
+- **Intro:** a new section with the serif heading, the italic line and the `intro` blob slot. Two columns on desktop, stacked on phones.
+- **Performance:** with the CPU throttled 4× on the production build, p95 is 8.1 ms at 1440 and at 390 (DPR 3), at about 126 fps, the display cap.
+- **Removed:**
+  - the paper city: `PaperCity.astro`, its scripts, and `lib/paper-city/` with its tests;
+  - `styles/motion/hero.css`;
+  - the hero, city and entrance legacy tokens;
+  - the hero paragraph keys.
+- **Deviations:**
+  - The hero does not clip its bottom edge, so the resume status and a Turnstile challenge stay visible.
+  - The visible EN resume label is "Resume".
+- **Left for T14:**
+  - paper-city mentions in `docs/architecture.md`, ADR-0019 and `tasks/T-096`;
+  - the `intro` messages in `tools/i18n/export-copy.ts`.
