@@ -10,7 +10,7 @@ Reference screenshots of the built site are in [`design/screenshots/`](design/sc
 styles/
   tokens.css      custom properties only, on :root
   base.css        reset, color-scheme per theme, element defaults, focus ring, smooth scroll
-  utilities.css   .visually-hidden, .full-bleed, .container, .chip-button, .mono-label
+  utilities.css   .visually-hidden, .chip-button, .mono-label
   keyframes.css   shared @keyframes (type-in, spin)
   motion/         motion CSS shared by several components
 ```
@@ -69,12 +69,11 @@ The pastels are fills only. Text in a paint colour uses the `-text` variant, whi
 
 ## 4. Type
 
-| Family                                  | Token            | Use                                                           |
-| --------------------------------------- | ---------------- | ------------------------------------------------------------- |
-| Instrument Serif 400, normal and italic | `--font-display` | headings, the hero arc, quotes, serif asides, menu links      |
-| Poppins 400/500/600                     | `--font-body`    | body, nav, buttons                                            |
-| Ubuntu 500                              | `--font-ui`      | a few older controls (skip link, copy tag); avoid in new work |
-| JetBrains Mono 400                      | `--font-mono`    | `.mono-label`: eyebrows, field tags, captions, counters       |
+| Family                                  | Token            | Use                                                      |
+| --------------------------------------- | ---------------- | -------------------------------------------------------- |
+| Instrument Serif 400, normal and italic | `--font-display` | headings, the hero arc, quotes, serif asides, menu links |
+| Poppins 400/500/600                     | `--font-body`    | body, nav, buttons                                       |
+| JetBrains Mono 400                      | `--font-mono`    | `.mono-label`: eyebrows, field tags, captions, counters  |
 
 - The Astro Fonts API (`astro.config.ts`) self-hosts every family with `latin` + `latin-ext` subsets. Preloaded: Instrument Serif 400 and Poppins 500.
 - Sizes are rem, and fluid sizes run from 390 to 1440 px wide: `--type-display-xl` (contact), `--type-quote*` (guestbook quote, three steps by length), `--type-display` (intro), `--type-section`, `--type-chapter`, `--type-menu`, `--type-prompt`, `--type-feature`, `--type-aside*`, then fixed `--type-lead` … `--type-micro`.
@@ -87,6 +86,7 @@ The pastels are fills only. Text in a paint colour uses the `-text` variant, whi
 - Never nest glass cards: stacked blur and rims turn to mud.
 - Text fields (`ui/TypingField.astro`, `contact/FormField.astro`) are glass pills with a visible mono tag label, an optional counter and an error state. They keep the typing mirror: newly typed characters settle in with `type-in`; in forced colours the native text shows instead.
 - Raised chips (`.chip-button`, the nav indicator, skill chips) use `--surface-chip` and `--shadow-chip`.
+- Small floating pills outside a card (the skip link, the "Copied" tag) use GlassCard's tokens directly: `--surface-glass`, `--shadow-glass`, `--glass-blur` and `--radius-pill`.
 
 ## 6. Drop buttons
 
@@ -109,7 +109,7 @@ A liquid blob of 1900 particles, drawn by WebGL2, that takes the shape of an ill
 **Slot or in place.**
 
 - `<Blob name="intro" shape="blob" />` makes a **slot** of the one travelling blob: the engine moves it to whichever `[data-slot]` is in view and forms that slot's shape. `lock` marks a slot in a sticky stage, where the blob glides instead of drifting (the experience chapters); `anchor="top"` centres it at the parent's top padding.
-- `<Blob shape="notfound" />` without `name` is drawn **in place** on its own canvas (the contact heading, the 404).
+- `<Blob shape="notfound" />` without `name` is drawn **in place** on its own canvas (the contact heading, the 404). An in-place blob may take `res` (0 to 1): its density buffer is that share of full size on every quality tier, which draws it softer and more lit. The contact heading uses `res={0.4}`, as the prototype did.
 - The section sizes and places `.blob-stage` (zero specificity, 16:10 by default).
 
 **Shapes.** `lib/blob/shapes.ts` draws each illustration as a point cloud in a 160 × 100 box, y down, with a small pen (`line`, `arc`, `circle`, `rect`, `fill`, `dot`, `tri`, `poly`, `bez`). To add a shape:
@@ -147,10 +147,10 @@ All decor lives in `components/decor/`, is `aria-hidden` and never takes pointer
 
 ## 10. Layout
 
-- **Full-bleed sections.** Each home section (`components/sections/*`) spans the viewport (`.full-bleed` or its own width) and paints its own background; content inside is centred at `--content-max` or `--section-max`. The order is Hero, Intro, Experience, Skills, Outside, Guestbook, Contact, with the night footer inside the contact's planet band.
+- **Full-bleed sections.** Each home section (`components/sections/*`) spans the viewport on its own (the page has no width wrapper) and paints its own background; content inside is centred at `--content-max` or `--section-max`. The order is Hero, Intro, Experience, Skills, Outside, Guestbook, Contact, with the night footer inside the contact's planet band.
 - **Gradients and seams.** Each section has a `--gradient-*` token. A section's gradient starts on the colour the previous one ends on, in both themes, so the seams are invisible (`--gradient-outside`, for example, starts and ends on the Skills/Guestbook seam colour). When you add or reorder a section, match its first and last stops to its neighbours in light and dark.
 - **Breakpoints** are constants, mirrored in `lib/breakpoints.ts` for `matchMedia`: `mobile` `(width < 760px)` (menu sheet instead of the nav pill, no custom scrollbar) and `narrow` `(width < 980px)`. Prefer intrinsic layout (`clamp`, `auto-fit`, `flex-wrap`) over new breakpoints.
-- **Frame.** The desktop nav pill (`site/DesktopNav.astro`) is transparent at the top and turns to glass after 24 px of scroll; a chip slides under the current section's link. On phones the header has the theme toggle and a Menu chip, and `site/MobileMenu.astro` is a gradient sheet with numbered serif links and the language switcher. Subpages get a serif "Jakub Łobos" home link.
+- **Frame.** The desktop nav pill (`site/DesktopNav.astro`) is transparent at the top and turns to glass after 24 px of scroll; a chip slides under the current section's link. On phones the header has the theme toggle and a Menu chip, and `site/MobileMenu.astro` is a gradient sheet with numbered serif links and the language switcher. Subpages get a serif "Jakub Łobos" home link. The theme toggle is hidden by `@media (scripting: none)`, not by JS, so the pill never shifts as scripts run.
 
 ## 11. Icons
 
