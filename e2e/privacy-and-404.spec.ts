@@ -53,6 +53,27 @@ test.describe('privacy policy', () => {
     });
   }
 
+  for (const locale of LOCALES) {
+    test(`${locale}: the tables scroll inside their box, never the page, at 390 px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await gotoLocale(page, locale, '/privacy');
+      const regions = page.locator('main [role="region"]');
+      await expect(regions).toHaveCount(2);
+      for (const region of await regions.all()) {
+        const box = await region.boundingBox();
+        expect(box).not.toBeNull();
+        expect((box?.x ?? -1) >= 0).toBe(true);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+
   test('the language switcher swaps between /privacy and /pl/privacy', async ({
     page,
     isMobile,
@@ -73,6 +94,31 @@ test.describe('404 page', () => {
   test.use({ ignoredConsoleErrors: [/status of 404/] });
 
   const HOME: Record<Locale, string> = { en: '/', pl: '/pl' };
+  const LINKS: Record<Locale, { title: string; home: string; experience: string }> = {
+    en: { title: 'Oops — nothing here', home: 'Take me home', experience: 'See my experience' },
+    pl: {
+      title: 'Ups — nic tu nie ma',
+      home: 'Wróć na stronę główną',
+      experience: 'Zobacz moje doświadczenie',
+    },
+  };
+
+  for (const locale of LOCALES) {
+    test(`${locale}: has its title and both links`, async ({ page }) => {
+      await gotoLocale(page, locale, '/no/such/page');
+      const main = page.locator('main');
+      const expected = LINKS[locale];
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(expected.title);
+      await expect(main.getByRole('link', { name: expected.home })).toHaveAttribute(
+        'href',
+        HOME[locale],
+      );
+      await expect(main.getByRole('link', { name: expected.experience })).toHaveAttribute(
+        'href',
+        `${HOME[locale]}#experience`,
+      );
+    });
+  }
 
   for (const locale of LOCALES) {
     test(`${locale}: is noindex, accessible, and links home`, async ({ page }) => {
