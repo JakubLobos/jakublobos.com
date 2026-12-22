@@ -52,6 +52,18 @@ const chapters = experience.map((chapter, i) => ({
               </a>
             </p>
             <p class="summary">{chapter.summary}</p>
+            {chapter.links && (
+              <ul class="links">
+                {chapter.links.map((link) => (
+                  <li>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer">
+                      {m.link[link.kind]}
+                      <ExternalLinkIcon />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </header>
           {chapter.features.map((feature) => (
             <div class="feature" data-feature={feature.shape}>

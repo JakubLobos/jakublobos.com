@@ -27,6 +27,11 @@ const LINKS: Record<Locale, readonly { name: string; href: string }[]> = {
   ],
 };
 
+const REPOS: Record<Locale, { webApp: string; uiLibrary: string }> = {
+  en: { webApp: 'Web app code', uiLibrary: 'UI library code' },
+  pl: { webApp: 'Kod aplikacji webowej', uiLibrary: 'Kod biblioteki UI' },
+};
+
 test.describe('@experience chapters', () => {
   test.use({ locale: 'en-US' });
 
@@ -45,6 +50,16 @@ test.describe('@experience chapters', () => {
         await expect(link).toHaveAttribute('href', href);
         await expect(link).toHaveAttribute('rel', /noopener/);
       }
+      // The web app repo belongs to the whole Peryskop chapter, the UI library repo to its feature.
+      const peryskop = section.locator('article', { has: page.locator('#experience-peryskop') });
+      await expect(
+        peryskop.locator('.chapter-head').getByRole('link', { name: REPOS[locale].webApp }),
+      ).toBeAttached();
+      await expect(
+        peryskop
+          .locator('[data-feature="match"]')
+          .getByRole('link', { name: REPOS[locale].uiLibrary }),
+      ).toBeAttached();
     });
   }
 
@@ -72,7 +87,7 @@ test.describe('@experience chapters', () => {
       .evaluate((feature) => {
         feature.scrollIntoView({ block: 'center' });
       });
-    const link = page.getByRole('link', { name: 'Web app code', exact: true });
+    const link = page.getByRole('link', { name: 'UI library code', exact: true });
     const feature = page.locator('#experience [data-feature="match"]');
     await expect(feature).not.toHaveAttribute('data-current');
     await link.evaluate((el) => {

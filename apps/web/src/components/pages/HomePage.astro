@@ -6,7 +6,6 @@ import Experience from '../sections/Experience.astro';
 import Guestbook from '../sections/Guestbook.astro';
 import Hero from '../sections/Hero.astro';
 import Intro from '../sections/Intro.astro';
-import Outside from '../sections/Outside.astro';
 import Skills from '../sections/Skills.astro';
 
 interface Props {
@@ -22,7 +21,7 @@ const { locale } = Astro.props;
     <Intro locale={locale} />
     <Experience locale={locale} />
     <Skills locale={locale} />
-    <Outside locale={locale} />
+    {/* Outside (sections/Outside.astro) was switched off by the owner on 2026-12-22; restore it here, between Skills and Guestbook. */}
     <Guestbook locale={locale} />
     <Contact locale={locale} />
   </main>

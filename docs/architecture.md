@@ -100,7 +100,7 @@ apps/web/
    │  ├─ seo/Seo.astro
    │  ├─ site/                Header, DesktopNav, MobileMenu, ThemeToggle, LanguageSwitcher, Footer,
    │  │                       CookieBanner, CopyEmail, CustomScrollbar, EdgeGlow, SkipLink
-   │  ├─ sections/            Hero, Intro, Experience, Skills, Outside, Guestbook, Contact
+   │  ├─ sections/            Hero, Intro, Experience, Skills, Outside (hidden for now), Guestbook, Contact
    │  ├─ guestbook/           LastVisitorQuote, GuestbookQuote, GuestbookForm, PaintPicker
    │  ├─ contact/             ContactDetails, ContactForm, FormField
    │  ├─ decor/               Planet, Fog, Clouds, Stars, Grain, CookieIcon
