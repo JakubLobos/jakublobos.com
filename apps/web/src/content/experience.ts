@@ -9,13 +9,18 @@ interface FeatureCopy {
 }
 
 /** Labels come from i18n/messages/experience.ts, keyed by this kind. */
-export type FeatureLinkKind = 'webApp' | 'uiLibrary';
+export type RepoLinkKind = 'webApp' | 'uiLibrary';
+
+export interface RepoLink {
+  kind: RepoLinkKind;
+  href: string;
+}
 
 export interface ExperienceFeature {
   /** The blob takes this shape while the feature is the one in view. */
   shape: ShapeKey;
   copy: Record<Locale, FeatureCopy>;
-  links?: readonly { kind: FeatureLinkKind; href: string }[];
+  links?: readonly RepoLink[];
 }
 
 interface ChapterCopy {
@@ -31,6 +36,8 @@ export interface ExperienceChapter {
   name: string;
   site: { label: string; href: string };
   copy: Record<Locale, ChapterCopy>;
+  /** Shown under the chapter summary. */
+  links?: readonly RepoLink[];
   features: readonly ExperienceFeature[];
 }
 
@@ -195,6 +202,9 @@ const chapters: readonly ExperienceChapter[] = [
           'Bezpłatne wsparcie psychologiczne online. Dołączyłem jako jedyny programista i rozwinąłem narzędzie do formularzy w platformę do udzielania pomocy.',
       },
     },
+    links: [
+      { kind: 'webApp', href: 'https://github.com/fundacja-peryskop/MentalHealthCharity-front-v2' },
+    ],
     features: [
       {
         shape: 'chat',
@@ -228,13 +238,7 @@ const chapters: readonly ExperienceChapter[] = [
             tags: ['Tamagui', 'React Native'],
           },
         },
-        links: [
-          {
-            kind: 'webApp',
-            href: 'https://github.com/fundacja-peryskop/MentalHealthCharity-front-v2',
-          },
-          { kind: 'uiLibrary', href: 'https://github.com/fundacja-peryskop/ui' },
-        ],
+        links: [{ kind: 'uiLibrary', href: 'https://github.com/fundacja-peryskop/ui' }],
       },
       {
         shape: 'pair',
