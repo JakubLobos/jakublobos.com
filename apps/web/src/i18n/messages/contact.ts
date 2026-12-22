@@ -33,7 +33,6 @@ export const contactMessages = defineMessages({
       sent: 'Message sent',
       sendAnother: 'Send another',
       retry: 'Try again',
-      hint: 'Press ⌘/Ctrl + Enter to send',
       statusSending: 'Sending your message…',
       statusSent: 'Thanks! I’ll get back to you at {email}.',
       failure: 'Couldn’t send your message right now. Please try again, or email me directly.',
@@ -89,7 +88,6 @@ export const contactMessages = defineMessages({
       sent: 'Wiadomość wysłana',
       sendAnother: 'Wyślij kolejną',
       retry: 'Spróbuj ponownie',
-      hint: 'Naciśnij ⌘/Ctrl + Enter, aby wysłać',
       statusSending: 'Wysyłam Twoją wiadomość…',
       statusSent: 'Dziękuję! Odpowiem na adres {email}.',
       failure:

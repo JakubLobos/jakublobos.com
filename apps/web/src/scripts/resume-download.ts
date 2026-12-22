@@ -70,10 +70,12 @@ class ResumeDownloadElement extends HTMLElement {
       if (next) {
         clearTimer();
         button.setAttribute('aria-busy', 'true');
+        button.setAttribute('aria-disabled', 'true');
         button.dataset.busy = '';
         status.textContent = copy.busy;
       } else {
         button.removeAttribute('aria-busy');
+        button.removeAttribute('aria-disabled');
         delete button.dataset.busy;
       }
     };

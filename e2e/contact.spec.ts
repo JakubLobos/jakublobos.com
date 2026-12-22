@@ -56,6 +56,29 @@ test.describe('@contact form', () => {
     await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled();
   });
 
+  test('"Send message" holds its busy face while the request is pending', async ({ page }) => {
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(CONTACT, async (route) => {
+      await held;
+      await fulfillJson(route, 200, { data: { status: 'sent' } });
+    });
+    await fillForm(page, 'I would love to talk about a project.');
+    const submit = page.locator('contact-form [data-submit]');
+    const width = (await submit.boundingBox())?.width;
+    await submit.click();
+
+    await expect(submit).toHaveAttribute('aria-busy', 'true');
+    await expect(submit).toBeDisabled();
+    await expect(submit).toHaveAccessibleName('Sending…');
+    await expect(page.locator('#contact [data-status]')).toHaveText('Sending your message…');
+    expect((await submit.boundingBox())?.width).toBe(width);
+
+    release();
+    await expect(page.getByRole('button', { name: 'Message sent' })).toBeVisible();
+    await expect(submit).not.toHaveAttribute('aria-busy');
+  });
+
   test('an empty submit shows three errors and focuses Name', async ({ page }) => {
     const posts: string[] = [];
     page.on('request', (request) => {
@@ -192,6 +215,27 @@ test.describe('@contact phone reveal', () => {
 
   // The built site runs with an empty Turnstile sitekey, so the widget (and its always-fail test
   // key) is not in play; a rejected verification at the API is the same path for the visitor.
+  test('a loader sits next to "Verifying…" only while the check runs', async ({ page }) => {
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(PHONE, async (route) => {
+      await held;
+      await route.fallback();
+    });
+    await gotoLocale(page, 'en');
+    await page.locator('#contact').scrollIntoViewIfNeeded();
+    const loader = page.locator('phone-reveal .pending');
+    await expect(loader).toBeHidden();
+
+    await page.getByRole('button', { name: 'Show number' }).click();
+    await expect(page.locator('phone-reveal [data-reveal]')).toHaveAttribute('aria-busy', 'true');
+    await expect(loader).toBeVisible();
+
+    release();
+    await expect(page.locator('#contact a[href^="tel:"]')).toBeVisible();
+    await expect(loader).toBeHidden();
+  });
+
   test('a failed verification shows an error line and the retry succeeds', async ({ page }) => {
     await gotoLocale(page, 'en');
     await page.locator('#contact').scrollIntoViewIfNeeded();

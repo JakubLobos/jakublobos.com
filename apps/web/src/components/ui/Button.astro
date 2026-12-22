@@ -1,5 +1,6 @@
 ---
 // `data-drop` is the hook for the jelly motion (T05b). `disabled` is the focusable "sent" face.
+// Busy (`data-busy`) holds the press face with a light circling inside; scripts set it at runtime.
 import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
 import type { IconName } from './icons.ts';
@@ -74,6 +75,9 @@ const data = {
     {...data}
     {...rest}
   >
+    <span class="busy-light" aria-hidden="true">
+      <span class="busy-orbit"></span>
+    </span>
     {icon && <Icon name={icon} data-drop-icon />}
     {!iconOnly && (
       <span class="label" data-drop-label>
@@ -118,6 +122,8 @@ const data = {
     --drop-live-pressed: var(--drop-blue-pressed);
     --drop-live-pressed-inset: var(--drop-blue-pressed-inset);
     --drop-live-dent-shade: var(--drop-blue-dent-shade);
+    --drop-busy-mid: var(--drop-blue-busy-mid);
+    --drop-busy-head: var(--drop-blue-busy-head);
 
     position: relative;
     isolation: isolate;
@@ -164,6 +170,8 @@ const data = {
     --drop-live-pressed: var(--drop-clear-pressed);
     --drop-live-pressed-inset: var(--drop-clear-pressed-inset);
     --drop-live-dent-shade: var(--drop-clear-dent-shade);
+    --drop-busy-mid: var(--busy-light-mid);
+    --drop-busy-head: var(--busy-light-head);
   }
 
   /* Global link colours (base.css) must not reach the label. */
@@ -212,12 +220,7 @@ const data = {
     outline-offset: var(--space-4);
   }
 
-  /* Sending: a flat pill that ignores hover and press. */
   .drop[data-busy] {
-    color: var(--ink-primary);
-    text-shadow: none;
-    background: var(--surface-drop-busy);
-    box-shadow: inset 0 0 0 var(--border-hairline) var(--drop-busy-rim);
     cursor: progress;
   }
 
@@ -230,13 +233,15 @@ const data = {
     cursor: default;
   }
 
-  /* Plain disabled (neither sending nor sent). */
+  /* Plain disabled (neither busy nor sent). */
   .drop:disabled:not([data-busy]),
-  .drop[aria-disabled='true']:not([data-done]) {
+  .drop[aria-disabled='true']:not([data-busy], [data-done]) {
     opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 
+  /* The press face; a busy drop holds it. */
+  .drop[data-busy],
   .drop:not([data-busy], [data-done], :disabled, [aria-disabled='true']):active {
     box-shadow:
       var(--drop-shadow),
@@ -255,13 +260,62 @@ const data = {
       transform: translateY(-1px);
     }
 
+    .drop[data-busy],
     .drop:not([data-busy], [data-done], :disabled, [aria-disabled='true']):active {
       transform: translateY(1px) scale(0.98);
     }
   }
 
+  /* The busy light: a comet on an elliptical track inside the body. The orbit is squashed once and
+     only its child turns, so the animation is a compositor-only rotation. */
+  .busy-light {
+    display: none;
+  }
+
+  .drop[data-busy] > .busy-light {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .busy-orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 92%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    scale: 1 0.3;
+  }
+
+  .busy-orbit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-round);
+    background: conic-gradient(
+      transparent 0turn 0.4turn,
+      var(--drop-busy-mid) 0.86turn,
+      var(--drop-busy-head) 0.97turn,
+      transparent
+    );
+    mask: radial-gradient(closest-side, transparent 38%, black 72%, transparent);
+    /* Where the light rests under reduced motion: the top left, as the drop's highlight. */
+    rotate: -0.2turn;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .drop[data-busy] .busy-orbit::before {
+      animation: spin var(--duration-busy-light) linear infinite;
+    }
+  }
+
   /* The live jelly face (scripts/motion/drops.ts). Its layers show only while motion is welcome
-     and the button is interactive; busy, sent and disabled keep the static faces above. */
+     and the button is interactive or busy; sent and disabled keep the static faces above. */
   .drop > :global([data-drop-label]),
   .drop > :global([data-drop-icon]) {
     position: relative;
@@ -274,22 +328,22 @@ const data = {
   }
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .drop.is-live:not([data-busy], [data-done], :disabled, [aria-disabled='true']) {
+    .drop.is-live:is([data-busy], :not([data-done], :disabled, [aria-disabled='true'])) {
       background: none;
       box-shadow: none;
       transition: none;
     }
 
-    /* The jelly replaces the CSS lift and press shading. */
-    .drop.is-live:not([data-busy], [data-done], :disabled, [aria-disabled='true']):is(
-        :hover,
-        :active
+    /* The jelly replaces the CSS lift and press shading; a busy drop holds the jelly's dent. */
+    .drop.is-live:is(
+        [data-busy],
+        :not([data-done], :disabled, [aria-disabled='true']):is(:hover, :active)
       ) {
       transform: none;
       box-shadow: none;
     }
 
-    .drop.is-live:not([data-busy], [data-done], :disabled, [aria-disabled='true'])
+    .drop.is-live:is([data-busy], :not([data-done], :disabled, [aria-disabled='true']))
       > :global(.drop-layer) {
       display: block;
     }
@@ -401,9 +455,20 @@ const data = {
     }
 
     .drop:disabled:not([data-busy]),
-    .drop[aria-disabled='true'] {
+    .drop[aria-disabled='true']:not([data-busy]) {
       color: GrayText;
       border-color: GrayText;
+    }
+
+    /* No shading or light here: a thicker dashed Highlight border marks busy, and the margin
+       takes back the extra pixel so the drop keeps its size. */
+    .drop[data-busy] {
+      margin: calc(var(--border-hairline) - var(--border-thick));
+      border: var(--border-thick) dashed Highlight;
+    }
+
+    .drop[data-busy] > .busy-light {
+      display: none;
     }
   }
 </style>

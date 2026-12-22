@@ -97,6 +97,8 @@ export interface DropState {
   pointerY: number;
   inside: boolean;
   down: boolean;
+  /** Pressed at the centre and kept there while the button is busy; unlike `down`, it settles. */
+  held: boolean;
   /** Outline offsets along the normals, their velocities and targets. */
   u: Float32Array;
   v: Float32Array;
@@ -116,6 +118,7 @@ export function createDropState(): DropState {
     pointerY: 0,
     inside: false,
     down: false,
+    held: false,
     u: new Float32Array(n),
     v: new Float32Array(n),
     target: new Float32Array(n),
@@ -162,18 +165,35 @@ export function pressEnd(s: DropState): void {
   s.flash = 1;
 }
 
+/** Sinks the drop into its pressed pose at the centre and keeps it there (a busy button). */
+export function holdPress(s: DropState): void {
+  s.held = true;
+  s.inside = s.down = false;
+  s.hover.t = s.focusX.t = s.focusY.t = 0;
+  s.press.t = 1;
+  s.pointerX = s.pointerY = 0;
+}
+
+/** Lets a held drop go: it springs back with the usual release bulge. */
+export function releasePress(s: DropState): void {
+  if (!s.held) return;
+  s.held = false;
+  s.flash = 1;
+}
+
 /** Puts every spring and the outline at rest at its current target. */
 export function settle(s: DropState): void {
   for (const sp of [s.hover, s.focusX, s.focusY, s.press]) jump(sp, sp.t);
   s.flash = 0;
   s.hold = 0;
-  s.u.set(s.target);
+  // A held dent rests where the membrane's pull on its neighbours balances, not on the targets.
+  if (!s.held) s.u.set(s.target);
   s.v.fill(0);
 }
 
 /** Back to the untouched look, e.g. when the button turns busy or scrolls away. */
 export function resetDrop(s: DropState): void {
-  s.inside = s.down = false;
+  s.inside = s.down = s.held = false;
   s.hover.t = s.press.t = 0;
   s.target.fill(0);
   settle(s);
@@ -187,7 +207,7 @@ export function stepDrop(s: DropState, o: PillOutline, rawDt: number): void {
   stepSpring(s.hover, dt);
 
   // The focus snaps after the finger while pressed and drifts lazily while hovering.
-  const [k, c] = s.down ? [1800, 82] : [300, 34];
+  const [k, c] = s.down || s.held ? [1800, 82] : [300, 34];
   for (const [f, p] of [
     [s.focusX, s.pointerX],
     [s.focusY, s.pointerY],
@@ -198,7 +218,7 @@ export function stepDrop(s: DropState, o: PillOutline, rawDt: number): void {
     stepSpring(f, dt);
   }
 
-  const pressed = s.down || s.hold > 0;
+  const pressed = s.down || s.held || s.hold > 0;
   s.hold = Math.max(0, s.hold - dt);
   // Firm going in, loose coming out: the loose spring overshoots into the bulge.
   [s.press.t, s.press.k, s.press.c] = pressed ? [1, 1500, 58] : [0, 460, 20];
@@ -238,7 +258,8 @@ export function isSettled(s: DropState): boolean {
   if (!near(s.press, 0.003, 0.01) || !near(s.hover, 0.002, 0.01)) return false;
   if (!near(s.focusX, 0.05, 0.5) || !near(s.focusY, 0.05, 0.5)) return false;
   for (let i = 0; i < OUTLINE_POINTS; i++) {
-    if (Math.abs(at(s.v, i)) > 0.03 || Math.abs(at(s.u, i) - at(s.target, i)) > 0.03) return false;
+    if (Math.abs(at(s.v, i)) > 0.03) return false;
+    if (!s.held && Math.abs(at(s.u, i) - at(s.target, i)) > 0.03) return false;
   }
   return true;
 }
