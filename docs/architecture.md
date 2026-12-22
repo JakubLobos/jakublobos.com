@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **Accepted for implementation** (revised 2026-10-25 after owner decisions D-03…D-17). Decisions are recorded as ADRs in [`decisions/`](decisions/README.md).
+Status: **Accepted** (revised 2026-10-25 after owner decisions D-03…D-17; frontend updated for the 2026-12 "Skeuo" redesign, [ADR-0020](decisions/0020-skeuo-redesign-rendering.md)). Decisions are recorded as ADRs in [`decisions/`](decisions/README.md).
 
 ## 1. System overview
 
@@ -37,7 +37,7 @@ portfolio/
 ├─ packages/
 │  └─ contracts/              @portfolio/contracts  shared API types, constants, zod schemas, validation rules
 ├─ e2e/                       Playwright end-to-end + accessibility tests (Node edge emulator + API server; real wrangler dev in CI)
-├─ tools/                     dev-only scripts (design capture, budgets, i18n export)
+├─ tools/                     dev-only scripts (decor pre-render, budgets, release assets, i18n export)
 ├─ docs/  tasks/  .claude/agents/  AGENTS.md  CLAUDE.md
 └─ eslint.config.js · .prettierrc.json · tsconfig.base.json · pnpm-workspace.yaml · .env.example
 ```
@@ -91,30 +91,37 @@ apps/web/
 ├─ integrations/              dev-showcase.ts (dev-only routes), cloudflare-headers.ts (writes dist/_headers)
 ├─ worker/                    Cloudflare Worker: index.ts (fetch handler), negotiate-locale.ts (pure),
 │                             set-language.ts (allowlisted redirect), tsconfig.json (workers types)
-├─ public/                    robots.txt, favicon, og/og-animation-v2.gif (shared share image, T-095)
+├─ public/                    robots.txt, favicon.svg, og/og-animation-v2.gif (shared share image)
 └─ src/
    ├─ pages/                  index, privacy, 404 + pl/{index,privacy,404}: one-line wrappers
    ├─ layouts/BaseLayout.astro
    ├─ components/
    │  ├─ pages/               HomePage, PrivacyPage, NotFoundPage (composition only)
    │  ├─ seo/Seo.astro
-   │  ├─ site/                Header, DesktopNav, MobileMenu, SocialAside, Footer, LanguageSwitcher,
-   │  │                       CookieBanner, CustomScrollbar, SkipLink, DecorLayer
-   │  ├─ sections/            Hero, MarqueeBands, Experience, Projects, Skills, Guestbook, Contact
-   │  ├─ guestbook/           LastVisitorQuote, GuestbookForm, PaintPicker, GuestbookModal
+   │  ├─ site/                Header, DesktopNav, MobileMenu, ThemeToggle, LanguageSwitcher, Footer,
+   │  │                       CookieBanner, CopyEmail, CustomScrollbar, EdgeGlow, SkipLink
+   │  ├─ sections/            Hero, Intro, Experience, Skills, Outside, Guestbook, Contact
+   │  ├─ guestbook/           LastVisitorQuote, GuestbookQuote, GuestbookForm, PaintPicker
    │  ├─ contact/             ContactDetails, ContactForm, FormField
-   │  ├─ decor/               PaintDrips, Mascot (404), PaperCity (hero, ADR-0019), CookieIcon
-   │  └─ ui/                  Button, ChromeButton, SectionHeading, Highlight, Spinner, CheckIcon, TypingField
+   │  ├─ decor/               Planet, Fog, Clouds, Stars, Grain, CookieIcon
+   │  ├─ motion/Blob.astro    blob slot or in-place blob, with its static placeholder
+   │  └─ ui/                  Button (drop), GlassCard, Icon + icons.ts, SectionHeading, TypingField,
+   │                          Highlight, Spinner
    ├─ scripts/                custom elements + DOM glue (one file per element), analytics.ts
-   ├─ dev/                    showcase.astro, og.astro: dev-only, injected only under `astro dev`
+   │  └─ motion/              frame-loop, blob engine + renderer + shaders, planet, drops, edge glow,
+   │                          cloud parallax, webgl helpers (§4.5)
+   ├─ assets/                 decor/ (pre-rendered fog, clouds, planet textures), outside/ (photos)
+   ├─ dev/                    showcase.astro (/__showcase), motion.astro (/__motion): dev server only
    ├─ lib/                    PURE, DOM-free logic (unit-tested in Node)
-   │  ├─ api/client.ts        generic typed fetch wrapper → ApiResult<T>                (T-021)
-   │  ├─ api/guestbook.ts  api/contact.ts                                               (T-029, T-030)
-   │  ├─ analytics/ga4.ts  analytics/posthog.ts  (provider adapters)                    (T-032)
-   │  ├─ timeline.ts  scrollbar.ts  pupil.ts  consent.ts  breakpoints.ts  paints.ts  text-diff.ts
+   │  ├─ api/                 client.ts (typed fetch → ApiResult<T>), guestbook, contact, phone, resume
+   │  ├─ analytics/           driver.ts, ga4.ts, posthog.ts (provider adapters)
+   │  ├─ blob/                physics, shapes, travel, quality, placeholder
+   │  ├─ motion/              frame-scheduler, drop-physics, planet, edge-glow, css-color, rng
+   │  ├─ theme.ts  skill-orbit.ts  guestbook-status.ts  guestbook-form.ts  paints.ts  consent.ts
+   │  └─ breakpoints.ts  scrollbar.ts  text-diff.ts  contact-form.ts  contact-draft.ts  nav.ts  …
    ├─ i18n/                   locales.ts, t.ts, messages/<area>.ts ({ en, pl } per area)
-   ├─ content/                experience.ts, projects.ts, skills.ts, marquee.ts, profile.ts
-   └─ styles/                 tokens.css, base.css, utilities.css, keyframes.css
+   ├─ content/                experience.ts, skills.ts, outside.ts, profile.ts
+   └─ styles/                 tokens.css, base.css, utilities.css, keyframes.css, motion/ (design-system.md §1)
 ```
 
 ### 4.3 Patterns
@@ -134,8 +141,8 @@ apps/web/
   ```
   Testable logic lives in `lib/`. Localized runtime strings are passed as a `data-messages` JSON attribute, which is parsed and validated, never evaluated.
 - **No inline styles.** State goes in `data-*` and `aria-*` attributes. Continuous values are set via `element.style.setProperty('--x', …)` inside `requestAnimationFrame`.
-- **Listeners** are passive and rAF-throttled, cleaned up on disconnect. Prefer `IntersectionObserver`.
-- **Dialogs** use native `<dialog>` + `showModal()`.
+- **Listeners** are passive, cleaned up on disconnect. Prefer `IntersectionObserver`. Per-frame work goes through the shared frame loop (§4.5), never a private `requestAnimationFrame` loop.
+- **Dialogs** use native `<dialog>` + `showModal()` (the mobile menu). The guestbook has no dialog: its review status shows inline under the quote.
 - **Untrusted text** is written only with `textContent` ([`security.md`](security.md#xss)).
 
 ### 4.4 Client API layer
@@ -151,6 +158,23 @@ type ApiResult<T> =
 ```
 
 UI maps `kind` → `i18n/messages/errors.ts` (generic) and field codes → the feature's message module.
+
+### 4.5 Views, motion and rendering
+
+The look and its rules are in [`design-system.md`](design-system.md); why it is rendered this way is [ADR-0020](decisions/0020-skeuo-redesign-rendering.md).
+
+| Concern              | How                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frame loop           | `scripts/motion/frame-loop.ts` wraps the pure `lib/motion/frame-scheduler.ts`: one `requestAnimationFrame` loop for every JS animation. Subscribers return `false` to sleep; the loop stops while all sleep or the tab is hidden.                                                                                                                                                                   |
+| Blob engine          | `components/motion/Blob.astro` is the markup (a `[data-slot]` of the travelling blob, or an in-place `canvas[data-blob]`) with a static SVG placeholder. `scripts/motion/blob-loader.ts` imports `blob.ts` near the first blob when WebGL2 exists and forced colours are off. Physics, shapes and travel rules are pure in `lib/blob/*`; `blob-renderer.ts` and `blob-shaders.ts` draw with WebGL2. |
+| Planet               | `components/decor/Planet.astro` ships a static image; `scripts/motion/planet-loader.ts` lazily starts `planet.ts`, one WebGL2 canvas per page that moves to the planet on screen.                                                                                                                                                                                                                   |
+| Decor pipeline       | `tools/decor/render-decor.mjs` (Playwright, run by hand) pre-renders fog, clouds and the night planet into `src/assets/decor/*.webp`; `astro:assets` re-encodes them at build. Fog and clouds move by transform only; stars and grain are CSS.                                                                                                                                                      |
+| Other motion modules | `scripts/motion/drops.ts` (jelly buttons, physics in `lib/motion/drop-physics.ts`), `edge-glow.ts` (scroll-speed glow), `cloud-parallax.ts` (guestbook clouds), `scripts/guestbook-status-motion.ts` (status crossfades, kept out of the form logic), `scripts/motion.ts` (token timings and reduced motion for Web Animations).                                                                    |
+| Scroll-driven motion | The hero and the mobile skills ring use CSS `animation-timeline` inside `@supports`, with no JS; unsupported browsers and reduced motion get a static layout.                                                                                                                                                                                                                                       |
+| Theme                | `lib/theme.ts` (pure: `jl-theme` key, parse, effective theme). An inline script in `BaseLayout.astro` sets `data-theme` before first paint (CSP hash computed at build); `scripts/theme-toggle.ts` handles the toggle and cross-tab sync. Themed tokens are `light-dark()` pairs; `[data-scheme='night']` forces dark (contact, home footer).                                                       |
+| Experience chapters  | `sections/Experience.astro` renders four chapters from `content/experience.ts`, each feature with a blob shape. On desktop a sticky stage holds a locked blob slot; `scripts/experience-features.ts` uses one `IntersectionObserver` to pick the feature in view and sets the slot's shape. On phones each feature has its own slot.                                                                |
+| Skills orbit         | `sections/Skills.astro` renders one list: rings of chips around the `user` blob on desktop, curved text on phones, plus a visually hidden list for screen readers. Chip positions come from `lib/skill-orbit.ts` at build; `scripts/skills-orbit.ts` turns the `data-*` values into custom properties and pauses rotation off screen.                                                               |
+| Guestbook status     | `scripts/guestbook-form.ts` submits, polls the submission status (ADR-0017) and resumes after a reload; `lib/guestbook-status.ts` maps each outcome to an inline view (in review, approved, rejected, superseded, slow) announced through a status region under the quote. See [`guestbook-moderation.md` §10](guestbook-moderation.md#10-frontend-behaviour).                                      |
 
 ## 5. Backend: `apps/server`
 
