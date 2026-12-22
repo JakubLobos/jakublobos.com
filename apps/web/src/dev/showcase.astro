@@ -12,7 +12,6 @@ import ExternalLinkIcon from '../components/ui/ExternalLinkIcon.astro';
 import TypingField from '../components/ui/TypingField.astro';
 import LanguageSwitcher from '../components/site/LanguageSwitcher.astro';
 import PaintPicker from '../components/guestbook/PaintPicker.astro';
-import PaintDrips from '../components/decor/PaintDrips.astro';
 import CookieIcon from '../components/decor/CookieIcon.astro';
 import { ICON_NAMES } from '../components/ui/icons.ts';
 import { guestbook } from '../i18n/messages/guestbook.ts';
@@ -487,14 +486,6 @@ const gradients = [
         </li>
       ))}
     </ul>
-    <div class="row">
-      {(['top', 'menu', 'bottom', 'modal'] as const).map((variant) => (
-        <figure class="stage">
-          <PaintDrips variant={variant} />
-          <figcaption>{variant}</figcaption>
-        </figure>
-      ))}
-    </div>
   </main>
 </BaseLayout>
 
@@ -868,27 +859,5 @@ const gradients = [
     gap: var(--space-16);
     padding: 0;
     list-style: none;
-  }
-  /* The transform makes this the containing block for the fixed "top" strip. */
-  .stage {
-    position: relative;
-    transform: translate(0);
-    overflow: hidden;
-    width: 340px;
-    height: 200px;
-    margin: 0;
-    border: var(--border-hairline) solid var(--line-strong);
-  }
-  .stage :global([data-variant='top']),
-  .stage :global([data-variant='menu']) {
-    left: var(--space-16);
-  }
-  .stage figcaption {
-    position: absolute;
-    right: var(--space-8);
-    top: var(--space-8);
-    font-family: var(--font-mono);
-    font-size: var(--type-label);
-    color: var(--ink-label);
   }
 </style>

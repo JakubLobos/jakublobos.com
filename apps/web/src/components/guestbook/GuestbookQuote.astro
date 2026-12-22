@@ -1,0 +1,324 @@
+---
+// Every status panel is rendered up front and stacked in one grid cell, so the tallest reserves
+// the space and an outcome arriving never moves the quote.
+import { SUBMISSION_REASONS } from '@portfolio/contracts';
+import type { Locale } from '../../i18n/locales.ts';
+import { guestbook } from '../../i18n/messages/guestbook.ts';
+import LastVisitorQuote from './LastVisitorQuote.astro';
+
+interface Props {
+  locale: Locale;
+  id: string;
+}
+
+const { locale, id } = Astro.props;
+const m = guestbook(locale);
+const s = m.status;
+---
+
+<figure class="figure" {id} data-mode="last" data-status="idle" data-guestbook-figure>
+  <div class="stack">
+    <div class="layer last">
+      <LastVisitorQuote locale={locale} />
+    </div>
+    <!-- A visual echo of the field (or of the sent note); screen readers get the status instead. -->
+    <blockquote class="layer live" aria-hidden="true" data-size="lg" data-live>
+      <span class="marks">
+        <span data-live-text></span>
+        <span class="caret"></span>
+      </span>
+    </blockquote>
+  </div>
+
+  <div class="status">
+    <div class="panel" data-panel="checking">
+      <p class="note" data-say>
+        {s.checking.note}
+      </p>
+      <p class="detail" data-say>
+        {s.checking.detail}
+      </p>
+    </div>
+    <div class="panel" data-panel="approved">
+      <p class="note" data-say>
+        {s.approved.note}
+      </p>
+      <p class="detail" data-say>
+        {s.approved.detail}
+      </p>
+    </div>
+    <div class="panel" data-panel="rejected">
+      <p class="note" data-say>
+        {s.rejected.note}
+      </p>
+      <p class="detail reasons">
+        {SUBMISSION_REASONS.map((reason) => (
+          <span class="reason" data-reason={reason} data-say>
+            {s.rejected.reasons[reason]}
+          </span>
+        ))}
+      </p>
+      <button type="button" class="action" data-action="retry">
+        {s.tryAgain}
+      </button>
+    </div>
+    <div class="panel" data-panel="superseded">
+      <p class="note" data-say>
+        {s.superseded.note}
+      </p>
+      <p class="detail" data-say>
+        {s.superseded.detail}
+      </p>
+      <button type="button" class="action" data-action="retry">
+        {s.tryAgain}
+      </button>
+    </div>
+    <div class="panel" data-panel="slow">
+      <p class="note" data-say>
+        {s.slow.note}
+      </p>
+      <p class="detail" data-say>
+        {s.slow.detail}
+      </p>
+      <button type="button" class="action" data-action="recheck">
+        {s.checkAgain}
+      </button>
+    </div>
+    <!-- Screen readers hear each state change here; the panels above are not live. -->
+    <p class="visually-hidden" role="status" aria-live="polite" data-status-live></p>
+  </div>
+</figure>
+
+<style>
+  .figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0;
+    text-align: center;
+  }
+
+  .stack {
+    display: grid;
+    width: 100%;
+    justify-items: center;
+    align-items: center;
+  }
+
+  .layer {
+    grid-area: 1 / 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .live {
+    --quote-ink: var(--live-paint, var(--ink-primary));
+
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: var(--weight-regular);
+    font-size: var(--type-quote);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--quote-ink, var(--ink-primary));
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    transform: translateY(var(--space-12));
+    pointer-events: none;
+  }
+
+  .live:global([data-size='md']) {
+    font-size: var(--type-quote-md);
+  }
+
+  .live:global([data-size='sm']) {
+    font-size: var(--type-quote-sm);
+  }
+
+  .marks::before {
+    content: open-quote;
+  }
+
+  .marks::after {
+    content: close-quote;
+  }
+
+  /* `data-*` below are set by the script, so the lint rule can't see them in the markup. */
+  .figure:global([data-mode='live']) .live {
+    opacity: 1;
+    transform: none;
+  }
+
+  .figure:global([data-mode='live']) .last {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-12))) scale(0.98);
+    pointer-events: none;
+  }
+
+  /* A note that didn't make it loses its paint: colour is what "on the wall" means here. */
+  .figure:global(:not([data-typing])[data-status='rejected']) .live,
+  .figure:global(:not([data-typing])[data-status='superseded']) .live {
+    --quote-ink: var(--ink-subtle);
+  }
+
+  .caret {
+    display: none;
+    width: 0.055em;
+    height: 0.78em;
+    margin: 0 0.05em -0.06em 0.06em;
+    background: currentColor;
+    border-radius: var(--space-2);
+    transform: skewX(-10deg);
+  }
+
+  .figure:global([data-typing]) .caret {
+    display: inline-block;
+  }
+
+  .status {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    max-width: var(--heading-max-wide);
+  }
+
+  .panel {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    min-width: 0;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+
+  /* While the visitor types, the quote is theirs; the last outcome waits until the field empties. */
+  .figure:global(:not([data-typing])[data-status='checking']) [data-panel='checking'],
+  .figure:global(:not([data-typing])[data-status='approved']) [data-panel='approved'],
+  .figure:global(:not([data-typing])[data-status='rejected']) [data-panel='rejected'],
+  .figure:global(:not([data-typing])[data-status='superseded']) [data-panel='superseded'],
+  .figure:global(:not([data-typing])[data-status='slow']) [data-panel='slow'] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Phones stack the form right under the quote, as the prototype does: only the shown panel
+     takes room, so the status pushes the form down instead of leaving a gap when idle. */
+  @media (width < 760px) {
+    .panel {
+      display: none;
+    }
+
+    .figure:global(:not([data-typing])[data-status='checking']) [data-panel='checking'],
+    .figure:global(:not([data-typing])[data-status='approved']) [data-panel='approved'],
+    .figure:global(:not([data-typing])[data-status='rejected']) [data-panel='rejected'],
+    .figure:global(:not([data-typing])[data-status='superseded']) [data-panel='superseded'],
+    .figure:global(:not([data-typing])[data-status='slow']) [data-panel='slow'] {
+      display: flex;
+    }
+  }
+
+  .note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--type-label);
+    line-height: var(--leading-ui);
+    letter-spacing: var(--tracking-mono-wide);
+    color: var(--ink-label);
+  }
+
+  .detail {
+    margin: 0;
+    font-size: var(--type-small);
+    line-height: var(--leading-ui);
+    color: var(--ink-body);
+    text-wrap: balance;
+  }
+
+  /* All four reasons share one cell, so the longest reserves the line count. */
+  .reasons {
+    display: grid;
+  }
+
+  .reason {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .figure:global([data-reason='inappropriate']) [data-reason='inappropriate'],
+  .figure:global([data-reason='off_topic']) [data-reason='off_topic'],
+  .figure:global([data-reason='impersonation']) [data-reason='impersonation'],
+  .figure:global([data-reason='personal_data']) [data-reason='personal_data'] {
+    visibility: inherit;
+  }
+
+  .action {
+    min-height: var(--control-min-h);
+    padding: 0 var(--space-12);
+    font: inherit;
+    font-size: var(--type-small);
+    font-weight: var(--weight-medium);
+    color: var(--ink-primary);
+    text-decoration: underline;
+    text-underline-offset: var(--space-4);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  .action:hover {
+    color: var(--accent);
+  }
+
+  .action:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .layer {
+      transition:
+        opacity var(--duration-glide) var(--ease-standard),
+        transform var(--duration-glide) var(--ease-glide);
+    }
+
+    .live {
+      transition:
+        opacity var(--duration-fade) var(--ease-standard),
+        transform var(--duration-glide) var(--ease-glide),
+        color var(--duration-glide) var(--ease-standard);
+    }
+
+    .panel {
+      transition:
+        opacity var(--duration-surface) var(--ease-standard),
+        transform var(--duration-glide) var(--ease-glide),
+        visibility var(--duration-surface) var(--ease-standard);
+    }
+
+    .figure:global([data-typing]) .caret {
+      animation: blink var(--duration-caret) steps(1) infinite;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .caret {
+      background: CanvasText;
+    }
+  }
+</style>
