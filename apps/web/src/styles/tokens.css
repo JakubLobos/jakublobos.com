@@ -51,6 +51,32 @@
   --field-bottom-focus: light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.065));
   --surface-field-hover: linear-gradient(180deg, var(--field-top-hover), var(--field-bottom-hover));
   --surface-field-focus: linear-gradient(180deg, var(--field-top-focus), var(--field-bottom-focus));
+  /* Field light: a ring on the border and a soft glow just outside it, lit where the pointer is
+     (--mx/--my from scripts/motion/field-glow.ts, the centre without it). */
+  --field-ring-w: 1.5px;
+  --field-glow-spread: 4px;
+  --field-light-size: 240px 150px;
+  --field-light-core: light-dark(rgb(42 100 224 / 0.95), rgb(169 198 255 / 0.95));
+  --field-light-edge: light-dark(rgb(138 124 240 / 0.4), rgb(196 184 255 / 0.35));
+  --field-light-clear: light-dark(rgb(138 124 240 / 0), rgb(196 184 255 / 0));
+  --field-glow-core: light-dark(rgb(42 100 224 / 0.5), rgb(150 185 255 / 0.45));
+  --field-glow-edge: light-dark(rgb(138 124 240 / 0.18), rgb(196 184 255 / 0.15));
+  --field-glow-blur: blur(5px);
+  --field-glow-opacity: 0.9;
+  /* Focus: a full light ring, blue through violet to white; its glow copy is blurred. */
+  --field-ring-blue: light-dark(rgb(70 120 240), rgb(170 200 255));
+  --field-ring-violet: light-dark(rgb(130 120 250 / 0.95), rgb(205 195 255 / 0.95));
+  --field-ring-white: light-dark(rgb(255 255 255 / 0.95), #fff);
+  --surface-field-ring-focus: conic-gradient(
+    var(--field-ring-blue) 0deg,
+    var(--field-ring-violet) 252deg,
+    var(--field-ring-white) 331deg,
+    var(--field-ring-blue) 360deg
+  );
+  --field-focus-glow-blur: blur(8px);
+  --field-focus-glow-opacity: 0.7;
+  /* The prototype's pink ring is too faint on light glass, so light uses the danger ink. */
+  --field-invalid-ring: light-dark(rgb(184 53 74 / 0.8), rgb(255 154 172 / 0.8));
 
   /* Drop buttons. Blue is deeper than the prototype so the white label keeps 4.5:1. */
   --drop-blue-top: rgb(24 70 190 / 0.94);

@@ -237,7 +237,7 @@ const gradients = [
             <TypingField
               id={`${scope}-name`}
               name="name"
-              tag="YOUR NAME"
+              label="YOUR NAME"
               maxlength={60}
               placeholder="Jane Doe"
               autocomplete="name"
@@ -245,7 +245,7 @@ const gradients = [
             <TypingField
               id={`${scope}-filled`}
               name="filled"
-              tag="EMAIL"
+              label="EMAIL"
               maxlength={120}
               placeholder="jane@company.com"
               inputmode="email"
@@ -254,7 +254,7 @@ const gradients = [
               <TypingField
                 id={`${scope}-error`}
                 name="error"
-                tag="EMAIL"
+                label="EMAIL"
                 maxlength={120}
                 placeholder="jane@company.com"
                 inputmode="email"
@@ -268,7 +268,7 @@ const gradients = [
             <TypingField
               id={`${scope}-disabled`}
               name="disabled"
-              tag="DISABLED"
+              label="DISABLED"
               maxlength={60}
               placeholder="Jane Doe"
               disabled
@@ -277,8 +277,8 @@ const gradients = [
               id={`${scope}-plain`}
               name="plain"
               maxlength={120}
-              placeholder="No tag: named by aria-label"
-              ariaLabel="Your message"
+              label="Your message"
+              placeholder="With a counter"
             >
               <span slot="end">0/120</span>
             </TypingField>
@@ -286,7 +286,7 @@ const gradients = [
               as="textarea"
               id={`${scope}-message`}
               name="message"
-              tag="MESSAGE"
+              label="MESSAGE"
               maxlength={1000}
               rows={3}
               autoGrow

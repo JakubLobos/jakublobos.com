@@ -7,8 +7,8 @@ interface Props {
   name: string;
   maxlength: number;
   placeholder: string;
-  /** Visible mono label in the pill. The `end` slot holds the counter. */
-  tag?: string;
+  /** The control's name. Visually hidden: the placeholder is the visible hint. The `end` slot holds the counter. */
+  label: string;
   autocomplete?: string;
   inputmode?: 'text' | 'email';
   rows?: number;
@@ -19,7 +19,6 @@ interface Props {
   invalid?: boolean;
   /** Space-separated ids of the error and counter elements. */
   describedBy?: string;
-  ariaLabel?: string;
 }
 
 const {
@@ -28,7 +27,7 @@ const {
   name,
   maxlength,
   placeholder,
-  tag: label,
+  label,
   autocomplete,
   inputmode,
   rows = 3,
@@ -37,7 +36,6 @@ const {
   disabled = false,
   invalid = false,
   describedBy,
-  ariaLabel,
 } = Astro.props;
 
 const multiline = tag === 'textarea';
@@ -50,18 +48,15 @@ const control = {
   required,
   disabled,
   class: 'control',
-  'aria-label': ariaLabel,
   'aria-describedby': describedBy,
   'aria-invalid': invalid ? ('true' as const) : undefined,
 };
 ---
 
-<div class="glass" data-multiline={multiline || undefined}>
-  {label && (
-    <label class="tag mono-label" for={id}>
-      {label}
-    </label>
-  )}
+<div class="glass" data-multiline={multiline || undefined} data-field-glow>
+  <label class="hit" for={id}>
+    <span class="visually-hidden">{label}</span>
+  </label>
   <typing-field
     data-multiline={multiline || undefined}
     data-auto-grow={(multiline && autoGrow) || undefined}
@@ -82,6 +77,7 @@ const control = {
 
 <script>
   import '../../scripts/typing-field.ts';
+  import '../../scripts/motion/field-glow-loader.ts';
 </script>
 
 <style>
@@ -99,6 +95,7 @@ const control = {
     -webkit-backdrop-filter: var(--field-blur);
     backdrop-filter: var(--field-blur);
     cursor: text;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .glass[data-multiline] {
@@ -110,19 +107,88 @@ const control = {
     background: var(--surface-field-hover);
   }
 
-  .glass:has(.control[aria-invalid='true']) {
-    box-shadow:
-      var(--shadow-field),
-      inset 0 0 0 1.5px var(--ink-danger);
-  }
-
-  /* After the error ring: a focused field shows focus, its message still shows the error. */
   .glass:focus-within {
     background: var(--surface-field-focus);
-    box-shadow:
-      var(--shadow-field),
-      inset 0 0 0 1.5px var(--focus-color),
-      0 0 12px -2px color-mix(in srgb, var(--focus-color) 45%, transparent);
+  }
+
+  .glass:has(.control[aria-invalid='true']) {
+    box-shadow: inset 0 0 0 var(--field-ring-w) var(--field-invalid-ring);
+  }
+
+  /* The light: ::before is the ring on the border, ::after a soft glow just outside it. Both are
+     a gradient masked down to a frame, lit at the pointer. */
+  .glass::before,
+  .glass::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .glass::before {
+    inset: 0;
+    padding: var(--field-ring-w);
+    background: radial-gradient(
+      var(--field-light-size) at var(--mx, 50%) var(--my, 50%),
+      var(--field-light-core),
+      var(--field-light-edge) 42%,
+      var(--field-light-clear) 72%
+    );
+  }
+
+  .glass::after {
+    inset: calc(-1 * var(--field-glow-spread));
+    padding: var(--field-glow-spread);
+    border-radius: var(--radius-pill);
+    background: radial-gradient(
+      var(--field-light-size) at calc(var(--mx, 50%) + var(--field-glow-spread))
+        calc(var(--my, 50%) + var(--field-glow-spread)),
+      var(--field-glow-core),
+      var(--field-glow-edge) 42%,
+      var(--field-light-clear) 70%
+    );
+    filter: var(--field-glow-blur);
+  }
+
+  .glass[data-multiline]::after {
+    border-radius: calc(var(--radius-field-multiline) + var(--field-glow-spread));
+  }
+
+  @media (hover: hover) {
+    .glass:hover::after {
+      opacity: var(--field-glow-opacity);
+    }
+  }
+
+  /* A finger has no hover: a touch lights the ring and glow until shortly after it lifts. */
+  .glass[data-touch]::before {
+    opacity: 1;
+  }
+
+  .glass[data-touch]::after {
+    opacity: var(--field-glow-opacity);
+  }
+
+  .glass:focus-within::before,
+  .glass:focus-within::after {
+    background: var(--surface-field-ring-focus);
+  }
+
+  .glass:focus-within::before {
+    opacity: 1;
+  }
+
+  .glass:focus-within::after {
+    opacity: var(--field-focus-glow-opacity);
+    filter: var(--field-focus-glow-blur);
   }
 
   .glass:has(.control:disabled) {
@@ -131,35 +197,23 @@ const control = {
     cursor: default;
   }
 
-  /* D-31: the keyboard ring wraps the whole pill; pointer focus shows only the glow above. */
+  .glass:has(.control:disabled)::before,
+  .glass:has(.control:disabled)::after {
+    display: none;
+  }
+
+  /* D-31: the keyboard ring wraps the whole pill; pointer focus shows only the light ring. */
   :global(:root:not([data-modality='pointer'])) .glass:has(.control:focus-visible) {
     outline: var(--focus-outline);
     outline-offset: var(--space-4);
   }
 
-  .tag {
-    flex: none;
-    align-self: stretch;
-    display: flex;
-    align-items: center;
-    padding-right: var(--space-16);
-    border-right: var(--border-hairline) solid var(--line-default);
-    font-size: var(--type-micro);
-    white-space: nowrap;
+  /* The name label spans the pill, so a click on its padding still lands in the control. */
+  .hit {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     cursor: inherit;
-  }
-
-  .glass[data-multiline] .tag {
-    align-items: flex-start;
-    padding-top: var(--space-22);
-  }
-
-  .glass:has(.control[aria-invalid='true']) .tag {
-    color: var(--ink-danger);
-  }
-
-  .glass:focus-within .tag {
-    color: var(--accent);
   }
 
   .glass typing-field {
@@ -232,6 +286,16 @@ const control = {
     color: var(--ink-subtle);
   }
 
+  /* Overflow ends in an ellipsis, not a cut glyph (single line only). */
+  input.control {
+    text-overflow: ellipsis;
+  }
+
+  /* The mirror shows the typed text, so it ends in the same ellipsis once the field is left. */
+  typing-field:not([data-multiline], :focus-within) .mirror {
+    text-overflow: ellipsis;
+  }
+
   typing-field[data-auto-grow] .control {
     overflow: hidden;
   }
@@ -278,12 +342,15 @@ const control = {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .glass,
-    .tag {
+    .glass {
       transition:
         background var(--duration-fast) var(--ease-standard),
-        box-shadow var(--duration-fast) var(--ease-standard),
-        color var(--duration-fast) var(--ease-standard);
+        box-shadow var(--duration-fast) var(--ease-standard);
+    }
+
+    .glass::before,
+    .glass::after {
+      transition: opacity var(--duration-fade) var(--ease-standard);
     }
   }
 
@@ -311,6 +378,11 @@ const control = {
   }
 
   @media (forced-colors: active) {
+    .glass::before,
+    .glass::after {
+      display: none;
+    }
+
     .glass {
       border: var(--border-hairline) solid CanvasText;
     }
