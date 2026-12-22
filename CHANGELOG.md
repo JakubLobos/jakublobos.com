@@ -338,3 +338,33 @@ Checked on 2026-12-21 before any change:
 - **`docs/requirements.md`:** removed features are marked with a reason, changed FRs are updated, and FR-17 (theme), FR-30 (Intro) and FR-31 (Outside) are new. The IDs are stable.
 - **Other docs:** `architecture.md` (motion and rendering, file tree), `guestbook-moderation.md` §10, `testing.md`, `api.md`, `security.md`, `implementation-plan.md`, `research.md`, the agent briefs, `AGENTS.md`, `CLAUDE.md` and `README.md` now match the code.
 - **`docs/content/pl-copy-review.md`:** stale rows removed, and a new "Redesign drafts (2026-12)" table (key / EN / PL), built by diffing the message modules against `main`.
+
+#### T14a: old design removed from the code (#65)
+
+- **Dead modules removed** (found with an import-graph sweep):
+  - `ChromeButton`, `CookieIcon`, `Highlight` and `lib/inline-link`;
+  - `content/projects.ts`, `messages/projects.ts` and `messages/errors.ts`;
+  - the server's unused `domain/shared/result.ts`.
+- **Legacy tokens:**
+  - `styles/legacy-tokens.css` is gone. Its consumers use the new tokens, or new properly named ones with the same values (`--marker*`, `--tag-*`, `--icon-size-text`, `--duration-instant` and `--duration-quick`).
+  - Also removed: unused tokens, `PAINT_ORDER`, the tint helpers, and the marquee and brush keyframes.
+- **Layout:** `HomePage` is a plain list of full-bleed sections. The interim `container` wrappers, the `.container` and `.full-bleed` utilities, and the breakouts are gone.
+- **Tools:**
+  - `tools/design/` and `tools/fonts/` are removed, with the `subset-font` dependency. All fonts come from the Astro Fonts API.
+  - `export-copy.ts` now covers `intro`, `theme` and the Outside captions.
+  - The PL drafts table moved to a hand-written `docs/content/pl-redesign-drafts.md`, so regenerating `pl-copy-review.md` no longer wipes it.
+- **Dependencies:**
+  - Astro is 7.4.11, which fixes the advisory. 7.4.12 and later pull a beta `@emnapi/runtime` that breaks `astro check`.
+  - `css-what` 8.1.0 and `semver` 7.8.6 are set as overrides in `pnpm-workspace.yaml`.
+  - `pnpm audit --prod` is clean.
+- **Small fixes:**
+  - the PL Outside en dash;
+  - `--gradient-outside` added to `contrast.spec`;
+  - focus rings use the 2 px `--focus-offset`;
+  - stale comments.
+- **Checks:**
+  - Screenshots before and after (174 shots) are identical except the en dash.
+  - Budgets: CSS went from 19.0 KB to 17.4 KB, and critical JS from 19.1 KB to 19.0 KB.
+- **Left:**
+  - 14 dev-only audit findings (wrangler, eslint), all pre-existing.
+  - For T15: the skip link and copy tag still have the old sketch look.
