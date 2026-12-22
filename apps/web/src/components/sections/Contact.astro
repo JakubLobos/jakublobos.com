@@ -52,6 +52,8 @@ const m = contactMessages(locale);
 
     /* Painted outside the night scope, so the sunset at the top keeps the page theme's stops. */
     background: var(--gradient-contact);
+    /* The planet band runs under the night footer, which sits in it (Footer.astro). */
+    margin-bottom: calc(-1 * var(--contact-floor));
   }
 
   .night {

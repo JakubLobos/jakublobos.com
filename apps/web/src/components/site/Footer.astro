@@ -9,7 +9,7 @@ interface Props {
   locale: Locale;
   /**
    * `night`: the home page, where the footer ends the contact section's night sky. It forces the
-   * dark scheme and paints the night page colour until the contact backdrop (T12) runs under it.
+   * dark scheme and paints nothing: the contact backdrop runs under it.
    */
   tone?: 'page' | 'night';
 }
@@ -55,8 +55,12 @@ const year = new Date().getFullYear();
     color: var(--ink-body);
   }
 
+  /* Sits in the contact section's planet band (--contact-floor), which runs under it. */
   footer[data-tone='night'] {
-    background: var(--surface-page);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: var(--contact-floor);
   }
 
   .inner {
@@ -65,6 +69,7 @@ const year = new Date().getFullYear();
     justify-content: space-between;
     align-items: baseline;
     gap: var(--space-12) var(--space-24);
+    width: 100%;
     max-width: var(--section-max);
     margin-inline: auto;
     padding: var(--space-40) var(--space-56) var(--space-32);
