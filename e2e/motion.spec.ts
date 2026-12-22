@@ -58,3 +58,47 @@ test.describe('@motion', () => {
     expect(result.scroll).toBe('smooth');
   });
 });
+
+test.describe('@motion field light', () => {
+  // The light's centre, in px from the field's corner; empty while it sits at the CSS default.
+  const lightAt = (field: Element) => {
+    const style = (field as HTMLElement).style;
+    return [style.getPropertyValue('--mx'), style.getPropertyValue('--my')];
+  };
+
+  for (const reduced of [false, true]) {
+    test(`follows the pointer over a field${reduced ? ', unless motion is reduced' : ''}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+      await gotoLocale(page, 'en');
+      const field = page
+        .locator('[data-field-glow]')
+        .filter({ has: page.locator('#guestbook-body') });
+      await field.scrollIntoViewIfNeeded();
+      const box = await field.boundingBox();
+      if (!box) throw new Error('the guestbook field has no box');
+
+      const marks: string[][] = [];
+      for (const dx of [40, box.width - 60]) {
+        await page.mouse.move(box.x + dx, box.y + 20);
+        // Two frames: the move is written on the shared frame loop.
+        await page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
+        marks.push(await field.evaluate(lightAt));
+      }
+
+      if (reduced) {
+        expect(marks.flat()).toEqual(['', '', '', '']);
+      } else {
+        // Engines round the pointer to whole pixels differently, so allow a pixel either way.
+        const [first, second] = marks.map((mark) => mark.map((value) => Number.parseFloat(value)));
+        const near = (value: number | undefined, target: number) =>
+          value !== undefined && Math.abs(value - target) <= 1;
+        expect(near(first?.[0], 40) && near(first?.[1], 20)).toBe(true);
+        expect(near(second?.[0], box.width - 60) && near(second?.[1], 20)).toBe(true);
+      }
+    });
+  }
+});

@@ -73,7 +73,7 @@ The pastels are fills only. Text in a paint colour uses the `-text` variant, whi
 | --------------------------------------- | ---------------- | -------------------------------------------------------- |
 | Instrument Serif 400, normal and italic | `--font-display` | headings, the hero arc, quotes, serif asides, menu links |
 | Poppins 400/500/600                     | `--font-body`    | body, nav, buttons                                       |
-| JetBrains Mono 400                      | `--font-mono`    | `.mono-label`: eyebrows, field tags, captions, counters  |
+| JetBrains Mono 400                      | `--font-mono`    | `.mono-label`: eyebrows, captions, counters              |
 
 - The Astro Fonts API (`astro.config.ts`) self-hosts every family with `latin` + `latin-ext` subsets. Preloaded: Instrument Serif 400 and Poppins 500.
 - Sizes are rem, and fluid sizes run from 390 to 1440 px wide: `--type-display-xl` (contact), `--type-quote*` (guestbook quote, three steps by length), `--type-display` (intro), `--type-section`, `--type-chapter`, `--type-menu`, `--type-prompt`, `--type-feature`, `--type-aside*`, then fixed `--type-lead` … `--type-micro`.
@@ -84,7 +84,10 @@ The pastels are fills only. Text in a paint colour uses the `-text` variant, whi
 
 - **`ui/GlassCard.astro`**: the one glass panel. Tones `glass` and `night` (forces the dark scheme), shapes `panel | dialog | pill`, padding `none | md | lg`, polymorphic `as`. Used by the cookie banner and other floating panels.
 - Never nest glass cards: stacked blur and rims turn to mud.
-- Text fields (`ui/TypingField.astro`, `contact/FormField.astro`) are glass pills with a visible mono tag label, an optional counter and an error state. They keep the typing mirror: newly typed characters settle in with `type-in`; in forced colours the native text shows instead.
+- Text fields (`ui/TypingField.astro`, `contact/FormField.astro`) are glass pills with no visible label: the placeholder is the hint, and a visually hidden `<label>` spanning the pill names the control (a click anywhere on the pill lands in it). They have an optional counter and an error state, and keep the typing mirror: newly typed characters settle in with `type-in`; in forced colours the native text shows instead.
+  - **Light.** `::before` is a `--field-ring-w` ring on the border and `::after` a blurred glow `--field-glow-spread` outside it, both radial gradients (`--field-light-*`, `--field-glow-*`) centred on `--mx`/`--my`. Hover shows the glow (`(hover: hover)` only); a touch shows ring and glow until shortly after the finger lifts (`data-touch`).
+  - **Focus** shows the full conic ring `--surface-field-ring-focus` (blue, violet, white) on both, the outer copy blurred to a glow; keyboard focus adds the pill outline (D-31). **Invalid** is an inset `--field-invalid-ring`. Dark and night take the light-dark() sides.
+  - `scripts/motion/field-glow.ts` (loaded lazily by `field-glow-loader.ts`, never in forced colours) writes `--mx`/`--my` once a frame from one delegated, passive `pointermove`, only while a field is hovered. Under reduced motion the light stays centred. Forced colours: a `CanvasText` border, a `Highlight` focus outline, no light.
 - Raised chips (`.chip-button`, the nav indicator, skill chips) use `--surface-chip` and `--shadow-chip`.
 - Small floating pills outside a card (the skip link, the "Copied" tag) use GlassCard's tokens directly: `--surface-glass`, `--shadow-glass`, `--glass-blur` and `--radius-pill`.
 
