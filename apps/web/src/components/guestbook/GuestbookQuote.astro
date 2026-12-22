@@ -4,6 +4,7 @@
 import { SUBMISSION_REASONS } from '@portfolio/contracts';
 import type { Locale } from '../../i18n/locales.ts';
 import { guestbook } from '../../i18n/messages/guestbook.ts';
+import Spinner from '../ui/Spinner.astro';
 import LastVisitorQuote from './LastVisitorQuote.astro';
 
 interface Props {
@@ -36,6 +37,9 @@ const s = m.status;
         {s.checking.note}
       </p>
       <p class="detail" data-say>
+        <span class="pending">
+          <Spinner />
+        </span>
         {s.checking.detail}
       </p>
     </div>
@@ -241,6 +245,16 @@ const s = m.status;
     line-height: var(--leading-ui);
     color: var(--ink-body);
     text-wrap: balance;
+  }
+
+  /* The loader turns only while the note is in review; any outcome removes it. */
+  .pending {
+    display: none;
+    margin-inline-end: var(--space-6);
+  }
+
+  .figure:global(:not([data-typing])[data-status='checking']) .pending {
+    display: inline;
   }
 
   /* All four reasons share one cell, so the longest reserves the line count. */

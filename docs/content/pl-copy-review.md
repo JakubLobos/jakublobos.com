@@ -13,7 +13,7 @@ date and the word "approved" once the owner has gone through every row (T-034, A
 > Strings the redesign introduced or changed are also listed, with notes, in the hand-written
 > [Polish redesign drafts](pl-redesign-drafts.md).
 
-Strings: 289 across 19 areas.
+Strings: 288 across 19 areas.
 
 ## Owner sign-off
 
@@ -208,7 +208,6 @@ Source: `apps/web/src/i18n/messages/contact.ts`
 | `form.sent` | Message sent | Wiadomość wysłana |   |
 | `form.sendAnother` | Send another | Wyślij kolejną |   |
 | `form.retry` | Try again | Spróbuj ponownie |   |
-| `form.hint` | Press ⌘/Ctrl + Enter to send | Naciśnij ⌘/Ctrl + Enter, aby wysłać |   |
 | `form.statusSending` | Sending your message… | Wysyłam Twoją wiadomość… |   |
 | `form.statusSent` | Thanks! I’ll get back to you at {email}. | Dziękuję! Odpowiem na adres {email}. |   |
 | `form.failure` | Couldn’t send your message right now. Please try again, or email me directly. | Nie udało się teraz wysłać wiadomości. Spróbuj ponownie lub napisz do mnie bezpośrednio. |   |
@@ -233,7 +232,7 @@ Source: `apps/web/src/i18n/messages/footer.ts`
 | --- | -- | -- | ---------------- |
 | `location` | Kraków, Poland | Kraków, Polska |   |
 | `languages` | Polish & English (B2) | polski i angielski (B2) |   |
-| `backToTop` | Back to top ↑ | Wróć na górę ↑ |   |
+| `backToTop` | Back to top | Wróć na górę |   |
 | `privacy` | Privacy policy | Polityka prywatności |   |
 | `cookieSettings` | Cookie settings | Ustawienia cookies |   |
 | `source` | Source code | Kod źródłowy |   |

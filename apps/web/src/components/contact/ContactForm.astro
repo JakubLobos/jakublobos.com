@@ -6,7 +6,6 @@ import { alternatePath, type Locale } from '../../i18n/locales.ts';
 import { contactMessages } from '../../i18n/messages/contact.ts';
 import Button from '../ui/Button.astro';
 import CheckIcon from '../ui/CheckIcon.astro';
-import Spinner from '../ui/Spinner.astro';
 import FormField from './FormField.astro';
 
 interface Props {
@@ -55,7 +54,6 @@ const m = contactMessages(locale).form;
     </div>
 
     <div class="row">
-      <p class="hint">{m.hint}</p>
       <div class="actions">
         <Button type="submit" minWidth="form" data-submit>
           <span class="state" data-when="idle">
@@ -65,7 +63,6 @@ const m = contactMessages(locale).form;
             {m.retry}
           </span>
           <span class="state" data-when="sending" hidden>
-            <Spinner />
             {m.sending}
           </span>
           <span class="state" data-when="sent" hidden>
@@ -123,26 +120,12 @@ const m = contactMessages(locale).form;
     padding-top: var(--space-10);
   }
 
-  .hint,
   .notice,
   .nojs {
     margin: 0;
     font-size: var(--type-caption);
     line-height: var(--leading-ui);
     color: var(--ink-subtle);
-  }
-
-  /* The shortcut is for keyboards; it is no help on touch screens or while a send is under way. */
-  @media (hover: none), (width < 640px) {
-    .hint {
-      display: none;
-    }
-  }
-
-  /* Once there is a status (sending, sent, failed), it takes the row. */
-  contact-form:not([data-phase='idle']) .hint,
-  .row:has(.status:not(:empty)) .hint {
-    display: none;
   }
 
   .notice a {

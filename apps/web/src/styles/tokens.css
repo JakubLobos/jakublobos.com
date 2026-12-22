@@ -117,9 +117,14 @@
   --drop-clear-pressed: rgb(30 50 100 / 0.07);
   --drop-clear-pressed-inset: rgb(28 46 96 / 0.42);
   --drop-clear-dent-shade: rgb(23 41 84);
-  /* Sending: a flat pill; sent: a pale blue pill, the same in both themes. */
-  --surface-drop-busy: light-dark(rgb(31 42 68 / 0.06), rgb(255 255 255 / 0.08));
-  --drop-busy-rim: light-dark(rgb(31 42 68 / 0.18), rgb(255 255 255 / 0.18));
+  /* Busy: the pressed drop with a light circling inside, in the prototype's focus-ring colours
+     (blue, lavender, a white head). The status-line loader (ui/Spinner.astro) uses the same light. */
+  --busy-light-mid: light-dark(rgb(130 120 250 / 0.6), rgb(205 195 255 / 0.75));
+  --busy-light-head: light-dark(rgb(42 100 224 / 0.9), #fff);
+  --busy-light-track: light-dark(rgb(42 100 224 / 0.14), rgb(205 195 255 / 0.18));
+  --drop-blue-busy-mid: rgb(205 195 255 / 0.7);
+  --drop-blue-busy-head: rgb(255 255 255 / 0.95);
+  /* Sent: a pale blue pill, the same in both themes. */
   --drop-done-top: #e9f1ff;
   --drop-done-bottom: #bcd3ff;
   --drop-done-ink: #0b1124;
@@ -407,7 +412,7 @@
   --duration-glide: 520ms;
   --duration-slow: 900ms;
   --duration-glyph: 240ms; /* a typed character settling in */
-  --duration-spinner: 700ms;
+  --duration-busy-light: 2400ms; /* one turn of the busy light */
   --duration-caret: 1050ms; /* the typing caret */
   --ease-standard: ease;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);

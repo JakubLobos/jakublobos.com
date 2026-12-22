@@ -5,6 +5,7 @@ import {
   DROP_BLEED,
   createDropState,
   dropLook,
+  holdPress,
   isSettled,
   outlinePath,
   pillOutline,
@@ -13,6 +14,7 @@ import {
   pointerMove,
   pressEnd,
   pressStart,
+  releasePress,
   resetDrop,
   settle,
   stepDrop,
@@ -339,6 +341,23 @@ function rest(drop: Drop): void {
   draw(drop);
 }
 
+/** Busy: sink into the press face and hold it (Button.astro adds the circling light). Sent or
+ *  disabled: rest. Busy no more: let go with the release bulge. */
+function sync(drop: Drop): void {
+  const { el, state } = drop;
+  const busy = el.hasAttribute('data-busy');
+  if (busy && !state.held) {
+    holdPress(state);
+    run(drop);
+  } else if (!busy && state.held) {
+    releasePress(state);
+    if (isInert(el)) rest(drop);
+    else run(drop);
+  } else if (!busy && isInert(el)) {
+    rest(drop);
+  }
+}
+
 function run(drop: Drop): void {
   if (drop.stop !== null || drop.outline === null) return;
   drop.stop = subscribe((_time, dt) => {
@@ -464,6 +483,8 @@ function enhance(el: HTMLElement): void {
   };
   drops.set(el, drop);
   bind(drop);
+  // Already busy: the hold starts once the first resize gives the drop an outline.
+  if (el.hasAttribute('data-busy')) holdPress(drop.state);
   observers.ro.observe(el);
 }
 
@@ -480,6 +501,7 @@ function resize(drop: Drop, width: number, height: number): void {
   // The static face hands over only once the live one has something to show.
   drop.el.classList.add('is-live');
   if (!warmed) warmUp(drop);
+  if (drop.state.held) run(drop);
 }
 
 // The first lighting filter on a page costs one long frame (~80 ms at 4x CPU throttle), so it is
@@ -524,7 +546,8 @@ function start(): void {
         // Built when it first nears the viewport; off screen it rests and costs nothing.
         if (entry.isIntersecting) enhance(el);
         const drop = drops.get(el);
-        if (!entry.isIntersecting && drop?.stop) rest(drop);
+        // A held drop settles on its own within a few frames and must stay pressed.
+        if (!entry.isIntersecting && drop?.stop && !drop.state.held) rest(drop);
       }
     },
     { rootMargin: '200px' },
@@ -540,8 +563,7 @@ function start(): void {
     for (const record of records) {
       if (record.type === 'attributes') {
         const drop = drops.get(record.target as HTMLElement);
-        // Busy, sent or disabled: drop any motion; CSS shows the static face.
-        if (drop !== undefined && isInert(drop.el)) rest(drop);
+        if (drop !== undefined) sync(drop);
         continue;
       }
       for (const node of record.addedNodes) if (node instanceof HTMLElement) watch(node);
