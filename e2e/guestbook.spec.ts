@@ -178,6 +178,33 @@ test.describe('@guestbook form', () => {
     await expectNoA11yViolations(page, { include: '#guestbook' });
   });
 
+  test('"Leave a mark" holds its busy face while sending; the review line has a loader', async ({
+    page,
+  }) => {
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(SUBMIT, async (route) => {
+      await held;
+      await fulfillJson(route, 202, { data: { status: 'received' } });
+    });
+    await page.route(STATUS, (route) => fulfillJson(route, 200, { data: { status: 'pending' } }));
+    await openGuestbook(page);
+
+    const submit = page.locator('guestbook-form [data-submit]');
+    const width = (await submit.boundingBox())?.width;
+    await leaveMark(page, 'Hello from the busy check');
+    await expect(submit).toHaveAttribute('aria-busy', 'true');
+    await expect(submit).toHaveAttribute('data-busy', '');
+    await expect(submit).toBeDisabled();
+    expect((await submit.boundingBox())?.width).toBe(width);
+
+    release();
+    await expect(submit).not.toHaveAttribute('aria-busy');
+    const loader = panel(page, 'checking').locator('.pending');
+    await expect(loader).toBeVisible();
+    await expect(loader.locator('[aria-hidden="true"]')).toHaveCount(1);
+  });
+
   test.describe('send errors', () => {
     // The browser logs the stubbed failures as failed resource loads.
     test.use({ ignoredConsoleErrors: [/Failed to load resource|status of (429|503)/i] });

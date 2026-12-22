@@ -19,6 +19,35 @@ test.describe('@resume download', () => {
     await expect(page.getByText('Resume downloaded.')).toBeVisible();
   });
 
+  test('holds the busy face and shows the loader until the download answers', async ({ page }) => {
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(RESUME, async (route) => {
+      await held;
+      await route.fallback();
+    });
+    await page.goto('/');
+    const button = page.getByRole('button', { name: 'Get my resume' });
+    const width = (await button.boundingBox())?.width;
+    const downloading = page.waitForEvent('download');
+    await button.click();
+
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect((await button.boundingBox())?.width).toBe(width);
+    const loader = page.locator('resume-download .pending');
+    await expect(loader).toBeVisible();
+    await expect(page.locator('resume-download [data-status]')).toHaveText(
+      'Checking that you are human…',
+    );
+
+    release();
+    await downloading;
+    await expect(button).not.toHaveAttribute('aria-busy');
+    await expect(button).not.toHaveAttribute('aria-disabled');
+    await expect(loader).toBeHidden();
+  });
+
   const failures = [
     {
       name: 'rate limited',

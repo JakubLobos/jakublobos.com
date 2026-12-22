@@ -7,6 +7,7 @@ import Grain from '../decor/Grain.astro';
 import Planet from '../decor/Planet.astro';
 import Stars from '../decor/Stars.astro';
 import Button from '../ui/Button.astro';
+import Spinner from '../ui/Spinner.astro';
 
 interface Props {
   locale: Locale;
@@ -89,7 +90,12 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
           {t.resumeNoScript} <a href={`mailto:${profile.email}`}>{profile.email}</a>
         </span>
         <div class="feedback">
-          <p class="status" data-status aria-live="polite"></p>
+          <div class="status-line">
+            <span class="pending">
+              <Spinner />
+            </span>
+            <p class="status" data-status aria-live="polite"></p>
+          </div>
           <div class="widget" data-widget></div>
         </div>
       </resume-download>
@@ -265,9 +271,25 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     color: var(--ink-body);
   }
 
-  .status:empty,
+  .status-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    font-size: var(--type-caption);
+  }
+
+  .status-line:has(.status:empty),
   .widget:empty {
     display: none;
+  }
+
+  /* The loader shows only while the check and download run (the script sets data-busy). */
+  .pending {
+    display: none;
+  }
+
+  resume-download:global(:has([data-resume][data-busy])) .pending {
+    display: inline-flex;
   }
 
   .nojs {

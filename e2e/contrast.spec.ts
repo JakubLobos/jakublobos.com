@@ -178,13 +178,6 @@ const dropChecks = (scope: string, side: Side, backdrops: Surface[]): Check[] =>
   ...check(
     scope,
     side,
-    ['--ink-primary'],
-    backdrops.map((b) => fillsOver(['--surface-drop-busy'], b)),
-    4.5,
-  ),
-  ...check(
-    scope,
-    side,
     ['--drop-done-ink'],
     [solid('--drop-done-top'), solid('--drop-done-bottom')],
     4.5,

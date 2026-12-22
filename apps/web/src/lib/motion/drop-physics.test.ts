@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   createDropState,
   dropLook,
+  holdPress,
   isSettled,
   outlinePath,
   pillOutline,
   pointerEnter,
   pressEnd,
   pressStart,
+  releasePress,
+  resetDrop,
   stepDrop,
   type DropState,
 } from './drop-physics.ts';
@@ -88,5 +91,46 @@ describe('stepDrop', () => {
     run(b, 0.25);
     expect(outlinePath(a, outline)).toBe(outlinePath(b, outline));
     expect(dropLook(a, outline, false)).toEqual(dropLook(b, outline, false));
+  });
+});
+
+describe('holdPress', () => {
+  it('sinks to a centred dent and settles there, so a busy drop needs no frames', () => {
+    const s = createDropState();
+    pointerEnter(s, 50, 10);
+    holdPress(s);
+    expect(isSettled(s)).toBe(false);
+    run(s, 1);
+    expect(isSettled(s)).toBe(true);
+    expect(s.press.x).toBeCloseTo(1, 2);
+    expect(s.focusX.x).toBeCloseTo(0, 1);
+    const look = dropLook(s, outline, true);
+    expect(look.lift).toBeGreaterThan(2);
+    expect(look.dent.cx).toBeCloseTo(outline.w / 2 + 30, 0);
+  });
+
+  it('springs back through the release bulge once let go', () => {
+    const s = createDropState();
+    holdPress(s);
+    run(s, 1);
+    releasePress(s);
+    let lowest = Infinity;
+    for (let t = 0; t < 0.4; t += 1 / 60) {
+      stepDrop(s, outline, 1 / 60);
+      lowest = Math.min(lowest, s.press.x);
+    }
+    expect(lowest).toBeLessThan(-0.05);
+    run(s, 2);
+    expect(isSettled(s)).toBe(true);
+    expect(Math.max(...s.u.map(Math.abs))).toBeLessThan(0.03);
+  });
+
+  it('is cleared by a reset', () => {
+    const s = createDropState();
+    holdPress(s);
+    resetDrop(s);
+    run(s, 0.5);
+    expect(s.press.x).toBe(0);
+    expect(isSettled(s)).toBe(true);
   });
 });

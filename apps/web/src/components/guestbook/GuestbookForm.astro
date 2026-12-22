@@ -5,7 +5,6 @@ import { GUESTBOOK_MESSAGE_MAX_LENGTH } from '@portfolio/contracts';
 import { alternatePath, type Locale } from '../../i18n/locales.ts';
 import { guestbook } from '../../i18n/messages/guestbook.ts';
 import Button from '../ui/Button.astro';
-import Spinner from '../ui/Spinner.astro';
 import TypingField from '../ui/TypingField.astro';
 import PaintPicker from './PaintPicker.astro';
 
@@ -55,10 +54,7 @@ const messages = {
         <PaintPicker locale={locale} />
         <Button type="submit" minWidth="form" data-submit>
           <span class="idle-label">{m.form.submit}</span>
-          <span class="busy-label">
-            <Spinner />
-            {m.form.sending}
-          </span>
+          <span class="busy-label">{m.form.sending}</span>
         </Button>
       </div>
     </fieldset>
