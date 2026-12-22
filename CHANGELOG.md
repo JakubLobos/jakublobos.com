@@ -368,3 +368,27 @@ Checked on 2026-12-21 before any change:
 - **Left:**
   - 14 dev-only audit findings (wrangler, eslint), all pre-existing.
   - For T15: the skip link and copy tag still have the old sketch look.
+
+#### T15: performance, accessibility and consistency pass (#66)
+
+- **Performance:**
+  - Measured on the production build with the CPU throttled 4×, at 1440 (DPR 1) and 390 (DPR 3), in light and dark.
+  - Every section is at about 125 fps with a p95 of 8.1 ms, on one machine with a strong GPU, so these are upper bounds. No perf fix was needed.
+  - The frame loop sleeps when nothing moves. Under reduced motion it sleeps everywhere.
+  - At most 3 live WebGL contexts.
+- **Load:**
+  - CLS on `/` and `/pl` went from 0.0003–0.002 to 0. The theme toggle now hides with `@media (scripting: none)` instead of being revealed by JS.
+  - LCP is the hero planet or fog image, at 1.3–1.9 s with 4× CPU on Fast 4G.
+- **Flakes, fixed at the cause:**
+  - Lazy imports (drops, analytics) catch a load cut short by a navigation; this was the WebKit "Importing a module script failed".
+  - The auto-grow field resizes on the next frame, not inside its own ResizeObserver; this was the ResizeObserver loop error.
+- **Firefox `theme.spec` in the nightly:** an emulation artefact. Our `Cross-Origin-Opener-Policy` makes Playwright's Firefox drop the `colorScheme` emulation. Real Firefox with a dark system theme goes dark, with and without JS. The tests stay unskipped.
+- **Accessibility:**
+  - axe now runs on every page and on the open mobile menu in the dark theme too.
+  - "Back to top" uses an SVG arrow instead of the "↑" glyph.
+  - Checked keyboard order and focus, hidden content, headings, forced colours, reduced motion, and reflow at 320 px and at 200 %.
+- **Consistency:**
+  - The skip link and the "Copied!" tag are glass pills. The sketch-era `--tag-*` tokens and the Ubuntu font are removed; Ubuntu was only used by those two.
+  - At 390, the subpage home chip's edges are even.
+  - The privacy table headers use `.mono-label`.
+  - `<Blob res>` exists, and the contact heading blob is drawn at 0.4, as in the prototype.
