@@ -23,7 +23,7 @@ const clamp = (value: number, min: number, max: number): number =>
 
 /**
  * Centred above the anchor, flipped below when there is no room, and always inside the viewport
- * (an anchor at the screen edge, like the vertical social link, would otherwise push it out).
+ * (an anchor at the screen edge would otherwise push it out).
  */
 export function placeCopyTag(
   anchor: Box,
@@ -32,7 +32,7 @@ export function placeCopyTag(
 ): TagPlacement {
   const maxLeft = Math.max(EDGE, viewport.width - tag.width - EDGE);
   const maxTop = Math.max(EDGE, viewport.height - tag.height - EDGE);
-  // A vertical link (the social aside) would be covered by a tag centred above it.
+  // A vertical link would be covered by a tag centred above it.
   if (anchor.height > anchor.width) {
     return {
       left: clamp(anchor.left - GAP - tag.width, EDGE, maxLeft),

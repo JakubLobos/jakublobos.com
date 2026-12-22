@@ -41,13 +41,13 @@ const m = common(Astro.props.locale).copyEmail;
     gap: var(--space-6);
     padding: var(--space-6) var(--space-12);
     overflow: visible;
-    color: var(--color-ink);
-    background: var(--color-surface);
-    border: var(--border-thick) solid var(--color-ink);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-thumb);
+    color: var(--tag-ink);
+    background: var(--tag-paper);
+    border: var(--border-thick) solid var(--tag-ink);
+    border-radius: var(--radius-tag-sm);
+    box-shadow: var(--shadow-tag);
     font-family: var(--font-ui);
-    font-size: var(--text-caption);
+    font-size: var(--type-caption);
     font-weight: var(--weight-semibold);
     white-space: nowrap;
     pointer-events: none;
@@ -60,25 +60,25 @@ const m = common(Astro.props.locale).copyEmail;
   }
 
   .copy-tag svg {
-    width: var(--icon-check);
-    height: var(--icon-check);
+    width: var(--icon-size);
+    height: var(--icon-size);
     padding: 1px;
-    background: var(--color-highlight);
-    border-radius: 50%;
+    background: var(--marker);
+    border-radius: var(--radius-round);
     fill: none;
-    stroke: var(--color-on-highlight);
+    stroke: var(--marker-ink);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   .copy-tag[data-state='out'] {
-    animation: copy-tag-leave var(--duration-state) var(--ease-standard) forwards;
+    animation: copy-tag-leave var(--duration-quick) var(--ease-standard) forwards;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .copy-tag[data-state='in'] {
-      animation: copy-tag-stick var(--duration-page) var(--ease-spring);
+      animation: copy-tag-stick var(--duration-fast) var(--ease-bounce);
     }
   }
 

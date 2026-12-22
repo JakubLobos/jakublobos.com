@@ -7,8 +7,6 @@ export interface PaintInfo {
   tone: PaintTone;
   /** Fill (swatches, confetti). */
   swatchVar: `--paint-${PaintTone}`;
-  /** Translucent marker behind text. */
-  tintVar: `--paint-${PaintTone}-tint`;
   /** Paint-coloured text; AA on the guestbook gradient in both themes. */
   textVar: `--paint-${PaintTone}-text`;
   /** Message key for the colour name; the copy lives in the guestbook message module. */
@@ -30,16 +28,12 @@ export const PAINTS = Object.fromEntries(
     const info: PaintInfo = {
       tone,
       swatchVar: `--paint-${tone}`,
-      tintVar: `--paint-${tone}-tint`,
       textVar: `--paint-${tone}-text`,
       labelKey: `guestbook.paint.${id}`,
     };
     return [id, info];
   }),
 ) as Record<PaintId, PaintInfo>;
-
-/** Contract order, which the old drip decorations follow until T14. */
-export const PAINT_ORDER: readonly PaintId[] = PAINT_IDS;
 
 /** The picker's order: Sky, Lavender, Peach, Blush, Mint, Ink. */
 export const PICKER_ORDER: readonly PaintId[] = [

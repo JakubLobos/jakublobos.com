@@ -25,12 +25,7 @@ const chapters = experience.map((chapter, i) => ({
   No-JS baseline: every feature at full opacity, the blob placeholders in place.
   scripts/experience-features.ts marks the section and the feature in view of each chapter.
 -->
-<section
-  id="experience"
-  class="experience full-bleed"
-  aria-labelledby="experience-heading"
-  data-experience
->
+<section id="experience" class="experience" aria-labelledby="experience-heading" data-experience>
   <div class="inner">
     <SectionHeading id="experience-heading" title={m.title} lead={m.lead} />
     {chapters.map((chapter) => (

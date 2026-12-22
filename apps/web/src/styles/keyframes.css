@@ -13,36 +13,8 @@
   }
 }
 
-/* Review progress in the guestbook dialog: a brush stroke swept across its track. */
-@keyframes brush {
-  0% {
-    transform: translateX(-100%) scaleX(0.45);
-  }
-  100% {
-    transform: translateX(220%) scaleX(0.45);
-  }
-}
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes marquee-ltr {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes marquee-rtl {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
   }
 }

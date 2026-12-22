@@ -56,7 +56,7 @@ export function showCopyTag(anchor: Element, text: string) {
 
   hold = window.setTimeout(() => {
     element.dataset.state = 'out';
-    const fade = prefersReducedMotion() ? 0 : tokenDuration(element, '--duration-state');
+    const fade = prefersReducedMotion() ? 0 : tokenDuration(element, '--duration-quick');
     leave = window.setTimeout(() => {
       hide(element);
     }, fade);

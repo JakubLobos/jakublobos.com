@@ -10,20 +10,6 @@
   border: 0;
 }
 
-.container {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding-inline: var(--gutter-wide);
-}
-
-@media (width < 980px) {
-  .container {
-    padding-inline: var(--gutter-narrow);
-  }
-}
-
 /* Raised glass chip button of the frame: the header's Menu and the menu's Close. */
 .chip-button {
   display: inline-flex;
@@ -65,12 +51,6 @@
     background: ButtonFace;
     border: var(--border-hairline) solid ButtonText;
   }
-}
-
-/* Breaks out of a centred container to the full viewport width. */
-.full-bleed {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
 }
 
 /* Mono label: eyebrows, field tags, card captions. The copy is upper-cased in the messages, so
