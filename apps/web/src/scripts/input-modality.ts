@@ -16,3 +16,6 @@ document.addEventListener(
   },
   true,
 );
+
+// Without an import or export the file is a global script and its top-level names collide.
+export {};

@@ -146,6 +146,13 @@ const social = [
     cursor: progress;
   }
 
+  /* The revealed number shares its block with the live-region text, so colour alone can't mark
+     it as a link (axe link-in-text-block). */
+  .result :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
   /* Hangs below the row on wide screens, so a failed check never reflows the other items. */
   .failed {
     position: absolute;

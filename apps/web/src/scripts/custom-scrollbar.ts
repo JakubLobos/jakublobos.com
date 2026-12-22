@@ -77,7 +77,6 @@ class SketchScrollbar extends HTMLElement {
     this.toggleAttribute('data-hidden', !metrics.scrollable);
     thumb.style.setProperty('--thumb-h', `${metrics.thumb}px`);
     thumb.style.setProperty('--thumb-y', `${metrics.offset}px`);
-    thumb.style.setProperty('--thumb-r', `${metrics.rotation}deg`);
   };
 
   #onPointerDown = (event: PointerEvent): void => {

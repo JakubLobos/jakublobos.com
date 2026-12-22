@@ -1,7 +1,7 @@
 import { expect, expectNoA11yViolations, gotoLocale, test, type Locale } from './fixtures.ts';
 import { API } from './ports.ts';
 
-// Animations (marquee, type-in) make contrast sampling flaky; motion has its own specs.
+// Animations (type-in, edge glow) make contrast sampling flaky; motion has its own specs.
 test.use({ reducedMotion: 'reduce' });
 
 const PAGES: readonly { path: string; locale: Locale; status: number }[] = [

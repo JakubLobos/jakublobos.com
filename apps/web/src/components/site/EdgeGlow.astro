@@ -1,0 +1,55 @@
+---
+// A soft glow at the top and bottom edges that answers fast scrolling (scripts/motion/edge-glow.ts).
+// Decorative and click-through; absent under reduced motion and forced colours.
+---
+
+<div class="glow" data-edge-glow="top" aria-hidden="true"></div>
+<div class="glow" data-edge-glow="bottom" aria-hidden="true"></div>
+
+<script>
+  import '../../scripts/motion/edge-glow.ts';
+</script>
+
+<style>
+  .glow {
+    --glow-core: color-mix(in srgb, var(--accent) 42%, transparent);
+    --glow-halo: color-mix(in srgb, var(--paint-lavender) 18%, transparent);
+
+    position: fixed;
+    inset-inline: 0;
+    z-index: var(--z-float);
+    height: clamp(120px, 22vh, 220px);
+    opacity: var(--glow-opacity, 0);
+    transform: scaleY(var(--glow-scale, 0.55));
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+
+  .glow[data-edge-glow='top'] {
+    top: 0;
+    transform-origin: 50% 0;
+    background: radial-gradient(
+      70% 100% at 50% 0%,
+      var(--glow-core) 0%,
+      var(--glow-halo) 40%,
+      transparent 75%
+    );
+  }
+
+  .glow[data-edge-glow='bottom'] {
+    bottom: 0;
+    transform-origin: 50% 100%;
+    background: radial-gradient(
+      70% 100% at 50% 100%,
+      var(--glow-core) 0%,
+      var(--glow-halo) 40%,
+      transparent 75%
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .glow {
+      display: none;
+    }
+  }
+</style>
