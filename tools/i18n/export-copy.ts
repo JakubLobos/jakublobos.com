@@ -11,25 +11,24 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { experience } from '../../apps/web/src/content/experience.ts';
 import { profile } from '../../apps/web/src/content/profile.ts';
-import { projects } from '../../apps/web/src/content/projects.ts';
 import { skillRings } from '../../apps/web/src/content/skills.ts';
 import { common } from '../../apps/web/src/i18n/messages/common.ts';
 import { contactMessages } from '../../apps/web/src/i18n/messages/contact.ts';
 import { cookies } from '../../apps/web/src/i18n/messages/cookies.ts';
-import { errors } from '../../apps/web/src/i18n/messages/errors.ts';
 import { experience as experienceMessages } from '../../apps/web/src/i18n/messages/experience.ts';
 import { footer } from '../../apps/web/src/i18n/messages/footer.ts';
 import { guestbook } from '../../apps/web/src/i18n/messages/guestbook.ts';
 import { hero } from '../../apps/web/src/i18n/messages/hero.ts';
+import { introMessages } from '../../apps/web/src/i18n/messages/intro.ts';
 import { nav } from '../../apps/web/src/i18n/messages/nav.ts';
 import { notFound } from '../../apps/web/src/i18n/messages/not-found.ts';
 import { outsideMessages } from '../../apps/web/src/i18n/messages/outside.ts';
 import { privacy } from '../../apps/web/src/i18n/messages/privacy.ts';
-import { projectsMessages } from '../../apps/web/src/i18n/messages/projects.ts';
 import { seo } from '../../apps/web/src/i18n/messages/seo.ts';
 import { skillsMessages } from '../../apps/web/src/i18n/messages/skills.ts';
+import { theme } from '../../apps/web/src/i18n/messages/theme.ts';
 
-// content/outside.ts imports photo files, which Node cannot load; only its alt texts are read here.
+// content/outside.ts imports photo files, which Node cannot load; only its texts are read here.
 registerHooks({
   load(url, context, nextLoad) {
     if (!url.endsWith('.jpg')) return nextLoad(url, context);
@@ -152,7 +151,7 @@ function add(name: string, source: string, pairs: Pair[]): void {
 add('Common', 'i18n/messages/common.ts', fromMessages('common', common));
 add('Navigation', 'i18n/messages/nav.ts', fromMessages('nav', nav));
 add('Hero', 'i18n/messages/hero.ts', fromMessages('hero', hero));
-add('Projects labels', 'i18n/messages/projects.ts', fromMessages('projects', projectsMessages));
+add('Intro', 'i18n/messages/intro.ts', fromMessages('intro', introMessages));
 add('Outside labels', 'i18n/messages/outside.ts', fromMessages('outside', outsideMessages));
 add('Skills labels', 'i18n/messages/skills.ts', fromMessages('skills', skillsMessages));
 add(
@@ -164,7 +163,7 @@ add('Guestbook', 'i18n/messages/guestbook.ts', fromMessages('guestbook', guestbo
 add('Contact', 'i18n/messages/contact.ts', fromMessages('contact', contactMessages));
 add('Footer', 'i18n/messages/footer.ts', fromMessages('footer', footer));
 add('Cookie banner', 'i18n/messages/cookies.ts', fromMessages('cookies', cookies));
-add('Errors', 'i18n/messages/errors.ts', fromMessages('errors', errors));
+add('Theme toggle', 'i18n/messages/theme.ts', fromMessages('theme', theme));
 add('404 page', 'i18n/messages/not-found.ts', fromMessages('not-found', notFound));
 add('SEO and share image', 'i18n/messages/seo.ts', fromMessages('seo', seo));
 add('Privacy policy', 'i18n/messages/privacy.ts', fromMessages('privacy', privacy));
@@ -180,24 +179,12 @@ add(
   ),
 );
 add(
-  'Content: projects',
-  'content/projects.ts',
-  projects.flatMap((project) =>
-    pairUp(
-      `projects/${project.n}`,
-      { title: project.title.en, paragraphs: project.paragraphs.en },
-      { title: project.title.pl, paragraphs: project.paragraphs.pl },
-    ).map((pair) => ({ ...pair, key: `${project.n}.${pair.key}` })),
-  ),
-);
-add(
   'Content: outside photos',
   'content/outside.ts',
-  outsidePhotos.map((photo) => ({
-    key: `${photo.id}.alt`,
-    en: photo.alt.en,
-    pl: plain(photo.alt.pl),
-  })),
+  outsidePhotos.flatMap((photo) => [
+    { key: `${photo.id}.alt`, en: photo.alt.en, pl: plain(photo.alt.pl) },
+    { key: `${photo.id}.caption`, en: photo.caption.en, pl: photo.caption.pl },
+  ]),
 );
 add(
   'Content: skills (translated names only)',
@@ -210,7 +197,6 @@ add(
 );
 add('Content: profile', 'content/profile.ts', [
   { key: 'role', en: profile.role.en, pl: profile.role.pl },
-  { key: 'languages', en: profile.languages.en, pl: plain(profile.languages.pl) },
 ]);
 
 // ---- AC-1: coverage --------------------------------------------------------------------
