@@ -119,7 +119,11 @@ class TypingField extends HTMLElement {
         const width = this.clientWidth;
         if (width === this.#width) return;
         this.#width = width;
-        this.#grow();
+        // Growing resizes this observed element; doing it inside the callback is a
+        // "ResizeObserver loop" error, so it waits for the next frame.
+        requestAnimationFrame(() => {
+          this.#grow();
+        });
       });
       this.#resize.observe(this);
       void document.fonts.ready.then(() => {
