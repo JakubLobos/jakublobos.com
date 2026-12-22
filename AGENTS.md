@@ -6,17 +6,17 @@ This repo is built by AI coding agents. Each agent implements one task from an o
 
 ## Where things are
 
-| Need                       | Go to                                                                                                                      |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Your assignment            | The orchestrator's brief: task number, goal, scope, files, logic to keep, definition of done                               |
-| What has landed, decisions | `CHANGELOG.md`                                                                                                             |
-| How it should look         | The prototype and screenshots outside the repo named in your brief (its `README.md` says how to serve it and what to skip) |
-| How it should behave       | The current code: it is the source of truth for logic. `docs/requirements.md` (FR/NFR IDs)                                 |
-| How it is structured       | `docs/architecture.md`, `docs/api.md`, `docs/guestbook-moderation.md`                                                      |
-| Security and testing rules | `docs/security.md`, `docs/testing.md`                                                                                      |
-| Why decisions were made    | `docs/decisions/` (ADRs), `docs/decisions/open-questions.md`, and the decisions in `CHANGELOG.md`                          |
+| Need                       | Go to                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| Your assignment            | The orchestrator's brief: task number, goal, scope, files, logic to keep, definition of done      |
+| What has landed, decisions | `CHANGELOG.md`                                                                                    |
+| How it should look         | `docs/design-system.md` and the screenshots in `docs/design/screenshots/`                         |
+| How it should behave       | The current code: it is the source of truth for logic. `docs/requirements.md` (FR/NFR IDs)        |
+| How it is structured       | `docs/architecture.md`, `docs/api.md`, `docs/guestbook-moderation.md`                             |
+| Security and testing rules | `docs/security.md`, `docs/testing.md`                                                             |
+| Why decisions were made    | `docs/decisions/` (ADRs), `docs/decisions/open-questions.md`, and the decisions in `CHANGELOG.md` |
 
-`docs/design-system.md`, `docs/design-analysis.md`, `docs/design/` and `tasks/` describe the previous design and its task history; they are rewritten or archived at the end of the redesign. Don't add to `tasks/`. **Never open `docs/design/design.html`** (a 1.9 MB bundle).
+`tasks/` holds the task history of the previous design. Don't add to `tasks/`.
 
 ## Stack (pinned; don't change without an ADR)
 

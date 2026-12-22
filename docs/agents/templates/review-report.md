@@ -28,9 +28,9 @@ Requirements & design ✅ · Correctness ✅ · Architecture ✅ · Type safety 
 
 ## Findings
 
-| ID      | Severity | Location            | Problem | Why (ref)                    | Expected fix |
-| ------- | -------- | ------------------- | ------- | ---------------------------- | ------------ |
-| R{N}-01 | MAJOR    | `apps/web/src/…:42` | …       | FR-27, design-analysis §4.11 | …            |
+| ID      | Severity | Location            | Problem | Why (ref)               | Expected fix |
+| ------- | -------- | ------------------- | ------- | ----------------------- | ------------ |
+| R{N}-01 | MAJOR    | `apps/web/src/…:42` | …       | FR-27, design-system §6 | …            |
 
 ## Previous findings status (round > 1)
 
