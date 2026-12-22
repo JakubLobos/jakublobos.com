@@ -3,7 +3,8 @@ import { alternatePath, type Locale } from '../../i18n/locales.ts';
 import { notFound } from '../../i18n/messages/not-found.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { navHref } from '../../lib/nav.ts';
-import Mascot from '../decor/Mascot.astro';
+import Stars from '../decor/Stars.astro';
+import Blob from '../motion/Blob.astro';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
@@ -22,23 +23,23 @@ const m = notFound(locale);
   no translation of its own.
 -->
 <BaseLayout locale={locale} seoKey="notFound" path="/404">
-  <main id="top" class="container">
-    <section class="not-found" aria-labelledby="not-found-heading">
-      <Mascot />
+  <main id="top" class="not-found">
+    <Stars variant="sky" class="sky-stars" />
+    <section class="inner" aria-labelledby="not-found-heading">
+      <Blob shape="notfound" class="digits" />
       <SectionHeading
         id="not-found-heading"
         as="h1"
         align="center"
         titleMaxWidth={640}
-        index="404"
         eyebrow={m.eyebrow}
         title={m.title}
+        lead={m.text}
       />
-      <p>{m.text}</p>
       <div class="actions">
         <Button href={alternatePath(locale, '/')}>{m.home}</Button>
         <Button variant="secondary" href={navHref(locale, '/404', 'experience')}>
-          {m.projects}
+          {m.experience}
         </Button>
       </div>
     </section>
@@ -46,23 +47,39 @@ const m = notFound(locale);
 </BaseLayout>
 
 <style>
+  /* The sky runs behind the header and footer too, so it is painted on the page wrapper. */
+  :global(.page:has(> .not-found)) {
+    background: var(--gradient-sky);
+  }
+
   .not-found {
+    --not-found-gutter: clamp(20px, 5vw, 48px);
+    --not-found-blob-w: min(100%, 560px);
+
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - var(--scroll-offset));
+    padding: var(--space-24) var(--not-found-gutter) var(--space-64);
+  }
+
+  /* Reaches up under the transparent header so the stars do not start at its edge. */
+  .not-found :global(.sky-stars) {
+    top: calc(-1 * var(--scroll-offset));
+  }
+
+  .inner {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: var(--space-28);
-    min-height: calc(100svh - var(--page-chrome-h));
-    padding-block: var(--space-section-block);
+    width: 100%;
     text-align: center;
   }
 
-  p {
-    max-width: var(--intro-max);
-    margin: 0;
-    font-size: var(--text-lead);
-    line-height: var(--leading-lead);
-    color: var(--color-text-secondary);
+  .inner :global(.digits) {
+    width: var(--not-found-blob-w);
+    margin-bottom: calc(-1 * var(--space-16));
   }
 
   .actions {

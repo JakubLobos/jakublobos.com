@@ -20,6 +20,7 @@ export const SHAPE_KEYS = [
   'user',
   'uiux',
   'rails',
+  'notfound',
 ] as const;
 export type ShapeKey = (typeof SHAPE_KEYS)[number];
 /** What a blob can show: an illustration or the plain blob. */
@@ -349,6 +350,18 @@ const DRAW: Record<ShapeKey, (o: Pen) => void> = {
     o.circle(122, 50, 2.8);
     o.line(131, 46, 142, 46);
     o.line(131, 54, 138, 54);
+  },
+  // "404", for the not-found page.
+  notfound(o) {
+    for (const x of [15, 107]) {
+      o.poly([
+        [x + 28, 15],
+        [x, 62],
+        [x + 38, 62],
+      ]);
+      o.line(x + 28, 15, x + 28, 85);
+    }
+    o.rect(61, 15, 36, 70, 18);
   },
 };
 
