@@ -10,7 +10,7 @@ date and the word "approved" once the owner has gone through every row (T-034, A
 > `{name}` marks a value filled in at runtime. Address form is informal "Ty"; quotes are „…”;
 > a guestbook entry is a "wpis".
 
-Strings: 344 across 22 areas.
+> **Redesign (2026-12).** The tables below were refreshed by hand against the message modules on the `redesign` branch: rows for removed keys and areas (marquee, projects, the old experience timeline, the guestbook modal and skill groups) are gone, and changed strings show their current text. Strings the redesign introduced or changed are listed in [Redesign drafts (2026-12)](#redesign-drafts-2026-12) at the end. `tools/i18n/export-copy.ts` still describes the old module set; regenerating this file needs it updated first.
 
 ## Owner sign-off
 
@@ -32,14 +32,11 @@ Source: `apps/web/src/i18n/messages/common.ts`
 | `skipToContent` | Skip to content | Przejdź do treści |   |
 | `mainNavigation` | Main | Główna |   |
 | `menu` | Menu | Menu |   |
-| `socialLinks` | Social links | Linki społecznościowe |   |
 | `copyEmail.tag` | Copied! | Skopiowano! |   |
 | `copyEmail.announced` | Email address copied | Adres e-mail skopiowany |   |
 | `copyEmail.description` | Copies the address | Kopiuje adres |   |
 | `sections.hero` | Introduction | Wprowadzenie |   |
-| `sections.marquee` | Skills and about me | Umiejętności i informacje o mnie |   |
 | `sections.experience` | Experience | Doświadczenie |   |
-| `sections.projects` | Projects | Projekty |   |
 | `sections.skills` | Skills | Umiejętności |   |
 | `sections.guestbook` | Guestbook | Księga gości |   |
 | `sections.contact` | Contact | Kontakt |   |
@@ -68,12 +65,7 @@ Source: `apps/web/src/i18n/messages/hero.ts`
 
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
-| `title` | Engineering centered around the user | Inżynieria z myślą o relacji z użytkownikiem |   |
-| `intro.before` | Specializing in  | Specjalizuję się w  |   |
-| `intro.build` | web application development | tworzeniu aplikacji webowych |   |
-| `intro.join` |  and  |  i  |   |
-| `intro.design` | interface design | projektowaniu interfejsów |   |
-| `intro.after` |  using modern web technologies. |  z użyciem nowoczesnych technologii webowych. |   |
+| `title` | Engineering centered around the user | Inżynieria skupiona wokół użytkownika |   |
 | `contact` | Reach me out | Napisz do mnie |   |
 | `resume` | Get my resume | Pobierz moje CV |   |
 | `resumeStatus.busy` | Checking that you are human… | Sprawdzam, czy jesteś człowiekiem… |   |
@@ -83,38 +75,12 @@ Source: `apps/web/src/i18n/messages/hero.ts`
 | `resumeStatus.unavailable` | The resume is unavailable right now. Please email me instead. | CV jest chwilowo niedostępne. Napisz do mnie e-mailem. |   |
 | `resumeNoScript` | Enable JavaScript to download my resume, or email | Włącz JavaScript, aby pobrać CV, albo napisz na adres |   |
 
-## Marquee labels
-
-Source: `apps/web/src/i18n/messages/marquee.ts`
-
-| Key | EN | PL | Owner correction |
-| --- | -- | -- | ---------------- |
-| `pause` | Pause animation | Zatrzymaj animację |   |
-| `techLabel` | Technologies | Technologie |   |
-| `factsLabel` | About me | O mnie |   |
-
-## Projects labels
-
-Source: `apps/web/src/i18n/messages/projects.ts`
-
-| Key | EN | PL | Owner correction |
-| --- | -- | -- | ---------------- |
-| `eyebrow` | PROJECTS | PROJEKTY |   |
-| `title` | I’m specializing in making web-apps | Specjalizuję się w tworzeniu aplikacji webowych |   |
-| `technologies` | Technologies | Technologie |   |
-| `links` | Links | Linki |   |
-| `link.website` | Website | Strona |   |
-| `link.frontend` | Frontend code | Kod frontendu |   |
-| `link.ui` | UI library | Biblioteka UI |   |
-| `link.source` | Source code | Kod źródłowy |   |
-
 ## Outside labels
 
 Source: `apps/web/src/i18n/messages/outside.ts`
 
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
-| `eyebrow` | OUTSIDE OF WORK | POZA PRACĄ |   |
 | `title` | I like to travel | Lubię podróżować |   |
 | `body` | Outside of work, I love exploring new places, meeting people, and discovering different cultures. From the landscapes of Iceland to the streets of Japan, and the sunny shores of Madeira, Cyprus, and Tenerife, every destination has something unique to offer. | Poza pracą podróżuję. Podróżuję, by poznawać ludzi i różne kultury. Od krajobrazów Islandii, przez ulice Japonii, po słoneczne wybrzeża Madery, Cypru i Teneryfy - każde miejsce ma w sobie coś wyjątkowego. |   |
 | `photosLabel` | Travel photos | Zdjęcia z podróży |   |
@@ -125,8 +91,7 @@ Source: `apps/web/src/i18n/messages/skills.ts`
 
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
-| `eyebrow` | SKILLS | UMIEJĘTNOŚCI |   |
-| `title` | My toolbox | Moje narzędzia |   |
+| `title` | Everything orbits the user | Wszystko krąży wokół użytkownika |   |
 
 ## Experience labels
 
@@ -134,11 +99,7 @@ Source: `apps/web/src/i18n/messages/experience.ts`
 
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
-| `eyebrow` | EXPERIENCE | DOŚWIADCZENIE |   |
-| `title` | My journey | Moja droga |   |
-| `timeline` | Experience timeline | Oś czasu doświadczenia |   |
-| `kind.experience` | EXPERIENCE | DOŚWIADCZENIE |   |
-| `kind.education` | EDUCATION | WYKSZTAŁCENIE |   |
+| `title` | Where I work | Gdzie pracuję |   |
 
 ## Guestbook
 
@@ -146,7 +107,6 @@ Source: `apps/web/src/i18n/messages/guestbook.ts`
 
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
-| `eyebrow` | GUESTBOOK | KSIĘGA GOŚCI |   |
 | `title` | I love connecting people through the power of frontend | Uwielbiam łączyć ludzi siłą frontendu |   |
 | `lastVisitor` | THE LAST VISITOR SAID | OSTATNI GOŚĆ NAPISAŁ |   |
 | `loading` | Loading the latest mark… | Wczytuję najnowszy wpis… |   |
@@ -160,16 +120,16 @@ Source: `apps/web/src/i18n/messages/guestbook.ts`
 | `form.sending` | Sending… | Wysyłanie… |   |
 | `form.honeypot` | Leave empty | Zostaw puste |   |
 | `form.notice` | Your message is reviewed automatically by AI before it appears. Please don’t include personal details. | Twój wpis jest automatycznie sprawdzany przez AI, zanim się pojawi. Nie podawaj danych osobowych. |   |
-| `form.privacy` | Privacy | Prywatność |   |
+| `form.privacy` | Privacy policy | Polityka prywatności |   |
 | `form.needsScript` | Leaving a mark needs JavaScript. | Zostawienie śladu wymaga JavaScriptu. |   |
 | `form.charsLeft` | {n} characters left | Zostało znaków: {n} |   |
 | `form.limitReached` | Character limit reached | Osiągnięto limit znaków |   |
-| `paint.red` | Red | Czerwony |   |
-| `paint.coral` | Coral | Koralowy |   |
-| `paint.yellow` | Yellow | Żółty |   |
-| `paint.purple` | Purple | Purpurowy |   |
-| `paint.violet` | Violet | Fioletowy |   |
-| `paint.blue` | Blue | Niebieski |   |
+| `paint.red` | Blush | Pudrowy róż |   |
+| `paint.coral` | Peach | Brzoskwiniowy |   |
+| `paint.yellow` | Mint | Miętowy |   |
+| `paint.purple` | Ink | Atramentowy |   |
+| `paint.violet` | Lavender | Lawendowy |   |
+| `paint.blue` | Sky | Błękitny |   |
 | `fieldErrors.required` | Write a message first. | Najpierw napisz wiadomość. |   |
 | `fieldErrors.empty` | Write a message first. | Najpierw napisz wiadomość. |   |
 | `fieldErrors.invalid` | That message couldn’t be read. Please try again. | Nie udało się odczytać wiadomości. Spróbuj ponownie. |   |
@@ -179,25 +139,10 @@ Source: `apps/web/src/i18n/messages/guestbook.ts`
 | `fieldErrors.contact_info_not_allowed` | Please don’t include emails or phone numbers. | Nie podawaj adresów e-mail ani numerów telefonu. |   |
 | `submitErrors.rateLimited` | You’ve left a few marks already. Try again in a few minutes. | Zostawiono już kilka wpisów. Spróbuj ponownie za kilka minut. |   |
 | `submitErrors.retry` | Couldn’t send that right now. Please try again in a moment. | Nie udało się teraz wysłać wiadomości. Spróbuj ponownie za chwilę. |   |
-| `modal.close` | Got it | Rozumiem |   |
-| `status.checking.eyebrow` | CHECKING | SPRAWDZAM |   |
-| `status.checking.title` | Checking your note… | Sprawdzam Twój wpis… |   |
-| `status.checking.body` | This usually takes a few seconds. | Zwykle zajmuje to kilka sekund. |   |
-| `status.approved.eyebrow` | LIVE | JUŻ NA STRONIE |   |
-| `status.approved.title` | Your note is live! | Twój wpis jest już na stronie! |   |
-| `status.approved.body` | It now greets the next visitor. | Wita teraz kolejnego gościa. |   |
-| `status.rejected.eyebrow` | NOT PUBLISHED | NIEOPUBLIKOWANY |   |
-| `status.rejected.title` | Oh no… your note didn’t pass review. | Oj… Twój wpis nie przeszedł weryfikacji. |   |
-| `status.rejected.reasons.inappropriate` | It doesn’t fit the tone of this site. | Nie pasuje do charakteru tej strony. |   |
-| `status.rejected.reasons.off_topic` | It looks like a meme or isn’t about the site. | Wygląda na mema albo nie jest o tej stronie. |   |
-| `status.rejected.reasons.impersonation` | Please don’t sign as the site’s author. | Nie podpisuj się jako autor strony. |   |
-| `status.rejected.reasons.personal_data` | Please leave out personal details. | Pomiń dane osobowe. |   |
-| `status.superseded.eyebrow` | REPLACED | ZASTĄPIONY |   |
-| `status.superseded.title` | Someone was a little faster | Ktoś był odrobinę szybszy |   |
-| `status.superseded.body` | A newer note arrived before yours was reviewed, and the newest one wins. Feel free to try again later! | Zanim Twój wpis został sprawdzony, pojawił się nowszy, a wygrywa najnowszy. Spróbuj jeszcze raz później! |   |
-| `status.slow.eyebrow` | STILL CHECKING | WCIĄŻ SPRAWDZAM |   |
-| `status.slow.title` | This is taking longer than usual. | To trwa dłużej niż zwykle. |   |
-| `status.slow.body` | If your note is approved, it will appear on the site. | Jeśli Twój wpis zostanie zatwierdzony, pojawi się na stronie. |   |
+| `status.rejected.reasons.inappropriate` | Your note didn’t pass review: it doesn’t fit the tone of this site. | Twój wpis nie przeszedł weryfikacji: nie pasuje do charakteru tej strony. |   |
+| `status.rejected.reasons.off_topic` | Your note didn’t pass review: it looks like a meme or isn’t about the site. | Twój wpis nie przeszedł weryfikacji: wygląda na mema albo nie jest o tej stronie. |   |
+| `status.rejected.reasons.impersonation` | Your note didn’t pass review: please don’t sign as the site’s author. | Twój wpis nie przeszedł weryfikacji: nie podpisuj się jako autor strony. |   |
+| `status.rejected.reasons.personal_data` | Your note didn’t pass review: please leave out personal details. | Twój wpis nie przeszedł weryfikacji: pomiń dane osobowe. |   |
 
 ## Contact
 
@@ -205,14 +150,12 @@ Source: `apps/web/src/i18n/messages/contact.ts`
 
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
-| `eyebrow` | CONTACT | KONTAKT |   |
 | `title` | Let’s build something | Zbudujmy coś razem |   |
-| `lead` | Have a project, a role or a question? Send me a message. | Masz projekt, ofertę pracy lub pytanie? Napisz do mnie. |   |
+| `lead` | Have a project, a role or a question? Tell me about it and I’ll write back. | Masz projekt, ofertę pracy lub pytanie? Opowiedz mi o nim, a odpiszę. |   |
 | `details.email` | EMAIL | E-MAIL |   |
 | `details.phone` | PHONE | TELEFON |   |
 | `details.github` | GITHUB | GITHUB |   |
 | `details.linkedin` | LINKEDIN | LINKEDIN |   |
-| `details.languages` | LANGUAGES | JĘZYKI |   |
 | `phone.show` | Show number | Pokaż numer |   |
 | `phone.verifying` | Verifying… | Weryfikuję… |   |
 | `phone.failed` | Couldn’t verify. Try again. | Nie udało się zweryfikować. Spróbuj ponownie. |   |
@@ -221,9 +164,9 @@ Source: `apps/web/src/i18n/messages/contact.ts`
 | `form.label` | Contact form | Formularz kontaktowy |   |
 | `form.noScript` | This form needs JavaScript. Please email me instead. | Ten formularz wymaga JavaScriptu. Napisz do mnie e-mailem. |   |
 | `form.name.label` | YOUR NAME | TWOJE IMIĘ |   |
-| `form.name.placeholder` | Jane Doe | Jan Kowalski |   |
+| `form.name.placeholder` | Your name | Twoje imię |   |
 | `form.email.label` | EMAIL | E-MAIL |   |
-| `form.email.placeholder` | jane@company.com | jan@firma.pl |   |
+| `form.email.placeholder` | Email address | Adres e-mail |   |
 | `form.message.label` | MESSAGE | WIADOMOŚĆ |   |
 | `form.message.placeholder` | Tell me a bit about your idea… | Opowiedz mi o swoim pomyśle… |   |
 | `form.trap` | Leave this field empty | Zostaw to pole puste |   |
@@ -254,7 +197,7 @@ Source: `apps/web/src/i18n/messages/footer.ts`
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
 | `backToTop` | Back to top ↑ | Wróć na górę ↑ |   |
-| `privacy` | Privacy | Prywatność |   |
+| `privacy` | Privacy policy | Polityka prywatności |   |
 | `cookieSettings` | Cookie settings | Ustawienia cookies |   |
 
 ## Cookie banner
@@ -264,7 +207,7 @@ Source: `apps/web/src/i18n/messages/cookies.ts`
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
 | `region` | Cookie consent | Zgoda na pliki cookie |   |
-| `label` | Cookies | Cookies |   |
+| `label` | COOKIES | COOKIES |   |
 | `text` | This site uses a few cookies to remember your preferences and understand how it’s used. Nothing is sold or used for advertising. | Ta strona używa kilku plików cookie, aby zapamiętać Twoje preferencje i zrozumieć, jak jest używana. Nic nie jest sprzedawane ani używane do reklam. |   |
 | `privacy` | Privacy policy | Polityka prywatności |   |
 | `accept` | Accept | Akceptuję |   |
@@ -287,11 +230,10 @@ Source: `apps/web/src/i18n/messages/not-found.ts`
 
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
-| `eyebrow` | NOT FOUND | NIE ZNALEZIONO |   |
+| `eyebrow` | 404 · NOT FOUND | 404 · NIE ZNALEZIONO |   |
 | `title` | Oops — nothing here | Ups — nic tu nie ma |   |
 | `text` | The page you are looking for does not exist or has moved. Let’s get you back on track. | Strona, której szukasz, nie istnieje albo została przeniesiona. Wróćmy na właściwą drogę. |   |
 | `home` | Take me home | Wróć na stronę główną |   |
-| `projects` | See my projects | Zobacz moje projekty |   |
 
 ## SEO and share image
 
@@ -371,7 +313,7 @@ Source: `apps/web/src/i18n/messages/privacy.ts`
 | `sections[1].blocks[2].text` | The guestbook has no accounts and the site stores no identifier with your message, so a message can only be found by its text. Please do not put personal data in it; the form rejects emails and phone numbers. | Księga gości nie ma kont, a strona nie zapisuje przy Twoim wpisie żadnego identyfikatora, więc wpis można odnaleźć tylko po jego treści. Proszę, nie wpisuj danych osobowych; formularz odrzuca adresy e-mail i numery telefonu. |   |
 | `sections[1].blocks[3].text` | Whether a guestbook message is published is decided automatically by simple text rules and the Google (Gemini API) checks described in the table above. This has no legal effect on you. If you disagree, write to the address above. | O publikacji wpisu w księdze gości decydują automatycznie proste reguły tekstowe oraz kontrole Google (Gemini API) opisane w tabeli powyżej. Nie ma to wobec Ciebie skutków prawnych. Jeśli się z tym nie zgadzasz, napisz na adres podany wyżej. |   |
 | `sections[2].heading` | Cookies and local storage | Cookies i pamięć lokalna |   |
-| `sections[2].blocks[0].text` | The first three entries are strictly necessary and used without your consent; the rest need it. Choose “Only essential” and nothing else is stored. You can change your choice at any time with “Cookie settings” in the footer; withdrawing consent stops Google Analytics, removes its cookies, and switches PostHog to cookieless counting. | Trzy pierwsze wpisy są niezbędne i używane bez Twojej zgody; pozostałe wymagają zgody. Jeśli wybierzesz „Tylko niezbędne”, nic więcej nie jest zapisywane. Wybór możesz zmienić w dowolnej chwili przez „Ustawienia cookies” w stopce; wycofanie zgody zatrzymuje Google Analytics, usuwa jego cookies i przełącza PostHog na zliczanie bez cookies. |   |
+| `sections[2].blocks[0].text` | The first four entries are strictly necessary and used without your consent; the rest need it. Choose “Only essential” and nothing else is stored. You can change your choice at any time with “Cookie settings” in the footer; withdrawing consent stops Google Analytics, removes its cookies, and switches PostHog to cookieless counting. | Cztery pierwsze wpisy są niezbędne i używane bez Twojej zgody; pozostałe wymagają zgody. Jeśli wybierzesz „Tylko niezbędne”, nic więcej nie jest zapisywane. Wybór możesz zmienić w dowolnej chwili przez „Ustawienia cookies” w stopce; wycofanie zgody zatrzymuje Google Analytics, usuwa jego cookies i przełącza PostHog na zliczanie bez cookies. |   |
 | `sections[2].blocks[1].caption` | Cookies and browser storage | Cookies i pamięć przeglądarki |   |
 | `sections[2].blocks[1].head[0]` | Name | Nazwa |   |
 | `sections[2].blocks[1].head[1]` | Purpose | Cel |   |
@@ -393,16 +335,16 @@ Source: `apps/web/src/i18n/messages/privacy.ts`
 | `sections[2].blocks[1].rows[2][2]` | You type in the contact form | Piszesz w formularzu kontaktowym |   |
 | `sections[2].blocks[1].rows[2][3]` | Strictly necessary (you asked for it) | Niezbędne (o to prosisz) |   |
 | `sections[2].blocks[1].rows[2][4]` | Until you close the tab or send the message | Do zamknięcia karty lub wysłania wiadomości |   |
-| `sections[2].blocks[1].rows[3][0]` | _ga, _ga_* (cookies) | _ga, _ga_* (cookies) |   |
-| `sections[2].blocks[1].rows[3][1]` | Google Analytics | Google Analytics |   |
-| `sections[2].blocks[1].rows[3][2]` | You press “Accept” | Klikasz „Akceptuję” |   |
-| `sections[2].blocks[1].rows[3][3]` | Consent | Zgoda |   |
-| `sections[2].blocks[1].rows[3][4]` | Per GA4 settings | Zgodnie z ustawieniami GA4 |   |
-| `sections[2].blocks[1].rows[4][0]` | PostHog keys (cookies and local storage) | Klucze PostHog (cookies i local storage) |   |
-| `sections[2].blocks[1].rows[4][1]` | PostHog analytics | Analityka PostHog |   |
+| `sections[2].blocks[1].rows[3][0]` | jl-theme (local storage) | jl-theme (local storage) |   |
+| `sections[2].blocks[1].rows[3][1]` | Your light or dark theme choice | Wybrany przez Ciebie motyw: jasny lub ciemny |   |
+| `sections[2].blocks[1].rows[3][2]` | You use the theme switch | Używasz przełącznika motywu |   |
+| `sections[2].blocks[1].rows[3][3]` | Strictly necessary (you asked for it) | Niezbędne (o to prosisz) |   |
+| `sections[2].blocks[1].rows[3][4]` | Until you change it or clear your browser data | Do czasu zmiany wyboru lub wyczyszczenia danych przeglądarki |   |
+| `sections[2].blocks[1].rows[4][0]` | _ga, _ga_* (cookies) | _ga, _ga_* (cookies) |   |
+| `sections[2].blocks[1].rows[4][1]` | Google Analytics | Google Analytics |   |
 | `sections[2].blocks[1].rows[4][2]` | You press “Accept” | Klikasz „Akceptuję” |   |
 | `sections[2].blocks[1].rows[4][3]` | Consent | Zgoda |   |
-| `sections[2].blocks[1].rows[4][4]` | Per PostHog settings | Zgodnie z ustawieniami PostHog |   |
+| `sections[2].blocks[1].rows[4][4]` | Per GA4 settings | Zgodnie z ustawieniami GA4 |   |
 | `sections[3].heading` | Your rights | Twoje prawa |   |
 | `sections[3].blocks[0].text` | Under the GDPR you may ask me to: | Na podstawie RODO możesz zażądać ode mnie: |   |
 | `sections[3].blocks[1].items[0]` | tell you whether I process your data and give you a copy (access), | informacji, czy przetwarzam Twoje dane, i kopii tych danych (dostęp), |   |
@@ -415,51 +357,6 @@ Source: `apps/web/src/i18n/messages/privacy.ts`
 | `sections[4].heading` | Changes to this policy | Zmiany tej polityki |   |
 | `sections[4].blocks[0].text` | If the site starts processing data differently, this page is updated first and the date above changes. | Jeśli strona zacznie przetwarzać dane inaczej, najpierw zaktualizuję tę stronę, a data powyżej się zmieni. |   |
 
-## Content: experience
-
-Source: `apps/web/src/content/experience.ts`
-
-| Key | EN | PL | Owner correction |
-| --- | -- | -- | ---------------- |
-| `vitresoft.date` | Sep 2023 — Present | wrz 2023 — obecnie |   |
-| `vitresoft.title` | Software Engineer · Vitresoft | Software Engineer · Vitresoft |   |
-| `vitresoft.sub` | One of Poland’s largest game server hosting providers · craftserve.com · intern Jul — Aug 2023 | Jeden z największych polskich dostawców hostingu serwerów gier · craftserve.com   |
-| `vitresoft.bullets[0]` | Co-built, from the pre-launch stage, a game server management platform that replaced the company’s legacy [Pterodactyl](https://pterodactyl.io/)-based solution; now develop it largely single-handedly as the sole frontend developer. | Współtworzyłem od etapu przed startem platformę do zarządzania serwerami gier, która zastąpiła dawne firmowe rozwiązanie oparte na [Pterodactylu](https://pterodactyl.io/); dziś rozwijam ją w większości samodzielnie, jako jedyny programista frontendu. |   |
-| `vitresoft.bullets[1]` | Design interfaces and own UI/UX decisions; design and run A/B tests aimed at improving user experience and sales. | Projektuję interfejsy i odpowiadam za decyzje UI/UX; projektuję i prowadzę testy A/B, które mają poprawiać doświadczenie użytkowników i sprzedaż. |   |
-| `vitresoft.bullets[2]` | Work with AI agents: delegate tasks, review generated code and verify changes. | Pracuję z agentami AI: deleguję zadania, sprawdzam wygenerowany kod i weryfikuję zmiany. |   |
-| `vitresoft.bullets[3]` | Built the in-browser server console, a WebFTP client, purchase and sign-up flows, a gRPC-based server process view and authorization management, plus internal libraries. | Zbudowałem przeglądarkową konsolę serwera, klienta WebFTP, formularze zakupu i zakładania konta, podgląd procesów serwera oparty na gRPC i zarządzanie autoryzacją, a także wewnętrzne biblioteki. |   |
-| `vitresoft.bullets[4]` | Shipped web apps for live events with some of Poland’s biggest streamers and content creators, under tight deadlines; mentored interns. | Pod ścisłymi terminami tworzyłem aplikacje webowe na eventy z największymi polskimi streamerami i twórcami internetowymi; mentorowałem stażystów. |   |
-| `peryskop.date` | Feb 2023 — Present | lut 2023 — obecnie |   |
-| `peryskop.title` | Software Engineer · Fundacja Peryskop | Software Engineer · Fundacja Peryskop |   |
-| `peryskop.sub` | Non-profit · free online psychological support platform · fundacjaperyskop.org | Organizacja non-profit · bezpłatna platforma wsparcia psychologicznego online · fundacjaperyskop.org |   |
-| `peryskop.bullets[0]` | Joined as the first developer on the team and saw the project through its whole evolution: from a form-handling tool to a psychological support platform that now helps people in crisis. | Byłem pierwszym programistą w zespole i przeszedłem z projektem całą drogę: od narzędzia do obsługi formularzy do platformy wsparcia psychologicznego, która dziś pomaga osobom w kryzysie. |   |
-| `peryskop.bullets[1]` | Focus mainly on the frontend and UI/UX design, and step into the backend when needed. | Zajmuję się głównie frontendem oraz UI/UX designem, a w razie potrzeby wspieram też backend. |   |
-| `peryskop.bullets[2]` | Design interfaces for non-technical users: identify pain points in their daily work and simplify key tasks. | Projektuję interfejsy dla osób nietechnicznych: wyszukuję bolączki w ich codziennej pracy i upraszczam kluczowe zadania. |   |
-| `peryskop.bullets[3]` | Act as a bridge between the organization and the technical team: select developer candidates, run code reviews and mentor less experienced frontend developers. | Łączę organizację z zespołem technicznym: wybieram kandydatów na programistów, prowadzę code review i mentoruję mniej doświadczonych programistów frontendu. |   |
-| `peryskop.bullets[4]` | Built key parts of the frontend: a WebSocket-based chat, admin panels, integrations with dedicated form systems, articles with an article editor, and permissions. | Zaimplementowałem kluczowe elementy frontendu: czat oparty na WebSocketach, panele administracyjne, integracje z dedykowanymi systemami formularzy, artykuły wraz z edytorem oraz uprawnienia. |   |
-| `wsb-nlu.date` | Oct 2023 — Feb 2027 | paź 2023 — lut 2027 |   |
-| `wsb-nlu.title` | Bachelor of Engineering (Inż.) in Computer Science | Inżynier (inż.) informatyki |   |
-| `wsb-nlu.sub` | WSB-NLU, Nowy Sącz, Poland · part-time (weekend) studies · expected Feb 2027 | WSB-NLU, Nowy Sącz, Polska · studia zaoczne (weekendowe) · planowane ukończenie: luty 2027 |   |
-
-## Content: projects
-
-Source: `apps/web/src/content/projects.ts`
-
-| Key | EN | PL | Owner correction |
-| --- | -- | -- | ---------------- |
-| `01.title` | Game Hosting Platform & Server Management Dashboard | Platforma hostingu gier i panel zarządzania serwerem |   |
-| `01.paragraphs[0]` | I developed key modules of a game server hosting platform, including the server management panel (settings, payment flow, an in-browser file manager (WebFTP), a web console, and server configurators). I also worked on the public-facing website: the homepage, offer pages, payment forms, and a server builder tailored to users’ needs. The platform caters to a wide audience, from young gamers to experienced server administrators, so I focused on making complex functionality simple and accessible. | Rozwijałem kluczowe moduły platformy hostingu serwerów gier, w tym panel zarządzania serwerem (ustawienia, proces płatności, przeglądarkowy menedżer plików WebFTP, konsolę webową i konfiguratory serwerów). Pracowałem również nad publiczną częścią platformy: stroną główną, stronami ofertowymi, formularzami płatności oraz kreatorem serwerów dopasowanym do potrzeb użytkowników. Platforma jest skierowana do szerokiego grona odbiorców, od młodych graczy po doświadczonych administratorów, dlatego skupiałem się na tym, by złożone funkcje przedstawiać prosto i przystępnie. |   |
-| `01.paragraphs[1]` | I was responsible for UI/UX design, including a redesign, as well as for developing the company’s internal TypeScript frontend libraries. I started as part of a frontend team and later became the sole frontend developer on the product, taking full ownership of the codebase and its technical direction. | Odpowiadałem za projektowanie UI/UX, w tym redesign, a także za rozwój wewnętrznych bibliotek frontendowych firmy w TypeScripcie. Zaczynałem w zespole frontendowym, a później zostałem jedynym frontend developerem w tym produkcie, przejmując pełną odpowiedzialność za kod i kierunek jego rozwoju. |   |
-| `02.title` | Item Shop Builder | Item Shop Builder |   |
-| `02.paragraphs[0]` | An application that allows game server administrators to build their own item shops, where players can purchase virtual products. I worked on it as part of a team, alongside other frontend and backend developers. After moving to another product, I continued to support the project by supervising the interns working on it. | Aplikacja umożliwiająca administratorom serwerów gier budowanie własnych itemshopów, w których gracze mogą kupować wirtualne produkty. Pracowałem nad nią w zespole, razem z innymi frontend i backend developerami. Po przejściu do innego produktu nadal wspierałem projekt, nadzorując pracę praktykantów. |   |
-| `03.title` | Web Apps for Events Hosted by Popular Polish Streamers | Aplikacje webowe na wydarzenia popularnych polskich streamerów |   |
-| `03.paragraphs[0]` | I developed a variety of web applications for online events hosted by some of Poland’s most popular gaming streamers. I worked both independently and as part of a team, often under tight deadlines. | Tworzyłem różnorodne aplikacje webowe na potrzeby wydarzeń online organizowanych przez jednych z najpopularniejszych polskich streamerów gamingowych. Pracowałem zarówno samodzielnie, jak i w zespole, często pod presją krótkich terminów. |   |
-| `04.title` | Free Psychological Support Platform | Platforma bezpłatnej pomocy psychologicznej |   |
-| `04.paragraphs[0]` | I developed the frontend of a platform for a foundation providing free psychological support, including a dedicated real-time chat. The platform features an admin panel for approving applications, matching people seeking support with volunteers, approving and editing articles, managing user permissions, forms, and chats, and browsing large lists such as user directories. | Stworzyłem frontend platformy fundacji oferującej bezpłatną pomoc psychologiczną, wraz z dedykowanym czatem działającym w czasie rzeczywistym. Platforma zawiera panel zarządzania, w którym można akceptować formularze, łączyć podopiecznych z wolontariuszami, akceptować i redagować artykuły, zarządzać uprawnieniami użytkowników, formularzami i czatami oraz przeglądać duże listy, takie jak listy użytkowników. |   |
-| `04.paragraphs[1]` | I also designed the application’s UI. To support the mobile app, I created a shared UI component library built on Tamagui, used by both the web app and the React Native app. | Zaprojektowałem także interfejs aplikacji. Na potrzeby aplikacji mobilnej stworzyłem współdzieloną bibliotekę komponentów UI opartą na Tamagui, wykorzystywaną zarówno w aplikacji webowej, jak i w aplikacji napisanej w React Native. |   |
-| `05.title` | This Portfolio | To portfolio |   |
-| `05.paragraphs[0]` | You’re looking at it right now. | Właśnie tu jesteś! |   |
-
 ## Content: outside photos
 
 Source: `apps/web/src/content/outside.ts`
@@ -470,47 +367,6 @@ Source: `apps/web/src/content/outside.ts`
 | `iceland.alt` | A car with a rooftop tent by a lake under a grey Icelandic sky | Samochód z namiotem dachowym nad jeziorem pod szarym islandzkim niebem |   |
 | `japan.alt` | Jakub holding a tray of street food on a busy, neon-lit street in Japan | Jakub z tacką ulicznego jedzenia na zatłoczonej, pełnej neonów ulicy w Japonii |   |
 
-## Content: skill groups
-
-Source: `apps/web/src/content/skills.ts`
-
-| Key | EN | PL | Owner correction |
-| --- | -- | -- | ---------------- |
-| `group.Core` | Core | Podstawy |   |
-| `group.Design` | Design | Projektowanie |   |
-| `group.UI & styling` | UI & styling | UI i stylowanie |   |
-| `group.State & APIs` | State & APIs | Stan i API |   |
-| `group.Libraries` | Libraries | Biblioteki |   |
-| `group.Testing` | Testing | Testowanie |   |
-| `group.Workflow` | Workflow | Workflow |   |
-| `group.Familiar with` | Familiar with | Miałem styczność |   |
-
-## Content: marquee
-
-Source: `apps/web/src/content/marquee.ts`
-
-| Key | EN | PL | Owner correction |
-| --- | -- | -- | ---------------- |
-| `tech[0]` | React | React |   |
-| `tech[1]` | TypeScript | TypeScript |   |
-| `tech[2]` | Next.js | Next.js |   |
-| `tech[3]` | Astro | Astro |   |
-| `tech[4]` | Figma | Figma |   |
-| `tech[5]` | UI/UX | UI/UX |   |
-| `tech[6]` | Tailwind | Tailwind |   |
-| `tech[7]` | Redux Toolkit | Redux Toolkit |   |
-| `tech[8]` | TanStack | TanStack |   |
-| `tech[9]` | WebSocket | WebSocket |   |
-| `tech[10]` | Storybook | Storybook |   |
-| `tech[11]` | A/B Testing | A/B Testing |   |
-| `facts[0]` | Software Engineer | Software Engineer |   |
-| `facts[1]` | Kraków, Poland | Kraków, Polska |   |
-| `facts[2]` | Building for people | Tworzę dla ludzi |   |
-| `facts[3]` | Sole frontend dev at two teams | Jedyny frontendowiec w dwóch zespołach |   |
-| `facts[4]` | Mentor to interns | Mentor dla stażystów |   |
-| `facts[5]` | Computer Science student | Student informatyki |   |
-| `facts[6]` | Polish & English | Polski i angielski |   |
-
 ## Content: profile
 
 Source: `apps/web/src/content/profile.ts`
@@ -520,3 +376,166 @@ Source: `apps/web/src/content/profile.ts`
 | `role` | Software Engineer | Software Engineer |   |
 | `languages` | Polish (native), English (B2) | polski (ojczysty), angielski (B2) |   |
 
+## Redesign drafts (2026-12)
+
+Every Polish string the redesign introduced or changed, taken from the message modules (`apps/web/src/i18n/messages/*`) and the experience content (`apps/web/src/content/experience.ts`) on the `redesign` branch, compared with `main` at 912b7fb before the redesign. All PL text is a draft for the owner's review (D-02); the arc title "Inżynieria skupiona wokół użytkownika" is the owner's own. Write fixes in the "Owner correction" column.
+
+### `contact.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `lead` | Have a project, a role or a question? Tell me about it and I’ll write back. | Masz projekt, ofertę pracy lub pytanie? Opowiedz mi o nim, a odpiszę. |   |
+| `details.label` | Contact details | Dane kontaktowe |   |
+| `details.newTab` | (opens in a new tab) | (otwiera się w nowej karcie) |   |
+| `form.name.placeholder` | Your name | Twoje imię |   |
+| `form.email.placeholder` | Email address | Adres e-mail |   |
+| `form.retry` | Try again | Spróbuj ponownie |   |
+| `form.hint` | Press ⌘/Ctrl + Enter to send | Naciśnij ⌘/Ctrl + Enter, aby wysłać |   |
+
+### `cookies.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `label` | COOKIES | COOKIES |   |
+
+### `experience.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `title` | Where I work | Gdzie pracuję |   |
+| `lead` | The products I build, and the parts of them I’m proudest of. | Produkty, które tworzę, i ich części, z których jestem najbardziej dumny. |   |
+| `link.webApp` | Web app code | Kod aplikacji webowej |   |
+| `link.uiLibrary` | UI library code | Kod biblioteki UI |   |
+
+### `footer.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `location` | Kraków, Poland | Kraków, Polska |   |
+| `languages` | Polish & English (B2) | polski i angielski (B2) |   |
+| `privacy` | Privacy policy | Polityka prywatności |   |
+| `source` | Source code | Kod źródłowy |   |
+| `newTab` | (opens in a new tab) | (otwiera się w nowej karcie) |   |
+
+### `guestbook.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `form.tag` | NOTE | WPIS |   |
+| `form.privacy` | Privacy policy | Polityka prywatności |   |
+| `paint.red` | Blush | Pudrowy róż |   |
+| `paint.coral` | Peach | Brzoskwiniowy |   |
+| `paint.yellow` | Mint | Miętowy |   |
+| `paint.purple` | Ink | Atramentowy |   |
+| `paint.violet` | Lavender | Lawendowy |   |
+| `paint.blue` | Sky | Błękitny |   |
+| `status.checking.note` | IN REVIEW | W WERYFIKACJI |   |
+| `status.checking.detail` | Your note is being checked. This usually takes a few seconds. | Sprawdzam Twój wpis. Zwykle zajmuje to kilka sekund. |   |
+| `status.approved.note` | LIVE · IT NOW GREETS THE NEXT VISITOR | JUŻ NA STRONIE · WITA KOLEJNEGO GOŚCIA |   |
+| `status.approved.detail` | Your note passed review. Thanks for leaving a mark! | Twój wpis przeszedł weryfikację. Dzięki, że zostawiasz ślad! |   |
+| `status.rejected.note` | NOT PUBLISHED | NIEOPUBLIKOWANY |   |
+| `status.rejected.reasons.inappropriate` | Your note didn’t pass review: it doesn’t fit the tone of this site. | Twój wpis nie przeszedł weryfikacji: nie pasuje do charakteru tej strony. |   |
+| `status.rejected.reasons.off_topic` | Your note didn’t pass review: it looks like a meme or isn’t about the site. | Twój wpis nie przeszedł weryfikacji: wygląda na mema albo nie jest o tej stronie. |   |
+| `status.rejected.reasons.impersonation` | Your note didn’t pass review: please don’t sign as the site’s author. | Twój wpis nie przeszedł weryfikacji: nie podpisuj się jako autor strony. |   |
+| `status.rejected.reasons.personal_data` | Your note didn’t pass review: please leave out personal details. | Twój wpis nie przeszedł weryfikacji: pomiń dane osobowe. |   |
+| `status.superseded.note` | REPLACED · SOMEONE WAS A LITTLE FASTER | ZASTĄPIONY · KTOŚ BYŁ ODROBINĘ SZYBSZY |   |
+| `status.superseded.detail` | A newer note arrived before yours was reviewed, and the newest one wins. | Zanim Twój wpis został sprawdzony, pojawił się nowszy, a wygrywa najnowszy. |   |
+| `status.slow.note` | STILL IN REVIEW | WCIĄŻ W WERYFIKACJI |   |
+| `status.slow.detail` | This is taking longer than usual. If your note is approved, it will appear here. | To trwa dłużej niż zwykle. Jeśli Twój wpis zostanie zatwierdzony, pojawi się tutaj. |   |
+| `status.tryAgain` | Try again | Spróbuj ponownie |   |
+| `status.checkAgain` | Check again | Sprawdź ponownie |   |
+
+### `hero.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `title` | Engineering centered around the user | Inżynieria skupiona wokół użytkownika |   |
+| `arc.first` | Engineering centered | Inżynieria skupiona |   |
+| `arc.second` | around the user | wokół użytkownika |   |
+| `focus` | Web applications | Aplikacje webowe |   |
+| `resumeLabel` | Resume | CV |   |
+
+### `intro.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `title` | Every idea starts as a blob of decisions. | Każdy pomysł zaczyna się jako kłębek decyzji. |   |
+| `aside` | Someone has to shape it into a solution. That’s my job. | Ktoś musi nadać mu kształt rozwiązania. To moja praca. |   |
+
+### `not-found.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `eyebrow` | 404 · NOT FOUND | 404 · NIE ZNALEZIONO |   |
+| `experience` | See my experience | Zobacz moje doświadczenie |   |
+
+### `privacy.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `sections.2.blocks.0.text` | The first four entries are strictly necessary and used without your consent; the rest need it. Choose “Only essential” and nothing else is stored. You can change your choice at any time with “Cookie settings” in the footer; withdrawing consent stops Google Analytics, removes its cookies, and switches PostHog to cookieless counting. | Cztery pierwsze wpisy są niezbędne i używane bez Twojej zgody; pozostałe wymagają zgody. Jeśli wybierzesz „Tylko niezbędne”, nic więcej nie jest zapisywane. Wybór możesz zmienić w dowolnej chwili przez „Ustawienia cookies” w stopce; wycofanie zgody zatrzymuje Google Analytics, usuwa jego cookies i przełącza PostHog na zliczanie bez cookies. |   |
+| `sections.2.blocks.1.rows.3.0` | jl-theme (local storage) | jl-theme (local storage) |   |
+| `sections.2.blocks.1.rows.3.1` | Your light or dark theme choice | Wybrany przez Ciebie motyw: jasny lub ciemny |   |
+| `sections.2.blocks.1.rows.3.2` | You use the theme switch | Używasz przełącznika motywu |   |
+| `sections.2.blocks.1.rows.3.3` | Strictly necessary (you asked for it) | Niezbędne (o to prosisz) |   |
+| `sections.2.blocks.1.rows.3.4` | Until you change it or clear your browser data | Do czasu zmiany wyboru lub wyczyszczenia danych przeglądarki |   |
+
+### `skills.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `title` | Everything orbits the user | Wszystko krąży wokół użytkownika |   |
+| `aside` | …and they shouldn’t even notice. | …a on nie powinien nawet tego zauważyć. |   |
+
+### `theme.ts`
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `toggle` | Dark theme | Ciemny motyw |   |
+
+### Experience chapters (`content/experience.ts`)
+
+The whole section is new. Organisation names and roles equal in both languages are left out.
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `archon.date` | 2026 — NOW | 2026 — OBECNIE |   |
+| `archon.summary` | A Polish architecture studio selling ready-made house plans online. I handle UI/UX design and develop its legacy Ruby on Rails platform. | Polska pracownia architektoniczna, która sprzedaje gotowe projekty domów online. Odpowiadam za projektowanie UI/UX i rozwijam jej starszą platformę w Ruby on Rails. |   |
+| `archon.uiux.title` | UI/UX design | Projektowanie UI/UX |   |
+| `archon.uiux.description` | Designing interfaces and user flows for the company’s web platform. | Projektuję interfejsy i ścieżki użytkownika dla firmowej platformy. |   |
+| `archon.rails.title` | E-commerce platform | Platforma e-commerce |   |
+| `archon.rails.description` | Developing the Ruby on Rails platform behind the online house plan catalog and sales. | Rozwijam platformę w Ruby on Rails, na której działa katalog i sprzedaż projektów domów online. |   |
+| `vitresoft.date` | 2023 — 2026 | 2023 — 2026 |   |
+| `vitresoft.summary` | One of Poland’s largest game-server hosts. I co-built its new platform before launch and then owned the frontend as its only frontend developer. | Jeden z największych polskich hostingów serwerów gier. Współtworzyłem nową platformę przed jej startem, a potem odpowiadałem za frontend jako jedyny programista frontendu. |   |
+| `vitresoft.panel.title` | Hosting control panel | Panel hostingu |   |
+| `vitresoft.panel.description` | Configure, buy and upgrade servers, manage files and follow the live console, all in the browser. | Konfiguracja, zakup i rozbudowa serwerów, zarządzanie plikami i konsola na żywo, wszystko w przeglądarce. |   |
+| `vitresoft.shop.title` | Item shop builder | Kreator sklepów |   |
+| `vitresoft.shop.description` | Lets server admins open their own item shops. Co-built from scratch with the backend team. | Pozwala administratorom serwerów otwierać własne sklepy z przedmiotami. Zbudowany od zera razem z zespołem backendu. |   |
+| `vitresoft.ab.title` | Data-driven UX | UX oparty na danych |   |
+| `vitresoft.ab.description` | I owned UI/UX decisions and A/B-tested them, keeping the variants that improved experience and sales. | Odpowiadałem za decyzje UI/UX i sprawdzałem je testami A/B, zostawiając warianty, które poprawiały doświadczenie i sprzedaż. |   |
+| `vitresoft.ab.tags` | A/B Testing, UX | Testy A/B, UX |   |
+| `vitresoft.live.title` | Gaming event web apps | Aplikacje na eventy |   |
+| `vitresoft.live.description` | Web apps for Polish gaming events with popular content creators. | Aplikacje webowe na polskie wydarzenia gamingowe z popularnymi twórcami internetowymi. |   |
+| `peryskop.date` | 2023 — NOW | 2023 — OBECNIE |   |
+| `peryskop.summary` | Free online psychological support. I joined as the only developer and grew a form tool into a platform for delivering help. | Bezpłatne wsparcie psychologiczne online. Dołączyłem jako jedyny programista i rozwinąłem narzędzie do formularzy w platformę do udzielania pomocy. |   |
+| `peryskop.chat.title` | Real-time support chat | Czat wsparcia na żywo |   |
+| `peryskop.chat.description` | A custom WebSocket chat connecting help seekers, volunteers and admins. | Własny czat na WebSocketach, który łączy osoby szukające pomocy, wolontariuszy i administratorów. |   |
+| `peryskop.match.title` | Shared UI library | Wspólna biblioteka UI |   |
+| `peryskop.match.description` | I designed the app’s UI and built one Tamagui component library that powers both the web app and the React Native app. | Zaprojektowałem interfejs aplikacji i zbudowałem jedną bibliotekę komponentów w Tamagui, na której działa zarówno aplikacja webowa, jak i aplikacja React Native. |   |
+| `peryskop.pair.title` | Conversation dashboard | Panel rozmów |   |
+| `peryskop.pair.description` | Pairs each person seeking help with a volunteer and keeps every ongoing conversation in one calm place. | Łączy każdą osobę szukającą pomocy z wolontariuszem i trzyma wszystkie trwające rozmowy w jednym spokojnym miejscu. |   |
+| `peryskop.form.title` | Forms & access control | Formularze i dostęp |   |
+| `peryskop.form.description` | Authorization, roles and forms designed for people who aren’t technical. | Autoryzacja, role i formularze zaprojektowane dla osób nietechnicznych. |   |
+| `peryskop.form.tags` | React, Access control | React, Kontrola dostępu |   |
+| `wsb-nlu.date` | 2023 — 2027 | 2023 — 2027 |   |
+| `wsb-nlu.role` | B.Eng. in Computer Science | Studia inżynierskie, informatyka |   |
+| `wsb-nlu.summary` | Part-time studies in Nowy Sącz, alongside work. | Studia zaoczne w Nowym Sączu, równolegle z pracą. |   |
+| `wsb-nlu.secure.title` | Cybersecurity specialization | Specjalizacja: cyberbezpieczeństwo |   |
+| `wsb-nlu.secure.description` | Learning how to build software that keeps people and their data safe. | Uczę się tworzyć oprogramowanie, które chroni ludzi i ich dane. |   |
+| `wsb-nlu.secure.tags` | Security | Bezpieczeństwo |   |
+
+### Skills list (`content/skills.ts`)
+
+| Key | EN | PL draft | Owner correction |
+| --- | -- | -------- | ---------------- |
+| `skillRings.2.4` | A/B Testing | Testy A/B |   |
