@@ -1,6 +1,6 @@
 import { defineMessages } from '../t.ts';
 
-// PL is a draft pending owner review (D-02). Detail labels are upper-cased here, not via CSS.
+// PL is a draft pending owner review (D-02). Labels are upper-cased here, not via CSS.
 // EN field errors are the prototype's exact copy; their keys are the contract's FieldErrorCodes.
 export const contactMessages = defineMessages({
   en: {
@@ -24,9 +24,9 @@ export const contactMessages = defineMessages({
     form: {
       label: 'Contact form',
       noScript: 'This form needs JavaScript. Please email me instead.',
-      name: { label: 'Your name', placeholder: 'Your name' },
-      email: { label: 'Email', placeholder: 'Email address' },
-      message: { label: 'Message', placeholder: 'Tell me a bit about your idea…' },
+      name: { label: 'YOUR NAME', placeholder: 'Your name' },
+      email: { label: 'EMAIL', placeholder: 'Email address' },
+      message: { label: 'MESSAGE', placeholder: 'Tell me a bit about your idea…' },
       trap: 'Leave this field empty',
       submit: 'Send message',
       sending: 'Sending…',
@@ -80,9 +80,9 @@ export const contactMessages = defineMessages({
     form: {
       label: 'Formularz kontaktowy',
       noScript: 'Ten formularz wymaga JavaScriptu. Napisz do mnie e-mailem.',
-      name: { label: 'Twoje imię', placeholder: 'Twoje imię' },
-      email: { label: 'E-mail', placeholder: 'Adres e-mail' },
-      message: { label: 'Wiadomość', placeholder: 'Opowiedz mi o swoim pomyśle…' },
+      name: { label: 'TWOJE IMIĘ', placeholder: 'Twoje imię' },
+      email: { label: 'E-MAIL', placeholder: 'Adres e-mail' },
+      message: { label: 'WIADOMOŚĆ', placeholder: 'Opowiedz mi o swoim pomyśle…' },
       trap: 'Zostaw to pole puste',
       submit: 'Wyślij wiadomość',
       sending: 'Wysyłanie…',
