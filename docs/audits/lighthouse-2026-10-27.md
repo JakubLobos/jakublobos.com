@@ -26,7 +26,7 @@ Best Practices 96 on the raw runs was the missing `/favicon.ico` (404 console er
 
 ## Round 2: display-font subset (AC-2 met)
 
-The display font "Rubik Doodle Shadow" was subset (`pnpm fonts:subset`, `tools/fonts/subset-display.mjs`) to printable Basic Latin, the Polish letters, `„ " " ' ' – — … ·` and NBSP, served through Astro's local font provider as two `unicode-range` faces (latin 210 KB to 150 KB, latin-ext 119 KB to 23 KB). Glyph outlines are untouched. Every display-font text on the six built pages was checked in a browser and contains only characters in the set; no user input is rendered in the display font. Lighthouse 13.5.0, edge-like topology, final build:
+The display font "Rubik Doodle Shadow" was subset (with a subsetting script, since removed: the redesign's fonts come from the Astro Fonts API) to printable Basic Latin, the Polish letters, `„ " " ' ' – — … ·` and NBSP, served through Astro's local font provider as two `unicode-range` faces (latin 210 KB to 150 KB, latin-ext 119 KB to 23 KB). Glyph outlines are untouched. Every display-font text on the six built pages was checked in a browser and contains only characters in the set; no user input is rendered in the display font. Lighthouse 13.5.0, edge-like topology, final build:
 
 | Run           | Performance | Accessibility | Best Practices | SEO | FCP   | LCP   | TBT   | CLS   |
 | ------------- | ----------- | ------------- | -------------- | --- | ----- | ----- | ----- | ----- |

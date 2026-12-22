@@ -67,6 +67,7 @@ const WHITELIST = new Set([
   'OpenAI',
   'PostHog',
   'Google Analytics 4',
+  'COOKIES',
   'GitHub',
   'LinkedIn',
   'GITHUB',
@@ -80,8 +81,9 @@ const WHITELIST = new Set([
   'Item Shop Builder',
 ]);
 
-/** Email addresses, storage names and job titles that contain a company name. */
-const WHITELIST_PATTERN = /^[^\s@]+@[^\s@]+$|\((?:cookies?|local storage)\)$|^Software Engineer · /;
+/** Email addresses, storage names, job titles that contain a company name, and year ranges. */
+const WHITELIST_PATTERN =
+  /^[^\s@]+@[^\s@]+$|\((?:cookies?|local storage)\)$|^Software Engineer · |^\d{4} — \d{4}$/;
 
 // ---- flattening ------------------------------------------------------------------------
 
@@ -250,6 +252,9 @@ const lines: string[] = [
   '> between numbers and units, and after "art.", "min." and similar) are shown as plain spaces.',
   '> `{name}` marks a value filled in at runtime. Address form is informal "Ty"; quotes are „…”;',
   '> a guestbook entry is a "wpis".',
+  '',
+  '> Strings the redesign introduced or changed are also listed, with notes, in the hand-written',
+  '> [Polish redesign drafts](pl-redesign-drafts.md).',
   '',
   `Strings: ${total} across ${areas.length} areas.`,
   '',
