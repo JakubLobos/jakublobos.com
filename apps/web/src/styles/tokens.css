@@ -354,6 +354,11 @@
   /* Tall enough that a click survives the error line appearing above it on mousedown. */
   --drop-form-min-w: 210px;
   --drop-form-min-h: 52px;
+  /* Long-form reading (privacy policy) */
+  --measure-reading: 68ch;
+  --term-w: 8rem;
+  --term-desc-basis: 14rem;
+  --table-reading-min-w: 46rem; /* five columns stay legible; narrower screens scroll the table */
   --paint-chip-hit: 34px;
   --paint-chip-bead: 18px;
   --opacity-disabled: 0.5;

@@ -17,12 +17,11 @@ const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: '
 
 <!-- DRAFT: the policy text requires owner and legal review (see i18n/messages/privacy.ts). -->
 <BaseLayout locale={locale} seoKey="privacy" path="/privacy">
-  <main id="top" class="container">
+  <main id="top" class="privacy">
     <article class="policy">
       <header>
-        <SectionHeading as="h1" index="00" eyebrow={m.eyebrow} title={m.title} />
-        <p class="lead">{m.lead}</p>
-        <p class="updated">
+        <SectionHeading as="h1" eyebrow={m.eyebrow} title={m.title} lead={m.lead} />
+        <p class="updated mono-label">
           {m.lastUpdated}: <time datetime={PRIVACY_LAST_UPDATED}>{updated}</time>
         </p>
       </header>
@@ -99,14 +98,23 @@ const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: '
 </BaseLayout>
 
 <style>
+  .privacy {
+    --privacy-gutter: clamp(20px, 5vw, 48px);
+    --privacy-pad-top: clamp(40px, 7vw, 96px);
+    --privacy-pad-bottom: clamp(64px, 8vw, 120px);
+
+    padding: var(--privacy-pad-top) var(--privacy-gutter) var(--privacy-pad-bottom);
+  }
+
   .policy {
     display: flex;
     flex-direction: column;
-    gap: var(--space-section-gap);
-    padding-block: var(--space-exp-stage) var(--space-section-block);
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    color: var(--color-text-body);
+    gap: var(--space-56);
+    max-width: var(--content-max);
+    margin-inline: auto;
+    font-size: var(--type-body);
+    line-height: var(--leading-text);
+    color: var(--ink-body);
   }
 
   header,
@@ -117,34 +125,23 @@ const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: '
   }
 
   header {
-    gap: var(--space-20);
+    gap: var(--space-24);
   }
 
-  /* A readable measure for running text; tables use the full container width. */
+  /* Running text keeps a reading measure; tables may use the full column. */
   .policy :is(p, ul, dl, h2) {
-    max-width: var(--policy-measure);
+    max-width: var(--measure-reading);
     margin: 0;
-  }
-
-  .lead {
-    font-size: var(--text-lead);
-    line-height: var(--leading-lead);
-    color: var(--color-text-secondary);
-  }
-
-  .updated {
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    letter-spacing: var(--tracking-label);
-    color: var(--color-text-muted);
   }
 
   h2 {
     font-family: var(--font-display);
     font-weight: var(--weight-regular);
-    font-size: var(--text-h3);
-    line-height: var(--leading-h3);
-    color: var(--color-ink);
+    font-size: var(--type-feature);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-snug);
+    color: var(--ink-primary);
+    text-wrap: balance;
   }
 
   ul {
@@ -154,48 +151,57 @@ const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: '
     padding-left: var(--space-18);
   }
 
+  li::marker {
+    color: var(--ink-faint);
+  }
+
+  dl {
+    border-top: var(--border-hairline) solid var(--line-default);
+  }
+
   dl > div {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-4) var(--space-16);
-    padding-block: var(--space-8);
-    border-bottom: var(--border-hairline) solid var(--color-line);
+    padding-block: var(--space-10);
+    border-bottom: var(--border-hairline) solid var(--line-default);
   }
 
   dt {
-    flex: 0 0 var(--policy-term-w);
+    flex: 0 0 var(--term-w);
     font-weight: var(--weight-medium);
-    color: var(--color-ink);
+    color: var(--ink-primary);
   }
 
   dd {
-    flex: 1 1 var(--policy-desc-basis);
+    flex: 1 1 var(--term-desc-basis);
     margin: 0;
   }
 
   .policy a {
-    color: var(--color-primary);
+    color: var(--accent);
     text-decoration: underline;
+    text-decoration-thickness: var(--border-hairline);
     text-underline-offset: var(--space-4);
   }
 
   .policy a:hover {
-    color: var(--color-primary-hover);
+    text-decoration-thickness: var(--border-thick);
   }
 
+  /* Wide tables scroll inside their own box, so the page itself never scrolls sideways. */
   .table-scroll {
+    max-width: 100%;
     overflow-x: auto;
-    background: var(--color-surface);
-    border: var(--border-hairline) solid var(--color-line-strong);
-    border-radius: var(--radius-md);
+    border-block: var(--border-hairline) solid var(--line-strong);
   }
 
   table {
     width: 100%;
-    min-width: var(--policy-table-min-w);
+    min-width: var(--table-reading-min-w);
     border-collapse: collapse;
-    font-size: var(--text-small);
-    line-height: var(--leading-small);
+    font-size: var(--type-small);
+    line-height: var(--leading-ui);
   }
 
   th,
@@ -203,20 +209,44 @@ const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: '
     padding: var(--space-12) var(--space-14);
     text-align: left;
     vertical-align: top;
-    border-bottom: var(--border-hairline) solid var(--color-line);
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
   }
 
   th {
     font-family: var(--font-mono);
-    font-size: var(--text-caption);
+    font-size: var(--type-label);
     font-weight: var(--weight-regular);
-    letter-spacing: var(--tracking-label);
-    color: var(--color-text-secondary);
-    background: var(--color-bg);
+    letter-spacing: var(--tracking-mono);
+    color: var(--ink-label);
+    border-bottom: var(--border-hairline) solid var(--line-default);
+  }
+
+  td {
+    border-bottom: var(--border-hairline) solid var(--line-subtle);
+  }
+
+  td:first-child {
+    font-weight: var(--weight-medium);
+    color: var(--ink-primary);
   }
 
   tbody tr:last-child td {
     border-bottom: 0;
+  }
+
+  /* When the table scrolls sideways, the first column stays put so each row keeps its name. */
+  @media (width < 760px) {
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      background: var(--surface-page);
+      box-shadow: inset calc(-1 * var(--border-hairline)) 0 var(--line-default);
+    }
   }
 
   @media (forced-colors: active) {
