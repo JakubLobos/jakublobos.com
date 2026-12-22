@@ -1,6 +1,6 @@
 ---
-// Light/dark switch (lib/theme.ts). Hidden until scripts/theme-toggle.ts runs, so without JS the
-// page simply follows the system setting.
+// Light/dark switch (lib/theme.ts). Hidden without JS, where the page simply follows the system
+// setting. A media query rather than `hidden` + JS, so showing it never shifts the header.
 import type { Locale } from '../../i18n/locales.ts';
 import { theme } from '../../i18n/messages/theme.ts';
 import Icon from '../ui/Icon.astro';
@@ -18,7 +18,6 @@ const { locale } = Astro.props;
   aria-label={theme(locale).toggle}
   aria-pressed="false"
   data-theme-toggle
-  hidden
 >
   <Icon name="moon" />
   <Icon name="sun" />
@@ -43,8 +42,10 @@ const { locale } = Astro.props;
     cursor: pointer;
   }
 
-  .theme-toggle[hidden] {
-    display: none;
+  @media (scripting: none) {
+    .theme-toggle {
+      display: none;
+    }
   }
 
   .theme-toggle:hover {
