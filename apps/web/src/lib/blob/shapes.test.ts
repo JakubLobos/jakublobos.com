@@ -34,3 +34,19 @@ describe('parseBlobShape', () => {
     expect(parseBlobShape(null)).toBeNull();
   });
 });
+
+describe('notfound', () => {
+  it('draws three glyphs with clear gaps between them', () => {
+    const pts = shapePoints('notfound');
+    const xs = Array.from({ length: pts.length / 2 }, (_, i) => pts[i * 2] ?? 0);
+    expect(xs.some((x) => x > 55 && x < 60)).toBe(false);
+    expect(xs.some((x) => x > 98 && x < 105)).toBe(false);
+    for (const [lo, hi] of [
+      [0, 55],
+      [60, 98],
+      [105, SHAPE_WIDTH],
+    ] as const) {
+      expect(xs.filter((x) => x >= lo && x <= hi).length).toBeGreaterThan(80);
+    }
+  });
+});

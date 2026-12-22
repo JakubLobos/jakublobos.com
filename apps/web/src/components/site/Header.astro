@@ -21,7 +21,8 @@ const m = common(locale);
 
 <header data-site-header>
   {path !== '/' && (
-    <a class="home" href={navHref(locale, path)}>
+    <a class="home" href={navHref(locale, path)} data-home-chip>
+      <GlassCard class="home-glass" shape="pill" pad="none" aria-hidden="true" />
       {m.siteName}
     </a>
   )}
@@ -50,8 +51,11 @@ const m = common(locale);
 </header>
 
 <script>
-  const pill = document.querySelector('[data-nav-pill]');
-  const sync = () => pill?.toggleAttribute('data-solid', window.scrollY > 24);
+  const solids = document.querySelectorAll('[data-nav-pill], [data-home-chip]');
+  const sync = () => {
+    const solid = window.scrollY > 24;
+    for (const el of solids) el.toggleAttribute('data-solid', solid);
+  };
   window.addEventListener('scroll', sync, { passive: true });
   sync();
 </script>
@@ -75,9 +79,13 @@ const m = common(locale);
     pointer-events: auto;
   }
 
+  /* The padding makes room for the chip; the negative margin keeps the name where it was. */
   .home {
     grid-column: 1;
     justify-self: start;
+    position: relative;
+    padding: var(--space-6) var(--space-12);
+    margin-inline: calc(-1 * var(--space-12));
     font-family: var(--font-display);
     font-size: var(--type-aside);
     line-height: var(--leading-aside);
@@ -86,6 +94,17 @@ const m = common(locale);
 
   .home:hover {
     color: var(--accent);
+  }
+
+  .home > :global(.home-glass) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+  }
+
+  .home:global([data-solid]) > :global(.home-glass) {
+    opacity: 1;
   }
 
   .pill {
@@ -147,7 +166,8 @@ const m = common(locale);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .pill > :global(.pill-glass) {
+    .pill > :global(.pill-glass),
+    .home > :global(.home-glass) {
       transition: opacity var(--duration-surface) var(--ease-standard);
     }
 
@@ -157,7 +177,8 @@ const m = common(locale);
   }
 
   @media (forced-colors: active) {
-    .pill > :global(.pill-glass) {
+    .pill > :global(.pill-glass),
+    .home > :global(.home-glass) {
       opacity: 1;
     }
   }
