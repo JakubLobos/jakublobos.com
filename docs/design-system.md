@@ -1,246 +1,164 @@
-# Design system and token strategy
+# Design system
 
-Single source of truth for visual values: **`apps/web/src/styles/tokens.css`** (owned by task T-020). Every value below was extracted from [`design/extracted/design-source.html`](design/extracted/design-source.html). Component-level specifications are in [`design-analysis.md`](design-analysis.md).
+The site's look ("Skeuo", redesigned 2026-12): a sky that turns to night as the page scrolls, glass surfaces, liquid "drop" buttons and a particle blob that takes the shape of whatever is next to it. This file is a reference for agents: what exists, where it lives and the rules for using it. The code is the source of truth; paths are relative to `apps/web/src/`. Why it is built this way: [ADR-0020](decisions/0020-skeuo-redesign-rendering.md).
 
-## 1. Architecture of the styles
+Reference screenshots of the built site are in [`design/screenshots/`](design/screenshots/): every home section, `/privacy` and the 404, at 1440 × 900 (`d-`) and 390 × 844 (`m-`), in light and dark, with reduced motion. Names read `<viewport>-<theme>-<section>.webp`, for example `d-light-hero.webp`.
+
+## 1. Styles
 
 ```
-apps/web/src/styles/
-  tokens.css      custom properties only (:root). No selectors other than :root.
-  base.css        reset, element defaults (html, body, a, ::selection, placeholders,
-                  focus ring), hidden native scrollbar, reduced-motion defaults
-  utilities.css   tiny set: .visually-hidden, .full-bleed, .container (main width + side padding)
-  keyframes.css   shared @keyframes (type-in, spin, marquee-ltr, marquee-rtl); the mascot blink uses the Web Animations API
+styles/
+  tokens.css      custom properties only, on :root
+  base.css        reset, color-scheme per theme, element defaults, focus ring, smooth scroll
+  utilities.css   .visually-hidden, .full-bleed, .container, .chip-button, .mono-label
+  keyframes.css   shared @keyframes (type-in, spin)
+  motion/         motion CSS shared by several components
 ```
 
-- Global CSS is imported **once** in `BaseLayout.astro`.
-- Component styles live in the component's scoped `<style>` block. Avoid `:global()` except to style slotted or third-party markup, and comment why if you use it.
-- **No CSS framework** (no Tailwind) and no CSS-in-JS. See [ADR-0008](decisions/0008-plain-css-with-design-tokens.md).
+- Global CSS is imported once, in `layouts/BaseLayout.astro`. Component styles live in the component's scoped `<style>`; use `:global()` only for slotted or polymorphic markup, with a comment.
+- No CSS framework and no CSS-in-JS ([ADR-0008](decisions/0008-plain-css-with-design-tokens.md)).
 
-## 2. Token reference
+## 2. Tokens (`styles/tokens.css`)
 
-### 2.1 Colour: semantic roles
+| Group             | Prefixes                                                                                                                                                                                        | Notes                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Page and text     | `--surface-page`, `--ink-primary`, `--ink-body`, `--ink-subtle`, `--ink-label`, `--ink-strong`, `--ink-faint`, `--ink-danger`, `--accent`, `--focus-color`                                      | `--ink-faint` is for separators only, never body text          |
+| Lines             | `--line-faint` … `--line-strong`                                                                                                                                                                | the text colour at low alpha                                   |
+| Glows and shadows | `--glow-*`, `--shadow-tint*`                                                                                                                                                                    |                                                                |
+| Glass             | `--glass-*`, `--surface-glass`, `--shadow-glass`; fields `--field-*`, `--surface-field*`; chips `--chip-*`, `--surface-chip`, `--shadow-chip`; night `--night-glass-*`, `--surface-night-glass` | see §5                                                         |
+| Drop buttons      | `--drop-blue-*`, `--drop-clear-*`, `--surface-drop-*`, `--shadow-drop-*`, `--drop-live-*`                                                                                                       | see §6                                                         |
+| Paints            | `--paint-<name>`, `-tint`, `-text`; `--paint-bead-*`, `--paint-ring-inner`                                                                                                                      | guestbook colours, see §2.1                                    |
+| Blob              | `--blob-fill`, `--blob-shade`, `--blob-lit`, `--blob-rim`, `--blob-shadow`                                                                                                                      | read by the WebGL renderer through the canvas's computed style |
+| Decor             | `--stars-sky`, `--stars-night`, `--star-*`, `--grain-tone`, `--hero-glow`                                                                                                                       |                                                                |
+| Section gradients | `--gradient-sky`, `-floor`, `-intro`, `-experience`, `-skills`, `-outside`, `-guestbook`, `-contact`, `-contact-floor`, `-menu`                                                                 | see §10                                                        |
+| Hero geometry     | `--hero-*`                                                                                                                                                                                      | the prototype's stage and sky sizes                            |
+| Type              | `--type-*`, `--leading-*`, `--weight-*`, `--tracking-*`                                                                                                                                         | see §4                                                         |
+| Spacing           | `--space-2` … `--space-80`                                                                                                                                                                      | named by px value                                              |
+| Layout            | `--content-max`, `--section-max`, `--scroll-offset`, `--control-*`, `--icon-size*`, `--heading-max-*`, `--contact-floor`, `--measure-reading`, …                                                |                                                                |
+| Shape             | `--radius-pill`, `--radius-round`, `--radius-panel`, `--radius-field-multiline`, `--radius-dialog`, `--border-*`, `--focus-outline`, `--focus-offset`                                           |                                                                |
+| Motion            | `--duration-*`, `--ease-*`                                                                                                                                                                      |                                                                |
+| Stacking          | `--z-content` 2 · `--z-float` 3 · `--z-header` 4 · `--z-scrollbar` 5 · `--z-cookie` 8 · `--z-menu` 9 · `--z-skip` 10                                                                            | dialogs use the native top layer                               |
 
-| Token                                   | Value                                   | Use                                                                   | Design name |
-| --------------------------------------- | --------------------------------------- | --------------------------------------------------------------------- | ----------- |
-| `--color-bg`                            | `#f7f7f6`                               | page background, band background                                      | `--bg`      |
-| `--color-surface`                       | `#fbfbfa`                               | cards, secondary buttons, eye whites                                  | `--surface` |
-| `--color-ink`                           | `#2b2b2b`                               | primary text, borders, hard shadows                                   | `--ink`     |
-| `--color-text-body`                     | `#3d3d3b`                               | bullet lists, cookie text                                             | `--body`    |
-| `--color-text-secondary`                | `#5c5c5a`                               | descriptions, lead text                                               | `--muted2`  |
-| `--color-text-muted`                    | **`#717170`** (design: `#7a7a78`; D-01) | eyebrows, labels, footer, **placeholders, counters**                  | `--muted`   |
-| `--color-text-faint`                    | `#a9a9a6`                               | inactive timeline entries only (decorative state)                     | `--faint`   |
-| `--color-line`                          | `#e4e4e1`                               | row separators                                                        | `--line`    |
-| `--color-line-strong`                   | `#d6d6d3`                               | timeline track, divider, scrollbar track                              | `--line2`   |
-| `--color-grid`                          | `#ececea`                               | background grid lines                                                 | `--grid`    |
-| `--color-hover`                         | `#e4e4e0`                               | nav pill hover/current                                                | `--hover`   |
-| `--color-primary`                       | `#2a64e0`                               | primary button, focus border, link hover                              | —           |
-| `--color-primary-hover`                 | `#3570ea`                               | primary hover, sending state                                          | —           |
-| `--color-primary-edge`                  | `#1a3f94`                               | primary border and hard shadow                                        | —           |
-| `--color-on-primary`                    | `#ffffff`                               | text on primary                                                       | —           |
-| `--color-highlight`                     | `#fdf25c`                               | secondary hover, `::selection`, success button, scrollbar thumb hover | yellow      |
-| `--color-on-highlight`                  | `#1f1f1e`                               | text on yellow                                                        | —           |
-| `--color-danger`                        | `#c23b4c`                               | field error line and text                                             | —           |
-| `--color-tech`                          | **`#1778ae`** (design: `#1f9fe6`; D-01) | hero "react", "typescript"                                            | —           |
-| `--color-tag`                           | **`#1877b4`** (design: `#1a7fc0`; D-01) | project tags                                                          | —           |
-| `--color-marker`                        | `#f9c9c9`                               | "figma" marker highlight                                              | `--figma`   |
-| `--color-focus`                         | `#2a64e0`                               | `:focus-visible` ring (addition, D-19)                                | —           |
-| `--color-overlay`                       | `rgb(43 43 43 / 0.28)`                  | modal backdrop                                                        | —           |
-| `--color-cookie`, `--color-cookie-chip` | `#e8b778`, `#5a3a22`                    | cookie illustration                                                   | —           |
+### 2.1 Paints
 
-### 2.2 Colour: paint palette
+API paint IDs never change (`packages/contracts`); only the UI names and colours do. `lib/paints.ts` maps them:
 
-The paint palette appears in the drips, marquee, timeline, guestbook, and blush. The order is significant (drip order, marquee cycling).
+| API ID   | UI name  | Tokens                                                |
+| -------- | -------- | ----------------------------------------------------- |
+| `blue`   | Sky      | `--paint-sky`, `--paint-sky-tint`, `--paint-sky-text` |
+| `violet` | Lavender | `--paint-lavender*`                                   |
+| `coral`  | Peach    | `--paint-peach*` (preselected)                        |
+| `red`    | Blush    | `--paint-blush*`                                      |
+| `yellow` | Mint     | `--paint-mint*`                                       |
+| `purple` | Ink      | `--paint-ink*`                                        |
 
-| Paint ID (API)     | Token            | Swatch    | Tint token            | Tint                    |
-| ------------------ | ---------------- | --------- | --------------------- | ----------------------- |
-| `red`              | `--paint-red`    | `#e05a6a` | `--paint-red-tint`    | `rgb(224 90 106 / .35)` |
-| `coral`            | `--paint-coral`  | `#ff7a5c` | `--paint-coral-tint`  | `rgb(255 122 92 / .40)` |
-| `yellow` (default) | `--paint-yellow` | `#fdf25c` | `--paint-yellow-tint` | `rgb(253 242 92 / .85)` |
-| `purple`           | `--paint-purple` | `#a334d0` | `--paint-purple-tint` | `rgb(163 52 208 / .30)` |
-| `violet`           | `--paint-violet` | `#7b5cff` | `--paint-violet-tint` | `rgb(123 92 255 / .32)` |
-| `blue`             | `--paint-blue`   | `#2e88d0` | `--paint-blue-tint`   | `rgb(46 136 208 / .32)` |
+The pastels are fills only. Text in a paint colour uses the `-text` variant, which passes AA on the guestbook gradient.
 
-Paint **IDs** are part of the API contract (`packages/contracts`). The **colours** are presentation and live only in `tokens.css`. The web app maps ID → token (`var(--paint-${id})`) and never sends colours over the wire.
+### 2.2 Rules
 
-Accessible text variants (D-27): `--paint-red-text #bd4c5a`, `--paint-violet-text #7456f0`, `--paint-blue-text #2876b5` (≥ 4.5:1 on `--color-bg` and `--color-surface`). Use them whenever a paint colour carries text.
+1. **Tokens only.** No raw hex, `rgb()` or font family outside `tokens.css`. Allowed literals: `0`, `1px` hairlines, `100%`, `auto`, and illustration geometry kept in a local custom-property block at the top of a decor component's `<style>`.
+2. **No `style="…"` and no `define:vars`** (the CSP blocks them, [ADR-0012](decisions/0012-content-security-policy.md)). Dynamic values go through `element.style.setProperty('--x', …)` or `data-*` attributes plus CSS.
+3. **Changing a token is a shared-surface change** ([`agent-workflow.md`](agent-workflow.md#shared-surfaces)).
 
-### 2.3 Typography
+## 3. Themes
 
-| Token            | Value                                      |
-| ---------------- | ------------------------------------------ |
-| `--font-display` | `'Rubik Doodle Shadow', cursive` (400)     |
-| `--font-body`    | `'Poppins', sans-serif` (400, 500, 600)    |
-| `--font-ui`      | `'Ubuntu', sans-serif` (500; buttons only) |
-| `--font-mono`    | `'JetBrains Mono', monospace` (400)        |
+- **Every themed colour is a `light-dark()` pair.** It resolves against the element's `color-scheme`, set in `base.css`: `light dark` by default (the system's setting), `light` or `dark` once `:root[data-theme]` is set.
+- **Night scheme.** `[data-scheme='night']` forces `color-scheme: dark` on a subtree in either theme. The contact section and the home footer are always night. A gradient that must keep its light stops (`--gradient-contact`) is painted outside the night scope.
+- **Choice and storage.** `lib/theme.ts` owns the key `jl-theme` (`light` | `dark`; nothing stored means "follow the system"). An inline script in `BaseLayout.astro` applies the stored choice before first paint; its CSP hash is computed from the layout source at build. `scripts/theme-toggle.ts` writes the choice and syncs it across tabs through the `storage` event. The toggle (`site/ThemeToggle.astro`) sits in the desktop nav pill and in the mobile header. The privacy policy lists `jl-theme` as strictly necessary.
+- **AA in dark.** Where the prototype's dark colours missed AA, tokens are lighter (`--focus-color` and `--accent` `#9dbbff`, `--ink-danger`, `--ink-label`, `--ink-subtle`); light `--ink-faint` and `--ink-danger` are darker. Changes are recorded in `CHANGELOG.md`.
 
-The font-family custom properties are produced by the **Astro Fonts API** (`cssVariable` in `astro.config.ts`), which self-hosts the files with subsets `latin` + `latin-ext` (Polish needs `ą ć ę ł ń ó ś ź ż`). Poppins 300 is in the bundle but unused, so don't ship it. Preload only `--font-display` (hero LCP text).
+## 4. Type
 
-Type roles. Font sizes are in **rem** (px ÷ 16), so user font-size settings are respected; at the default 16 px they're pixel-identical to the design.
+| Family                                  | Token            | Use                                                           |
+| --------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| Instrument Serif 400, normal and italic | `--font-display` | headings, the hero arc, quotes, serif asides, menu links      |
+| Poppins 400/500/600                     | `--font-body`    | body, nav, buttons                                            |
+| Ubuntu 500                              | `--font-ui`      | a few older controls (skip link, copy tag); avoid in new work |
+| JetBrains Mono 400                      | `--font-mono`    | `.mono-label`: eyebrows, field tags, captions, counters       |
 
-| Token (size / line-height)             | px in design                    | Where                                               |
-| -------------------------------------- | ------------------------------- | --------------------------------------------------- |
-| `--text-display` / `--leading-display` | `clamp(40px,6vw,68px)` / 1.1    | hero h1                                             |
-| `--text-h2` / `--leading-heading`      | `clamp(34px,4vw,46px)` / 1.15   | section titles                                      |
-| `--text-menu`                          | `clamp(34px,10vw,48px)` / 1.15  | mobile menu links                                   |
-| `--text-dialog-title`                  | 34px / 1.15                     | modal h3                                            |
-| `--text-quote`                         | `clamp(24px,3.2vw,36px)` / 1.45 | last-visitor quote                                  |
-| `--text-h3`                            | 24px / 1.3                      | experience title                                    |
-| `--text-lead`                          | `clamp(17px,1.6vw,20px)` / 1.7  | hero intro                                          |
-| `--text-title`                         | 19px / 1.35                     | project title                                       |
-| `--text-skill`                         | `clamp(16px,2vw,18px)` / 1.7    | skill items                                         |
-| `--text-marquee`                       | `clamp(15px,1.5vw,19px)` / 1.2  | bands                                               |
-| `--text-logo`                          | 18px / 1.3                      | logo name                                           |
-| `--text-modal-quote`                   | 18px / 1.5                      | modal echo                                          |
-| `--text-field`                         | 17px / 1.5                      | inputs, primary buttons, org names                  |
-| `--text-ui`                            | 16px                            | menu/close button                                   |
-| `--text-body`                          | 15px / 1.7                      | body, project desc, nav (15)                        |
-| `--text-small`                         | 14px / 1.65–1.7                 | sub-titles, cookie text, modal body                 |
-| `--text-caption`                       | 13px / 1.5–1.6                  | footer, errors, status, project org, eyebrow (mono) |
-| `--text-label`                         | 12px                            | mono labels, dates, counters, aside                 |
+- The Astro Fonts API (`astro.config.ts`) self-hosts every family with `latin` + `latin-ext` subsets. Preloaded: Instrument Serif 400 and Poppins 500.
+- Sizes are rem, and fluid sizes run from 390 to 1440 px wide: `--type-display-xl` (contact), `--type-quote*` (guestbook quote, three steps by length), `--type-display` (intro), `--type-section`, `--type-chapter`, `--type-menu`, `--type-prompt`, `--type-feature`, `--type-aside*`, then fixed `--type-lead` … `--type-micro`.
+- Mono labels are upper-cased in the messages, not with `text-transform`, so Polish keeps its exact letters.
+- `components/ui/SectionHeading.astro` is the one section heading: eyebrow, title, `lead` (sans) or `aside` (italic serif), sizes `section | prompt | display`.
 
-Line heights are tokens too (added in T-020, approved): `--leading-display 1.1`, `--leading-heading 1.15`, `--leading-quote 1.45`, `--leading-h3 1.3`, `--leading-lead 1.7`, `--leading-title 1.35`, `--leading-skill 1.7`, `--leading-marquee 1.2`, `--leading-logo 1.3`, `--leading-modal-quote 1.5`, `--leading-field 1.5`, `--leading-body 1.7`, `--leading-small 1.7`, `--leading-caption 1.5`, plus `--leading-cookie 1.65` (cookie banner text) and `--leading-status 1.6` (contact status line), added by T-021.
+## 5. Glass surfaces
 
-Weights: `--weight-regular 400`, `--weight-medium 500`, `--weight-semibold 600`.
-Tracking: `--tracking-logo .02em`, `--tracking-date .04em`, `--tracking-label .06em`, `--tracking-wide .08em`, `--word-spacing-skill .15em`.
+- **`ui/GlassCard.astro`**: the one glass panel. Tones `glass` and `night` (forces the dark scheme), shapes `panel | dialog | pill`, padding `none | md | lg`, polymorphic `as`. Used by the cookie banner and other floating panels.
+- Never nest glass cards: stacked blur and rims turn to mud.
+- Text fields (`ui/TypingField.astro`, `contact/FormField.astro`) are glass pills with a visible mono tag label, an optional counter and an error state. They keep the typing mirror: newly typed characters settle in with `type-in`; in forced colours the native text shows instead.
+- Raised chips (`.chip-button`, the nav indicator, skill chips) use `--surface-chip` and `--shadow-chip`.
 
-### 2.4 Spacing
+## 6. Drop buttons
 
-The design uses exact pixel values. Tokens are named by their px value so they map 1:1 to the design (no translating between "space-5" and 20 px):
+- **`ui/Button.astro`** is the one button: a "drop" pill. Variants `primary` (blue drop) and `secondary` (clear drop); sizes `lg | sm | adaptive`; renders `<a>` with `href`, else `<button>`. Faces: hover, press, focus, sending (`busy` → `data-busy`, `aria-busy`), sent (`disabled` → `data-done`, `aria-disabled`, still focusable) and icon-only (needs `aria-label`; the build throws otherwise).
+- **Jelly motion.** `data-drop` is the hook for `scripts/motion/drops.ts`: an SVG layer whose outline springs, with a sheen that follows the pointer, a dent on press and a bulge on release. The springs and the outline are pure and tested in `lib/motion/drop-physics.ts`. The script loads lazily after first paint, runs on the shared frame loop only while a drop moves, and never loads under reduced motion or forced colours. Touch devices get a press bounce; busy, sent and disabled buttons keep their static faces.
+- The menu and close controls use the `.chip-button` utility.
 
-`--space-2 · 4 · 6 · 8 · 10 · 12 · 14 · 16 · 20 · 22 · 24 · 28 · 32 · 36 · 40 · 48 · 56 · 64 · 80`
+## 7. The blob engine
 
-Fluid spacing tokens:
+A liquid blob of 1900 particles, drawn by WebGL2, that takes the shape of an illustration.
 
-| Token                   | Value                    | Use                                                    |
-| ----------------------- | ------------------------ | ------------------------------------------------------ |
-| `--space-section-block` | `clamp(64px,10vw,96px)`  | vertical padding: projects, skills, guestbook, contact |
-| `--space-section-gap`   | `clamp(32px,5vw,48px)`   | header-to-content gap                                  |
-| `--space-guestbook-gap` | `clamp(36px,6vw,56px)`   | guestbook column gap                                   |
-| `--space-contact-gap`   | `clamp(48px,7vw,80px)`   | contact grid gap                                       |
-| `--space-contact-end`   | `clamp(80px,12vw,140px)` | contact bottom padding                                 |
-| `--space-exp-cols`      | `clamp(32px,6vw,80px)`   | experience column gap                                  |
-| `--space-exp-stage`     | `clamp(48px,8vw,64px)`   | sticky stage padding                                   |
+| Part                                                        | File                                                                            |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Markup hook and static SVG placeholder                      | `components/motion/Blob.astro`                                                  |
+| Lazy loader (near the first blob)                           | `scripts/motion/blob-loader.ts`                                                 |
+| Engine, travelling blob, quality steps                      | `scripts/motion/blob.ts`                                                        |
+| Renderer and shaders (splats, blur, threshold and lighting) | `scripts/motion/blob-renderer.ts`, `blob-shaders.ts`, `webgl.ts`                |
+| Physics, shapes, travel rules, quality tiers (pure, tested) | `lib/blob/physics.ts`, `shapes.ts`, `travel.ts`, `quality.ts`, `placeholder.ts` |
 
-### 2.5 Layout
+**Slot or in place.**
 
-| Token                                                                                                        | Value                                                                            |
-| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `--content-max`                                                                                              | `1000px`                                                                         |
-| `--gutter-wide` / `--gutter-narrow`                                                                          | `clamp(56px,6vw,72px)` / `clamp(20px,5vw,40px)`                                  |
-| `--header-pad`                                                                                               | `clamp(14px,2.4vw,24px) clamp(20px,4vw,56px) clamp(12px,2vw,20px)`               |
-| `--scroll-offset`                                                                                            | `88px` (scroll-padding-top)                                                      |
-| `--grid-cell-w` / `--grid-cell-h`                                                                            | `235px` / `106px`                                                                |
-| `--drips-left`                                                                                               | `clamp(160px,19vw,300px)`                                                        |
-| `--hl-start`                                                                                                 | `55%` (marker highlight start)                                                   |
-| `--intro-max` / `--divider-w`                                                                                | `560px` / `40px` (hero intro measure, divider rule; T-024)                       |
-| `--z-skip`                                                                                                   | `10` (skip link above `.page`; T-021)                                            |
-| `--project-index-col` / `--project-index-gap`                                                                | `clamp(32px,6vw,48px)` / `clamp(12px,2.4vw,24px)` (project number column; T-027) |
-| `--project-main-basis` / `--project-meta-basis` / `--project-desc-max`                                       | `340px` / `200px` / `560px` (project row)                                        |
-| `--skill-label-basis` / `--skill-items-basis`                                                                | `180px` / `280px` (skills rows)                                                  |
-| `--guestbook-visitor-min-h` / `--guestbook-visitor-max` / `--guestbook-form-max`                             | guestbook quote stage and form measure (T-029)                                   |
-| `--guestbook-modal-max` / `--guestbook-modal-copy-max`                                                       | guestbook success modal                                                          |
-| `--swatch-hit` / `--swatch-size`                                                                             | paint picker hit area and swatch                                                 |
-| `--contact-lead-max` / `--contact-details-basis`                                                             | `380px` / `300px` (contact lead, details column; T-030)                          |
-| `--z-drips 1 · --z-content 2 · --z-aside 3 · --z-header 4 · --z-scrollbar 5 · --z-confetti 6 · --z-cookie 8` | stacking; dialogs use the native top layer                                       |
+- `<Blob name="intro" shape="blob" />` makes a **slot** of the one travelling blob: the engine moves it to whichever `[data-slot]` is in view and forms that slot's shape. `lock` marks a slot in a sticky stage, where the blob glides instead of drifting (the experience chapters); `anchor="top"` centres it at the parent's top padding.
+- `<Blob shape="notfound" />` without `name` is drawn **in place** on its own canvas (the contact heading, the 404).
+- The section sizes and places `.blob-stage` (zero specificity, 16:10 by default).
 
-### 2.6 Breakpoints
+**Shapes.** `lib/blob/shapes.ts` draws each illustration as a point cloud in a 160 × 100 box, y down, with a small pen (`line`, `arc`, `circle`, `rect`, `fill`, `dot`, `tri`, `poly`, `bez`). To add a shape:
 
-CSS custom properties can't be used inside media queries, so breakpoints are constants. They are documented here and mirrored in `apps/web/src/lib/breakpoints.ts` for `matchMedia`. Use **range syntax**:
+1. Add the key to `SHAPE_KEYS`.
+2. Add its drawing to `DRAW` (the `Record<ShapeKey, …>` makes a missing one a type error).
+3. Add a test in `lib/blob/shapes.test.ts` (each shape has its own drawing; add a geometry check if legibility matters, as `notfound` does).
+4. Use it: `<Blob shape="key" />`, or `shape` on an experience feature in `content/experience.ts`.
 
-| Name               | Query                               | Meaning                                                                 |
-| ------------------ | ----------------------------------- | ----------------------------------------------------------------------- |
-| mobile             | `(width < 760px)`                   | burger menu, no custom scrollbar, small drips, full-width cookie banner |
-| narrow             | `(width < 980px)`                   | no social aside, narrow gutters, footer clears drips                    |
-| compact-experience | `(width < 820px), (height < 760px)` | stacked experience list                                                 |
+**Fallbacks.** Without JS, without WebGL2 or in forced colours, the static SVG placeholder shows. Under reduced motion, shapes are static. Weak devices start at a lower quality tier, and a device that keeps missing frames steps down at runtime. A formed shape stops drawing after 0.5 s of calm. The dev test bed is `/__motion` (dev server only).
 
-### 2.7 Shape, borders, shadows
+## 8. Decor
 
-| Token                                               | Value                                                                                                                                  |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `--radius-sm` / `--radius-md` / `--radius-lg`       | `6px` / `8px` / `12px`                                                                                                                 |
-| `--radius-drip`                                     | `11px`                                                                                                                                 |
-| `--radius-sketch`                                   | `255px 15px 225px 15px / 15px 225px 15px 255px` (scrollbar thumb)                                                                      |
-| `--border-thick` / `--border-hairline`              | `2px` / `1px`                                                                                                                          |
-| `--press-rest` / `--press-hover` / `--press-active` | `6px` / `8px` / `1px` (hard-shadow Y offsets, large buttons)                                                                           |
-| `--press-sm-rest` / `--press-sm-hover`              | `4px` / `5px` (small and chrome buttons)                                                                                               |
-| `--lift-hover` / `--sink-active`                    | `-2px` / `5px` (translateY)                                                                                                            |
-| `--shadow-card`                                     | `0 8px 0 var(--color-ink)` (cookie banner)                                                                                             |
-| `--shadow-dialog`                                   | `0 10px 0 var(--color-ink)` (modal)                                                                                                    |
-| `--shadow-thumb`                                    | `2px 3px 0 var(--color-ink)`                                                                                                           |
-| `--ring-swatch`                                     | `0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-ink)`                                                                                |
-| `--focus-ring` / `--focus-ring-offset`              | `2px solid var(--color-focus)` / `3px` (addition, D-19; the offset is a separate token because the `outline` shorthand can't carry it) |
+All decor lives in `components/decor/`, is `aria-hidden` and never takes pointer events.
 
-### 2.8 Motion
+| Component | Props                        | What it is                                                                                                                                                                                                                                                                                                         |
+| --------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Planet`  | `placement` `hero \| footer` | A static image (no JS, no WebGL2, reduced motion). With WebGL2, `scripts/motion/planet.ts` draws the turning sphere on **one canvas per page** that moves to whichever planet is on screen, so the texture uploads once. It redraws only when the surface moved half a device pixel; pixel ratio is capped at 1.5. |
+| `Fog`     | `layer` `back \| front`      | Pre-rendered fog banks; only the current theme's image loads; drift is transform-only.                                                                                                                                                                                                                             |
+| `Clouds`  |                              | The guestbook's pre-rendered puffs, swaying by transform, with a small pointer parallax (`scripts/motion/cloud-parallax.ts`). Hidden in dark.                                                                                                                                                                      |
+| `Stars`   | `variant` `sky \| night`     | Tiled CSS dots from `--stars-*`. `sky` paints only in dark; `night` always (contact).                                                                                                                                                                                                                              |
+| `Grain`   |                              | A flat `--grain-tone` overlay; no image, no filter.                                                                                                                                                                                                                                                                |
 
-| Token                | Value                       | Use                                |
-| -------------------- | --------------------------- | ---------------------------------- |
-| `--duration-press`   | 120ms                       | buttons                            |
-| `--duration-hover`   | 150ms                       | nav pills, swatches, field borders |
-| `--duration-state`   | 200ms                       | timeline dot and colour            |
-| `--duration-page`    | 250ms                       | mascot hover                       |
-| `--duration-tint`    | 300ms                       | quote tint                         |
-| `--duration-panel`   | 350ms                       | experience cross-fade              |
-| `--duration-type`    | 240ms                       | per-character type-in              |
-| `--duration-blink`   | 180ms                       | mascot blink                       |
-| `--duration-spin`    | 700ms                       | spinner                            |
-| `--duration-marquee` | 45s                         | bands                              |
-| `--duration-enter`   | 450ms                       | hero entrance steps (T-060)        |
-| `--duration-ink`     | 800ms                       | hero headline ink reveal           |
-| `--stagger-enter`    | 90ms                        | hero entrance step offset          |
-| `--ease-standard`    | `ease`                      | default                            |
-| `--ease-spring`      | `cubic-bezier(.3,1.6,.5,1)` | mascot hover                       |
-| `--ease-type`        | `cubic-bezier(.2,.8,.2,1)`  | type-in                            |
-| `--ease-out`         | `cubic-bezier(.2,.7,.2,1)`  | hero entrance                      |
-| `--ease-ink`         | `cubic-bezier(.45,0,.55,1)` | hero headline ink sweep            |
-| `--ease-ink`         | `cubic-bezier(.45,0,.55,1)` | hero headline ink sweep            |
+**Pre-render.** `tools/decor/render-decor.mjs` rasterises the prototype's SVG turbulence (fog, clouds, the dimmed night planet) into WebP files in `assets/decor/`, so the site never runs an SVG or CSS filter at runtime. Run it by hand (`node tools/decor/render-decor.mjs`) and commit the output; `astro:assets` re-encodes the images at build.
 
-Keyframes (`keyframes.css`): `type-in` (`0% translateY(.6em) rotate(4deg) opacity 0 → 60% translateY(-.08em) opacity 1 → 100% none`), `spin`, `marquee-ltr`, `marquee-rtl`. The hero entrance (D-30) keeps its `hero-*` keyframes in `styles/motion/hero.css` (imported by `Hero.astro`): stick, ink, settle, swipe, draw, place. The limit nudge (T-068) is a shared helper, `scripts/nudge.ts`: a short left-right shake (`--duration-panel`, linear), optionally with a danger-colour flash. The guestbook counters use it with the flash; the hero resume button uses it without, on a failed, rate-limited or unavailable download. Reduced motion drops the shake.
-The D-36 copy confirmation (`CopyEmail.astro`, `scripts/copy-toast.ts`) is a small paper tag in the top layer (`popover`): `--color-surface`, `--border-thick` ink border, `--shadow-thumb`, tilted -2deg, with a `--color-highlight` tick. It sticks on with `copy-tag-stick`, holds about 1.8 s and fades with `copy-tag-leave` (both in `styles/motion/copy-tag.css`). Reduced motion: no stick animation. Forced colors: `Canvas`/`CanvasText` with a border.
+## 9. Motion
 
-### 2.9 Controls (T-022)
+- **One frame loop.** Every JS animation subscribes to `scripts/motion/frame-loop.ts` (pure core: `lib/motion/frame-scheduler.ts`). A tick returns `false` to sleep; the loop requests no frame while all subscribers sleep or the tab is hidden. Never call `requestAnimationFrame` in a loop of your own.
+- **Read little, write transforms.** Per-frame code reads cached values or `scrollY`, and writes only `transform`, `opacity` or custom properties. Layout is read on events (pointer, resize), not per frame. Visibility comes from `IntersectionObserver`, not scroll handlers.
+- **CSS scroll-driven motion** where it fits: the hero (planet and title sink and fade, the words slide along the arc, the sky moves slower) and the mobile skills ring run on `animation-timeline`, inside `@supports`, with no JS. Where it is unsupported (Firefox) they stay static. Use longhand properties: the minifier folded the shorthand into one browsers reject.
+- **Separate modules.** Motion code lives in its own module (`scripts/motion/*`, `scripts/guestbook-status-motion.ts`), never inside form or logic scripts. `scripts/motion.ts` gives Web Animations the token timings and the reduced-motion check.
+- **Reduced motion.** Wrap movement in `@media (prefers-reduced-motion: no-preference)`. Under `reduce`: no jelly drops, no scroll-driven motion, no orbit rotation, no edge glow, static planet and blob shapes, `scroll-behavior: auto`. Colour and opacity fades may stay.
+- **Forced colours.** Decor and canvases hide or fall back to static markup; controls use system colours (`ButtonText`, `ButtonFace`, `Highlight`, `LinkText`) and keep a border where meaning depended on a shadow.
+- **Performance bar** for every animated section, on the production build with the CPU throttled 4×: an **average of at least 60 fps** and a **p95 frame time of at most 20 ms**, at 1440 and 390 wide. Measured results are in `CHANGELOG.md` and ADR-0020.
 
-Button, icon and heading-measure geometry. Button geometry isn't decor, so it uses these tokens instead of local literals (§3 rule 1).
+## 10. Layout
 
-| Token                                                    | Value                                     | Use                                      |
-| -------------------------------------------------------- | ----------------------------------------- | ---------------------------------------- |
-| `--text-button-lg` / `--text-button-sm`                  | aliases of `--text-field` / `--text-body` | button labels                            |
-| `--space-18`                                             | 18px                                      | small-button inline padding              |
-| `--control-min-h`                                        | 44px                                      | small/chrome button min height           |
-| `--control-submit-w` / `--control-submit-h`              | 210px / 52px                              | contact submit min size                  |
-| `--lift-sm-hover` / `--sink-sm-active`                   | -1px / 3px                                | small-button hover lift and press sink   |
-| `--press-busy` / `--sink-busy`                           | 2px / 4px                                 | busy ("sending") resting offset          |
-| `--icon-spinner`, `--icon-check`                         | 16px, 18px                                | status icons                             |
-| `--icon-external`                                        | 0.9em                                     | external-link arrow (scales with text)   |
-| `--icon-menu-w` / `--icon-menu-w-short`, `--icon-close`  | 16px / 10px, 14px                         | Menu bars, Close cross                   |
-| `--title-max-narrow` / `--title-max-wide`                | 520px / 640px                             | `SectionHeading` title measure           |
-| `--hl-end`                                               | 92%                                       | `Highlight` band end (with `--hl-start`) |
-| `--nav-gap`                                              | `clamp(4px,1vw,12px)`                     | desktop nav item gap (T-023)             |
-| `--nav-pill-y` / `--nav-pill-x` / `--nav-pill-x-compact` | 6px / 12px / 10px                         | nav and language-switcher pill padding   |
-| `--leading-logo-mark`                                    | 1.55                                      | logo mark line height                    |
+- **Full-bleed sections.** Each home section (`components/sections/*`) spans the viewport (`.full-bleed` or its own width) and paints its own background; content inside is centred at `--content-max` or `--section-max`. The order is Hero, Intro, Experience, Skills, Outside, Guestbook, Contact, with the night footer inside the contact's planet band.
+- **Gradients and seams.** Each section has a `--gradient-*` token. A section's gradient starts on the colour the previous one ends on, in both themes, so the seams are invisible (`--gradient-outside`, for example, starts and ends on the Skills/Guestbook seam colour). When you add or reorder a section, match its first and last stops to its neighbours in light and dark.
+- **Breakpoints** are constants, mirrored in `lib/breakpoints.ts` for `matchMedia`: `mobile` `(width < 760px)` (menu sheet instead of the nav pill, no custom scrollbar) and `narrow` `(width < 980px)`. Prefer intrinsic layout (`clamp`, `auto-fit`, `flex-wrap`) over new breakpoints.
+- **Frame.** The desktop nav pill (`site/DesktopNav.astro`) is transparent at the top and turns to glass after 24 px of scroll; a chip slides under the current section's link. On phones the header has the theme toggle and a Menu chip, and `site/MobileMenu.astro` is a gradient sheet with numbered serif links and the language switcher. Subpages get a serif "Jakub Łobos" home link.
 
-## 3. Rules for consuming tokens
+## 11. Icons
 
-1. **Components use semantic tokens only.** No raw hex, rgb, or font-family values outside `tokens.css`. Allowed literals: `0`, `1px` hairlines, `100%`, `auto`, and the **illustration geometry** of decor components (mascot shapes, cookie chips, drip heights). Keep that geometry in a local custom-property block at the top of the component's `<style>`.
-   Reviewer check: `rg -n "#[0-9a-fA-F]{3,8}\b|rgba?\(" apps/web/src --glob '!**/styles/tokens.css'` must return only decor geometry exceptions.
-2. **Paint colours are only accessed by ID**: `var(--paint-<id>)`, `var(--paint-<id>-tint)`, or, for text, `var(--paint-<id>-text)` (accessible variants, D-27; never raw paint colours for text). To set one at runtime, use `el.style.setProperty('--tint', 'var(--paint-yellow-tint)')`.
-3. **No `style="…"` attributes and no `define:vars`.** Both produce inline styles that the CSP blocks ([ADR-0012](decisions/0012-content-security-policy.md)). Dynamic values go through CSSOM (`element.style.setProperty`) or data attributes plus CSS (`[data-state="active"]`).
-4. **One button implementation.** `components/ui/Button.astro` (variants `primary | secondary`, sizes `lg | sm`, renders `<a>` or `<button>`) plus `ChromeButton.astro` (Menu/Close). No ad-hoc button styles.
-5. **Section headings** come only from `components/ui/SectionHeading.astro` (eyebrow index + title, alignment prop).
-6. **Motion is opt-in.** Wrap transitions and animations that move things in `@media (prefers-reduced-motion: no-preference) { … }`. Colour and opacity transitions under 200 ms may stay unconditional.
-7. **Focus:** never remove an outline without replacing it. `:focus-visible` uses `--focus-ring`. Text fields get a ring when focused by keyboard or when the input modality is unknown (D-19); on pointer focus (`html[data-modality='pointer']`, set by `scripts/input-modality.ts`) only the underline shows, filling left to right (D-31). The guestbook ring wraps the whole row, counter included.
-8. **Forced colours:** in `@media (forced-colors: active)`, hide the typing mirrors, drips, and the hero mascot (its pupils, brows, and fills depend on colour) and restore the native field text colour. Hard shadows disappear by default; add `border` fallbacks where meaning depends on shadow.
-9. **Breakpoints:** only the three in §2.6. Prefer intrinsic layout (`clamp`, `auto-fit`, `flex-wrap`) over new breakpoints.
-10. **Changing a token is a shared-surface change.** Only T-020 creates `tokens.css`. Later tasks request changes in their completion report ([`agent-workflow.md`](agent-workflow.md#shared-surfaces)).
+UI icons are inline SVG components in `components/ui/`: `aria-hidden`, `focusable="false"`, drawn in `currentColor`. Use `ui/Icon.astro` with a name from `ui/icons.ts` (stroke paths on a 24 px grid); add a new icon there. The accessible name belongs to the control around the icon. Never use emoji or glyphs such as "↗" as icons.
 
-## 4. Accessibility adjustments approved (D-01)
+## 12. Accessibility
 
-| Token                   | Design                                          | Contrast on `--color-bg` | Proposed                                                                                                             | New contrast |
-| ----------------------- | ----------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `--color-text-muted`    | `#7a7a78`                                       | 4.01                     | `#717170`                                                                                                            | 4.53         |
-| counter and placeholder | `#a9a9a6` (`--faint`)                           | 2.20                     | use `--color-text-muted`                                                                                             | 4.53         |
-| `--color-tech`          | `#1f9fe6`                                       | 2.74                     | `#1778ae`                                                                                                            | 4.52         |
-| `--color-tag`           | `#1a7fc0`                                       | 4.05                     | `#1877b4`                                                                                                            | 4.53         |
-| marquee word colours    | coral 2.39 / red 3.35 / violet 4.07 / blue 3.53 | —                        | **keep**: the band is decorative and duplicated in Skills, so it's `aria-hidden` with an accessible text alternative | —            |
-
-Approved by the owner on 2026-10-25. T-020 implements the **new values**; the marquee keeps the design colours (decorative, `aria-hidden`, text alternative provided).
+- `:focus-visible` uses `--focus-outline` and `--focus-offset`; never remove an outline without replacing it.
+- Text in colour must pass WCAG AA on its actual background in both themes; `e2e/contrast.spec.ts` checks the section gradients.
+- Decorative layers (blob, planet, orbit, curved text) are `aria-hidden`, with a text alternative where they carry content (the skills list is a visually hidden list; the hero `<h1>` holds the plain title).
+- Without JS every section still reads and works: static placeholders, visible content, native controls.

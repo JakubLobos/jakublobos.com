@@ -12,7 +12,7 @@ You are implementing **one** task in the portfolio repository: **`{TASK_ID}`** (
 2. `tasks/{TASK_FILE}`: your scope, allowed files, acceptance criteria, and validation commands.
 3. Every document section the task links under **References**. Read the linked sections fully. Don't skim.
 4. The existing code you'll touch and its neighbours. Match their style.
-5. For UI work: the relevant lines of `docs/design/extracted/design-source.html` and the screenshots in `docs/design/screenshots/` that the task names.
+5. For UI work: `docs/design-system.md` and the screenshots in `docs/design/screenshots/` that the task names.
 
 ## Before changing anything
 
@@ -30,7 +30,7 @@ You are implementing **one** task in the portfolio repository: **`{TASK_ID}`** (
   - framework-free `domain/` and `lib/`
   - no inline styles or `define:vars`
   - no HTML sinks
-  - tokens only (`docs/design-system.md#3-rules-for-consuming-tokens`)
+  - tokens only (`docs/design-system.md#22-rules`)
   - copy via i18n message modules, EN + PL
 - Write the tests the task requires **while** you implement. Tests must be deterministic and must fail if the behaviour breaks.
 - If the spec is ambiguous and the choice matters (behaviour, API, visuals, security, privacy), stop and report `BLOCKED` with a precise question. For low-impact choices, decide, stay consistent, and list them under Assumptions.

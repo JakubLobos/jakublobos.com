@@ -2,6 +2,8 @@
 
 The executable backlog is [`tasks/README.md`](../tasks/README.md). This document covers phasing, milestones, risks, readiness, and the handoff.
 
+> **Redesign note (2026-12).** The "Skeuo" redesign replaced the UI parts of this plan (the site sections, chrome and visual tasks of waves 4 and later). What was built and removed is in `CHANGELOG.md`; the look is in [`design-system.md`](design-system.md). The backend, edge, security and testing parts still hold.
+
 ## 1. Phases
 
 | Phase                          | Status                                                     | Output                                                                                                                                                                      |
@@ -25,18 +27,18 @@ The executable backlog is [`tasks/README.md`](../tasks/README.md). This document
 
 ## 3. Key risks and mitigations
 
-| Risk                                                  | Likelihood   | Impact | Mitigation                                                                                                   |
-| ----------------------------------------------------- | ------------ | ------ | ------------------------------------------------------------------------------------------------------------ |
-| Typing-mirror misalignment across browsers or IME     | Medium       | Medium | Isolated in T-028 with fallbacks; WebKit e2e                                                                 |
-| Sticky timeline feel differs from the prototype       | Medium       | Medium | Prototype formulas in `lib/timeline.ts`; step screenshots                                                    |
-| Astro CSP vs analytics scripts                        | Medium       | Medium | Analytics init in bundled code (no inline); exact origin allowlist; e2e CSP guard                            |
-| Railway `X-Real-IP` semantics change                  | Low          | Medium | Validation + fallback; global caps independent of IP; go-live verification                                   |
-| Suitability classifier over-rejects (false positives) | Medium       | Low    | By design acceptable (image first); reasons logged; model and prompt versioned; threshold and prompt tunable |
-| Prompt injection                                      | Low          | Low    | Runs after rules + moderation; strict schema; can only reject or approve already-clean text                  |
-| OpenAI / Resend pricing or terms change               | Low          | Medium | Ports allow swapping providers; caps bound usage; budget limit                                               |
-| PostHog cookieless legal interpretation               | Medium       | Low    | Flagged for the owner's legal review; can switch to consent-only with one config change                      |
-| Shared-file conflicts between parallel agents         | Medium       | High   | Stub-first composition, per-area modules, shared-surface rules, one-at-a-time merges                         |
-| Railway redeploy downtime (volume)                    | High (brief) | Low    | The site stays up on Cloudflare; UI error states; deploys only on API path changes                           |
+| Risk                                                  | Likelihood   | Impact | Mitigation                                                                                                     |
+| ----------------------------------------------------- | ------------ | ------ | -------------------------------------------------------------------------------------------------------------- |
+| Typing-mirror misalignment across browsers or IME     | Medium       | Medium | Isolated in T-028 with fallbacks; WebKit e2e                                                                   |
+| Experience chapters feel different from the prototype | Medium       | Medium | One `IntersectionObserver` picks the feature in view (`scripts/experience-features.ts`); reference screenshots |
+| Astro CSP vs analytics scripts                        | Medium       | Medium | Analytics init in bundled code (no inline); exact origin allowlist; e2e CSP guard                              |
+| Railway `X-Real-IP` semantics change                  | Low          | Medium | Validation + fallback; global caps independent of IP; go-live verification                                     |
+| Suitability classifier over-rejects (false positives) | Medium       | Low    | By design acceptable (image first); reasons logged; model and prompt versioned; threshold and prompt tunable   |
+| Prompt injection                                      | Low          | Low    | Runs after rules + moderation; strict schema; can only reject or approve already-clean text                    |
+| OpenAI / Resend pricing or terms change               | Low          | Medium | Ports allow swapping providers; caps bound usage; budget limit                                                 |
+| PostHog cookieless legal interpretation               | Medium       | Low    | Flagged for the owner's legal review; can switch to consent-only with one config change                        |
+| Shared-file conflicts between parallel agents         | Medium       | High   | Stub-first composition, per-area modules, shared-surface rules, one-at-a-time merges                           |
+| Railway redeploy downtime (volume)                    | High (brief) | Low    | The site stays up on Cloudflare; UI error states; deploys only on API path changes                             |
 
 ## 4. Readiness assessment
 

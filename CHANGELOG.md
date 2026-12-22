@@ -328,3 +328,13 @@ Checked on 2026-12-21 before any change:
 - **Small fix:** the night layer uses `overflow: clip`, so focus after a send no longer scrolls it sideways on phones.
 - **Tests:** a new e2e test covers the rate limit.
 - **Left for T15:** the heading blob is drawn at the engine's single resolution. The prototype drew it at 0.4, so it is slightly flatter there; matching that needs a per-blob resolution option in T04.
+
+#### T14b: docs describe the redesigned site (#64)
+
+- **Removed:** the old design source (`docs/design/design.html`, `extracted/`, `fidelity-report.md`, 42 old screenshots) and `docs/design-analysis.md`. `docs/design/` went from 5.7 MB to 1.1 MB.
+- **New screenshots:** 40 WebP files in `docs/design/screenshots/`, taken from the production build with reduced motion. They cover each home section plus privacy and 404, at 1440 and 390, light and dark.
+- **`docs/design-system.md`** is rewritten for the Skeuo system and cites the source files: tokens, themes, type, glass, drops, the blob engine (and how to add a shape), decor, motion rules and the performance bar, layout and seams, icons, and accessibility.
+- **ADRs:** new ADR-0020 (redesign rendering), and ADR-0019 (paper city) is marked superseded. In `open-questions.md`, the superseded rows are marked and D-39 records the 2026-12-21 decisions.
+- **`docs/requirements.md`:** removed features are marked with a reason, changed FRs are updated, and FR-17 (theme), FR-30 (Intro) and FR-31 (Outside) are new. The IDs are stable.
+- **Other docs:** `architecture.md` (motion and rendering, file tree), `guestbook-moderation.md` §10, `testing.md`, `api.md`, `security.md`, `implementation-plan.md`, `research.md`, the agent briefs, `AGENTS.md`, `CLAUDE.md` and `README.md` now match the code.
+- **`docs/content/pl-copy-review.md`:** stale rows removed, and a new "Redesign drafts (2026-12)" table (key / EN / PL), built by diffing the message modules against `main`.

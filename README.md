@@ -1,6 +1,6 @@
 # Jakub Łobos: Portfolio
 
-A bilingual (EN `/`, PL `/pl`) personal portfolio for **jakublobos.com**, with a playful hand-drawn design, a carefully moderated visitor **guestbook** ("I love connecting people through the power of frontend"), and a **contact form** delivered by email.
+A bilingual (EN `/`, PL `/pl`) personal portfolio for **jakublobos.com**, with a "Skeuo" design (a sky that turns to night, glass surfaces and a liquid blob, in light and dark), a carefully moderated visitor **guestbook** ("I love connecting people through the power of frontend"), and a **contact form** delivered by email.
 
 > **Project state (2026-10-25): planning complete, implementation not started.** The repository contains documentation, decision records, the task backlog, agent instructions, and verified root tooling. The application packages are created by task **T-001**. Commands marked † become available once the referenced task is merged.
 
@@ -94,7 +94,7 @@ e2e/  tools/  docs/  tasks/  .claude/agents/  AGENTS.md
 | Document                                                                                            | Contents                                      |
 | --------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | [requirements.md](docs/requirements.md)                                                             | FR/NFR requirements, scope, content inventory |
-| [design-analysis.md](docs/design-analysis.md) · [design-system.md](docs/design-system.md)           | design spec, tokens                           |
+| [design-system.md](docs/design-system.md) · [screenshots](docs/design/screenshots/)                 | design system, tokens, reference screenshots  |
 | [architecture.md](docs/architecture.md) · [api.md](docs/api.md)                                     | system, modules, contract                     |
 | [guestbook-moderation.md](docs/guestbook-moderation.md)                                             | newest-wins queue, layered review, archive    |
 | [security.md](docs/security.md) · [testing.md](docs/testing.md)                                     | threat model and privacy; tests and gates     |
@@ -108,4 +108,4 @@ Task by task: implementation agent → independent review agent → orchestrator
 
 ## Design reference
 
-`docs/design/design.html` (the Claude Design bundle), its readable source `docs/design/extracted/design-source.html`, and reference screenshots in `docs/design/screenshots/` (regenerate with `node tools/design/capture-design.mjs`).
+[`docs/design-system.md`](docs/design-system.md) describes the "Skeuo" design as built, and [`docs/design/screenshots/`](docs/design/screenshots/) holds screenshots of the built site (each home section, `/privacy` and the 404 at 1440 × 900 and 390 × 844, light and dark, reduced motion). Why it is rendered as it is: [ADR-0020](docs/decisions/0020-skeuo-redesign-rendering.md).
