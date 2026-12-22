@@ -46,3 +46,6 @@ if (section) {
   for (const feature of chapterOf.keys()) observer.observe(feature);
   section.dataset.enhanced = '';
 }
+
+// Without an import or export the file is a global script and its top-level names collide.
+export {};

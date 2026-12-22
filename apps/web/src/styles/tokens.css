@@ -245,6 +245,13 @@
     light-dark(#f1f2fa, #131a40) 60%,
     light-dark(#f2eff9, #171a42) 100%
   );
+  /* Starts and ends on the Skills/Guestbook seam colour, so both seams stay invisible. */
+  --gradient-outside: linear-gradient(
+    180deg,
+    light-dark(#f2eff9, #171a42) 0%,
+    light-dark(#f3f0fa, #181b44) 50%,
+    light-dark(#f2eff9, #171a42) 100%
+  );
   --gradient-guestbook: linear-gradient(
     180deg,
     light-dark(#f2eff9, #171a42) 0%,

@@ -23,14 +23,9 @@ describe('thumbMetrics', () => {
     expect(thumbMetrics(42, 70, 4000, 0).thumb).toBe(42);
   });
 
-  it('clamps overscroll and wobbles with progress', () => {
+  it('clamps overscroll', () => {
     const over = thumbMetrics(TRACK, VIEWPORT, DOC, MAX + 500);
     expect(over.offset).toBeCloseTo(TRACK - over.thumb, 9);
-    expect(thumbMetrics(TRACK, VIEWPORT, DOC, 0).rotation).toBe(0);
-    expect(thumbMetrics(TRACK, VIEWPORT, DOC, MAX / 2).rotation).toBeCloseTo(
-      Math.sin(4.5) * 1.2,
-      9,
-    );
   });
 
   it('reports a page within 2 px of the viewport as not scrollable', () => {

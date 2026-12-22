@@ -3,15 +3,11 @@
 export const MIN_THUMB = 56;
 // Sub-pixel rounding can leave a page 1-2 px taller than the viewport; that isn't scrollable.
 const SCROLLABLE_SLACK = 2;
-const WOBBLE_DEG = 1.2;
-const WOBBLE_FREQUENCY = 9;
 
 export interface ThumbMetrics {
   thumb: number;
   /** Thumb top relative to the track top: 0 at scroll top, `track - thumb` at the bottom. */
   offset: number;
-  /** Hand-drawn tilt in degrees; a function of progress so it moves with scroll. */
-  rotation: number;
   scrollable: boolean;
 }
 
@@ -40,7 +36,6 @@ export function thumbMetrics(
   return {
     thumb,
     offset: progress * (track - thumb),
-    rotation: Math.sin(progress * WOBBLE_FREQUENCY) * WOBBLE_DEG,
     scrollable: docH > viewportH + SCROLLABLE_SLACK,
   };
 }

@@ -4,11 +4,9 @@ import type { Locale } from '../../i18n/locales.ts';
 import { common } from '../../i18n/messages/common.ts';
 import { nav } from '../../i18n/messages/nav.ts';
 import { EXTERNAL_LINK, NAV_SECTIONS, navHref, SOCIAL_LINKS } from '../../lib/nav.ts';
-import PaintDrips from '../decor/PaintDrips.astro';
 import Button from '../ui/Button.astro';
-import ChromeButton from '../ui/ChromeButton.astro';
+import Icon from '../ui/Icon.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
-import Logo from './Logo.astro';
 
 interface Props {
   locale: Locale;
@@ -23,12 +21,11 @@ const n = nav(locale);
 
 <mobile-menu>
   <dialog id="mobile-menu" aria-label={m.menu}>
-    <PaintDrips variant="menu" />
     <div class="top">
-      <Logo locale={locale} {path} />
-      <ChromeButton icon="close" ariaLabel={n.closeMenu} data-menu-close>
+      <button type="button" class="chip-button" aria-label={n.closeMenu} data-menu-close>
+        <Icon name="close" size="sm" />
         {n.close}
-      </ChromeButton>
+      </button>
     </div>
     <nav class="links" aria-label={n.mobileNavigation}>
       <ol>
@@ -45,11 +42,9 @@ const n = nav(locale);
       </ol>
     </nav>
     <div class="bottom">
-      <div class="reach">
-        <Button href={`mailto:${profile.email}`} data-copy-email>
-          {n.reachMe}
-        </Button>
-      </div>
+      <Button href={`mailto:${profile.email}`} data-copy-email>
+        {n.reachMe}
+      </Button>
       <div class="row">
         <ul class="socials">
           {SOCIAL_LINKS.map(({ id, href, external }) => (
@@ -75,7 +70,7 @@ const n = nav(locale);
 </script>
 
 <style>
-  /* Body scroll lock; the page scrollbar is hidden site-wide, so nothing shifts. */
+  /* Body scroll lock while the menu is open. */
   :global(html[data-menu-open]) {
     overflow: hidden;
   }
@@ -85,7 +80,6 @@ const n = nav(locale);
   }
 
   dialog {
-    /* Full-screen sheet over the page, with the page's grid background. */
     position: fixed;
     inset: 0;
     width: 100%;
@@ -94,13 +88,9 @@ const n = nav(locale);
     max-height: none;
     margin: 0;
     padding: var(--space-14) var(--space-20) var(--space-28);
-    color: var(--color-ink);
+    color: var(--ink-primary);
     border: 0;
-    background-color: var(--color-bg);
-    background-image:
-      linear-gradient(var(--color-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-    background-size: var(--grid-cell-w) var(--grid-cell-h);
+    background: var(--gradient-menu);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -111,15 +101,11 @@ const n = nav(locale);
   }
 
   .top {
-    position: relative;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-16);
+    justify-content: flex-end;
   }
 
   .links {
-    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -128,9 +114,6 @@ const n = nav(locale);
   }
 
   ol {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -140,37 +123,35 @@ const n = nav(locale);
     display: flex;
     align-items: baseline;
     gap: var(--space-16);
-    padding: var(--space-10) 0;
-    border-bottom: var(--border-hairline) solid var(--color-line);
+    padding: var(--space-12) 0;
+    color: var(--ink-primary);
+    border-bottom: var(--border-hairline) solid var(--line-subtle);
   }
 
   .number {
-    width: var(--space-22);
+    width: var(--space-24);
     font-family: var(--font-mono);
-    font-size: var(--text-label);
-    color: var(--color-text-muted);
+    font-size: var(--type-label);
+    color: var(--ink-label);
   }
 
   .label {
     font-family: var(--font-display);
-    font-size: var(--text-menu);
-    line-height: var(--leading-heading);
+    font-size: var(--type-menu);
+    line-height: var(--leading-snug);
   }
 
   .bottom {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-20);
-  }
-
-  .reach {
-    align-self: flex-start;
+    align-items: flex-start;
+    gap: var(--space-18);
   }
 
   .row {
-    --switcher-size: var(--text-label);
+    --switcher-h: var(--control-min-h);
 
+    align-self: stretch;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -186,27 +167,27 @@ const n = nav(locale);
     margin: 0 0 0 calc(-1 * var(--space-12));
     padding: 0;
     list-style: none;
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-wide);
+    font-size: var(--type-label);
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
 
   .socials a {
     display: block;
     padding: var(--space-12);
-    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+    border-radius: var(--radius-pill);
   }
 
-  /* The sheet unrolls from the top edge (the entrance transition lives on `dialog:modal`, so it needs
-     nothing beyond `clip-path` and works in every engine).
+  .links a:hover,
+  .socials a:hover {
+    color: var(--accent);
+  }
 
-     The exit is only animated where `overlay` is supported (Chromium): `display` and `overlay` are
-     transitioned discretely so the dialog stays rendered in the top layer while the sheet retracts.
-     Safari supports `allow-discrete` for `display` but not `overlay`; with the exit transition there,
-     the dialog stays rendered yet leaves the top layer and stops matching `:modal` at once, so the
-     retracting sheet is drawn in the wrong stacking context with its flex layout gone and the links
-     flash broken. Behind the `@supports` gate those engines get no exit transition: the close is
-     instant. Under reduced motion nothing here applies. */
+  /* The sheet unrolls from the top edge; the entrance lives on `dialog:modal`, so it works in every
+     engine. The exit is animated only where `overlay` transitions exist (Chromium): Safari drops the
+     dialog from the top layer at once and would draw the retracting sheet broken, so it closes
+     instantly there. */
   @media (prefers-reduced-motion: no-preference) {
     dialog {
       clip-path: inset(0 0 100% 0);
@@ -215,7 +196,7 @@ const n = nav(locale);
 
     @supports (overlay: auto) {
       dialog {
-        --sheet-exit: calc(var(--duration-panel) * 0.65);
+        --sheet-exit: calc(var(--duration-surface) * 0.65);
 
         transition:
           clip-path var(--sheet-exit) var(--ease-standard),
@@ -227,7 +208,7 @@ const n = nav(locale);
     dialog:modal {
       clip-path: inset(0);
       pointer-events: auto;
-      transition: clip-path var(--duration-panel) var(--ease-standard);
+      transition: clip-path var(--duration-surface) var(--ease-out);
     }
 
     @starting-style {
@@ -239,8 +220,8 @@ const n = nav(locale);
     /* Entrance only: on close the links stay put under the retracting sheet. */
     dialog:modal li,
     dialog:modal .bottom {
-      animation: menu-in var(--duration-type) var(--ease-type) backwards;
-      animation-delay: calc(var(--duration-press) * (1 + var(--step, 0) * 0.4));
+      animation: menu-in var(--duration-fade) var(--ease-out) backwards;
+      animation-delay: calc(var(--duration-fast) * (0.5 + var(--step, 0) * 0.2));
     }
 
     dialog:modal li:nth-child(2) {
@@ -255,19 +236,22 @@ const n = nav(locale);
       --step: 3;
     }
 
-    dialog:modal li:nth-child(5) {
-      --step: 4;
-    }
-
     dialog:modal .bottom {
-      --step: 5;
+      --step: 4;
     }
   }
 
   @keyframes menu-in {
     from {
       opacity: 0;
-      transform: translateY(0.6em) rotate(2deg);
+      transform: translateY(0.4em);
+    }
+  }
+
+  @media (forced-colors: active) {
+    dialog {
+      background: Canvas;
+      border: var(--border-hairline) solid CanvasText;
     }
   }
 </style>

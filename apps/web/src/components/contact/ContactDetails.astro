@@ -119,6 +119,13 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     color: var(--color-ink);
   }
 
+  /* The revealed number shares its block with the live-region text, so colour alone can't mark
+     it as a link (axe link-in-text-block). */
+  .result :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
   .failed,
   .nojs {
     font-size: var(--text-caption);
