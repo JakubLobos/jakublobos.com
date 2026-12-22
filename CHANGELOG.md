@@ -312,3 +312,19 @@ Checked on 2026-12-21 before any change:
 - **Left for T14:**
   - paper-city mentions in `docs/architecture.md`, ADR-0019 and `tasks/T-096`;
   - the `intro` messages in `tools/i18n/export-copy.ts`.
+
+#### T12: contact night section (#60)
+
+- **The contact section is always night,** on a navy sky with stars, the planet band at its foot and fog.
+- **Heading:** the serif heading with an in-place lit blob next to its last word, then the prototype's lead.
+- **Form:** a glass form whose fields keep the visible mono tags (`YOUR NAME` / `TWOJE IMIĘ`, `EMAIL`, `MESSAGE`). Placeholders are hints only.
+- **Send row:** the "Send message" drop, with a "⌘/Ctrl + Enter" hint on desktop and the privacy note on its own line.
+- **Logic kept:** the failure state with a focused "Try again", the rate-limit state, the draft across reloads, copy-email, "Send another", and the phone behind Turnstile ("Show number").
+- **Details:** email, phone, GitHub and LinkedIn in a centred row of mono labels, one column on phones. The languages row is dropped because the footer already shows the languages.
+- **Footer seam:**
+  - A new `--contact-floor` token. The planet band runs under the night footer.
+  - The night footer has no background; it fills the band, with its content at the bottom.
+  - Privacy and 404 keep the plain footer.
+- **Small fix:** the night layer uses `overflow: clip`, so focus after a send no longer scrolls it sideways on phones.
+- **Tests:** a new e2e test covers the rate limit.
+- **Left for T15:** the heading blob is drawn at the engine's single resolution. The prototype drew it at 0.4, so it is slightly flatter there; matching that needs a per-blob resolution option in T04.
