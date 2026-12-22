@@ -4,8 +4,10 @@ import { BlobPhysics, SETTLED_ENERGY } from '../../lib/blob/physics.ts';
 import {
   FrameBudget,
   initialTier,
+  parseBlobRes,
   QUALITY_TIERS,
   qualityFor,
+  withRes,
   type BlobQuality,
 } from '../../lib/blob/quality.ts';
 import {
@@ -89,11 +91,13 @@ abstract class BlobView {
   private off: (() => void) | null = null;
   private calm = 0;
   private dirty = true;
+  private readonly res: number;
 
-  constructor(canvas: HTMLCanvasElement, seed: number) {
+  constructor(canvas: HTMLCanvasElement, seed: number, res = 1) {
     this.canvas = canvas;
+    this.res = res;
     this.physics = new BlobPhysics(seed);
-    this.renderer = new BlobRenderer(canvas, this.physics.count, engine.quality, {
+    this.renderer = new BlobRenderer(canvas, this.physics.count, withRes(engine.quality, res), {
       lost: () => {
         this.sleep();
         this.setLive(false);
@@ -132,7 +136,7 @@ abstract class BlobView {
   }
 
   setQuality(quality: BlobQuality): void {
-    this.renderer.setQuality(quality);
+    this.renderer.setQuality(withRes(quality, this.res));
     this.redraw();
   }
 
@@ -169,7 +173,7 @@ class StaticBlob extends BlobView {
   inView = false;
 
   constructor(canvas: HTMLCanvasElement, seed: number) {
-    super(canvas, seed);
+    super(canvas, seed, parseBlobRes(canvas.dataset.res));
     this.hosts = canvas.parentElement ? [canvas.parentElement] : [];
     canvas.addEventListener('pointermove', (e) => {
       const r = canvas.getBoundingClientRect();

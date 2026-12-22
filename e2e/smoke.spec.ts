@@ -28,6 +28,19 @@ test.describe('@smoke pages', () => {
       await expectNoA11yViolations(page);
     });
   }
+
+  test.describe('in the dark theme', () => {
+    test.use({ colorScheme: 'dark' });
+
+    for (const { path, locale } of PAGES) {
+      test(`${locale} ${path} is accessible`, async ({ page }) => {
+        await gotoLocale(page, locale, path);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        await page.waitForLoadState('load');
+        await expectNoA11yViolations(page);
+      });
+    }
+  });
 });
 
 test.describe('@smoke language negotiation', () => {

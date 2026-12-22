@@ -35,8 +35,6 @@ for (const toggle of toggles) {
     writeTheme(storage, stored);
     apply();
   });
-  // Hidden in the HTML so it never shows without JS.
-  toggle.hidden = false;
 }
 
 system.addEventListener('change', apply);

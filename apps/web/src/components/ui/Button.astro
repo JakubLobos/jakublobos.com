@@ -87,7 +87,8 @@ const data = {
   // The jelly face is decoration: fetch it after first paint, and only when motion is welcome.
   const motion = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
   const load = (): void => {
-    void import('../../scripts/motion/drops.ts');
+    // A load cut short (a navigation, a dropped connection) leaves the static faces.
+    import('../../scripts/motion/drops.ts').catch(() => undefined);
   };
   const later = (): void => {
     if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 });

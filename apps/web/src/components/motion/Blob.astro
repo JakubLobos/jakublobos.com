@@ -11,10 +11,12 @@ interface Props {
   lock?: boolean;
   /** Centred at the parent's top padding instead of the viewport centre. */
   anchor?: 'top';
+  /** An in-place blob's density buffer as a share of full size (0, 1]: lower draws it softer. */
+  res?: number;
   class?: string;
 }
 
-const { shape, name, lock = false, anchor, class: className } = Astro.props;
+const { shape, name, lock = false, anchor, res, class: className } = Astro.props;
 const path = placeholderPath();
 const shadowId = placeholderId();
 const isSlot = name !== undefined;
@@ -28,7 +30,7 @@ const isSlot = name !== undefined;
   data-anchor={isSlot ? anchor : undefined}
   aria-hidden="true"
 >
-  {!isSlot && <canvas class="blob-canvas" data-blob data-active={shape} />}
+  {!isSlot && <canvas class="blob-canvas" data-blob data-active={shape} data-res={res} />}
   <svg class="blob-placeholder" viewBox="0 0 160 100" focusable="false">
     <defs>
       <radialGradient id={shadowId}>

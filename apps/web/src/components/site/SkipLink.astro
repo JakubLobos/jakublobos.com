@@ -12,21 +12,25 @@ const { locale } = Astro.props;
 <a href="#top">{common(locale).skipToContent}</a>
 
 <style>
-  /* Parked above the viewport; slides into view on keyboard focus. */
+  /* A glass pill parked above the viewport; slides into view on keyboard focus. */
   a {
     position: fixed;
     top: var(--space-12);
     left: var(--space-12);
     z-index: var(--z-skip);
-    padding: var(--space-10) var(--space-18);
-    font-family: var(--font-ui);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-h);
+    padding: 0 var(--space-18);
+    font-family: var(--font-body);
     font-weight: var(--weight-medium);
-    font-size: var(--type-small);
-    color: var(--tag-ink);
-    background: var(--tag-paper);
-    border: var(--border-thick) solid var(--tag-ink);
-    border-radius: var(--radius-tag);
-    box-shadow: var(--shadow-tag-raised);
+    font-size: var(--type-nav);
+    color: var(--ink-primary);
+    background: var(--surface-glass);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     transform: translateY(calc(-100% - var(--space-24)));
   }
 
@@ -37,6 +41,14 @@ const { locale } = Astro.props;
   @media (prefers-reduced-motion: no-preference) {
     a {
       transition: transform var(--duration-instant) var(--ease-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    a {
+      color: LinkText;
+      background: Canvas;
+      border: var(--border-hairline) solid LinkText;
     }
   }
 </style>
