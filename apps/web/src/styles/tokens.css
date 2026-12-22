@@ -265,6 +265,8 @@
     light-dark(#121a3a, #101835) 62%,
     #0a1024 100%
   );
+  /* Darkens the contact floor under the planet; the same in both themes. */
+  --gradient-contact-floor: linear-gradient(180deg, rgb(10 16 36 / 0), rgb(10 16 36 / 0.35));
   --gradient-menu: linear-gradient(
     180deg,
     light-dark(#c9dcf7, #0a1024) 0%,
@@ -344,6 +346,8 @@
   --icon-size-sm: 16px;
   --heading-max-narrow: 520px;
   --heading-max-wide: 640px;
+  /* The planet band at the foot of the contact sky; on the home page the footer sits in it. */
+  --contact-floor: clamp(240px, 23vw, 340px);
   /* Tall enough that a click survives the error line appearing above it on mousedown. */
   --drop-form-min-w: 210px;
   --drop-form-min-h: 52px;

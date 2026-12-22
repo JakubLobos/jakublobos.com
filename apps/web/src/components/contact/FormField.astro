@@ -1,5 +1,6 @@
 ---
-// The error line is always in the DOM (empty) so a later text change is announced.
+// The error line is always in the DOM (empty) so a later text change is announced. The label is
+// the control's accessible name; the placeholder shows it, as in the prototype's night form.
 import TypingField from '../ui/TypingField.astro';
 
 interface Props {
@@ -27,7 +28,7 @@ const countId = `${id}-count`;
     {...field}
     id={id}
     name={name}
-    tag={label}
+    ariaLabel={label}
     autoGrow={field.as === 'textarea'}
     required
     describedBy={counter ? `${errorId} ${countId}` : errorId}

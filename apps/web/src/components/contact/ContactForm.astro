@@ -17,23 +17,25 @@ const { locale } = Astro.props;
 const m = contactMessages(locale).form;
 ---
 
-<contact-form data-locale={locale}>
+<contact-form data-locale={locale} data-phase="idle">
   <form class="form" novalidate inert aria-label={m.label}>
-    <FormField
-      name="name"
-      label={m.name.label}
-      placeholder={m.name.placeholder}
-      maxlength={CONTACT_NAME_MAX}
-      autocomplete="name"
-    />
-    <FormField
-      name="email"
-      label={m.email.label}
-      placeholder={m.email.placeholder}
-      maxlength={CONTACT_EMAIL_MAX}
-      autocomplete="email"
-      inputmode="email"
-    />
+    <div class="pair">
+      <FormField
+        name="name"
+        label={m.name.label}
+        placeholder={m.name.placeholder}
+        maxlength={CONTACT_NAME_MAX}
+        autocomplete="name"
+      />
+      <FormField
+        name="email"
+        label={m.email.label}
+        placeholder={m.email.placeholder}
+        maxlength={CONTACT_EMAIL_MAX}
+        autocomplete="email"
+        inputmode="email"
+      />
+    </div>
     <FormField
       name="message"
       label={m.message.label}
@@ -52,29 +54,35 @@ const m = contactMessages(locale).form;
       </label>
     </div>
 
-    <div class="actions">
-      <Button type="submit" minWidth="form" data-submit>
-        <span class="state" data-when="idle">
-          {m.submit}
-        </span>
-        <span class="state" data-when="sending" hidden>
-          <Spinner />
-          {m.sending}
-        </span>
-        <span class="state" data-when="sent" hidden>
-          <CheckIcon />
-          {m.sent}
-        </span>
-      </Button>
-      <span class="status" aria-live="polite" data-status></span>
-      <button type="button" class="again" data-again hidden>
-        {m.sendAnother}
-      </button>
+    <div class="row">
+      <p class="hint">{m.hint}</p>
+      <div class="actions">
+        <Button type="submit" minWidth="form" data-submit>
+          <span class="state" data-when="idle">
+            {m.submit}
+          </span>
+          <span class="state" data-when="retry" hidden>
+            {m.retry}
+          </span>
+          <span class="state" data-when="sending" hidden>
+            <Spinner />
+            {m.sending}
+          </span>
+          <span class="state" data-when="sent" hidden>
+            <CheckIcon />
+            {m.sent}
+          </span>
+        </Button>
+        <span class="status" aria-live="polite" data-status></span>
+        <button type="button" class="again" data-again hidden>
+          {m.sendAnother}
+        </button>
+      </div>
     </div>
-
     <p class="notice">
       {m.notice} <a href={alternatePath(locale, '/privacy')}>{m.privacy}</a>
     </p>
+
     <p class="nojs">{m.noScript}</p>
   </form>
 </contact-form>
@@ -84,25 +92,79 @@ const m = contactMessages(locale).form;
 </script>
 
 <style>
+  /* Form geometry from the prototype. */
   contact-form {
+    --contact-pair-min: 250px;
+    --contact-status-max: 420px;
     display: block;
   }
 
   .form {
     display: flex;
     flex-direction: column;
-    gap: var(--space-28);
+    gap: var(--space-12);
+    text-align: start;
+  }
+
+  /* Name and email side by side once both fit. */
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--contact-pair-min)), 1fr));
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-14) var(--space-20);
+    padding-top: var(--space-10);
+  }
+
+  .hint,
+  .notice,
+  .nojs {
+    margin: 0;
+    font-size: var(--type-caption);
+    line-height: var(--leading-ui);
+    color: var(--ink-subtle);
+  }
+
+  /* The shortcut is for keyboards; it is no help on touch screens or while a send is under way. */
+  @media (hover: none), (width < 640px) {
+    .hint {
+      display: none;
+    }
+  }
+
+  /* Once there is a status (sending, sent, failed), it takes the row. */
+  contact-form:not([data-phase='idle']) .hint,
+  .row:has(.status:not(:empty)) .hint {
+    display: none;
+  }
+
+  .notice a {
+    color: var(--ink-strong);
+    text-decoration: underline;
+    text-underline-offset: var(--space-4);
+  }
+
+  .notice a:hover {
+    color: var(--ink-primary);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-16) var(--space-20);
-    padding-top: var(--space-4);
+    justify-content: flex-end;
+    gap: var(--space-14) var(--space-20);
+    margin-inline-start: auto;
   }
 
-  /* The button's three faces: the script flips `hidden` on two of them. */
+  /* The button's faces: the script shows one at a time. */
   .state {
     display: inline-flex;
     align-items: center;
@@ -114,50 +176,53 @@ const m = contactMessages(locale).form;
   }
 
   .status {
-    font-size: var(--text-caption);
-    line-height: var(--leading-status);
-    color: var(--color-text-muted);
+    max-width: var(--contact-status-max);
+    font-size: var(--type-caption);
+    line-height: var(--leading-ui);
+    color: var(--ink-body);
   }
 
-  /* Set by the script; see the note in ContactDetails. */
+  .status:empty {
+    display: none;
+  }
+
+  /* Set by the script, which the unused-selector lint can't see (hence :global on the attribute). */
   .status:global([data-tone='error']) {
-    color: var(--color-danger);
+    color: var(--ink-danger);
   }
 
   .again {
     padding: var(--space-2) 0;
     font: inherit;
-    font-size: var(--text-caption);
-    color: var(--color-ink);
+    font-size: var(--type-caption);
+    color: var(--ink-primary);
     background: transparent;
     border: 0;
-    border-bottom: var(--border-hairline) solid var(--color-ink);
+    border-bottom: var(--border-hairline) solid var(--line-strong);
     cursor: pointer;
-    transition:
-      color var(--duration-hover) var(--ease-standard),
-      border-color var(--duration-hover) var(--ease-standard);
+  }
+
+  .again[hidden] {
+    display: none;
   }
 
   .again:hover {
-    color: var(--color-primary);
-    border-bottom-color: var(--color-primary);
+    color: var(--accent);
+    border-bottom-color: var(--accent);
   }
 
-  .notice,
-  .nojs {
-    margin: 0;
-    font-size: var(--text-caption);
-    line-height: var(--leading-caption);
-    color: var(--color-text-muted);
+  .again:focus-visible,
+  .notice a:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-offset);
   }
 
-  .notice a {
-    color: inherit;
-    text-decoration: underline;
-  }
-
-  .notice a:hover {
-    color: var(--color-primary);
+  @media (prefers-reduced-motion: no-preference) {
+    .again {
+      transition:
+        color var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard);
+    }
   }
 
   .nojs {
@@ -171,12 +236,18 @@ const m = contactMessages(locale).form;
 
     .nojs {
       display: block;
+      text-align: center;
     }
   }
 
   @media (forced-colors: active) {
     .notice a {
       color: LinkText;
+    }
+
+    .again {
+      color: ButtonText;
+      border-bottom-color: ButtonText;
     }
   }
 </style>

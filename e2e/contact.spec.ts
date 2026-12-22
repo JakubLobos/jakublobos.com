@@ -16,16 +16,16 @@ const CONTACT = `${API}/api/contact`;
 const PHONE = `${API}/api/contact/phone`;
 
 async function fillForm(page: Page, message: string): Promise<void> {
-  await page.getByLabel('YOUR NAME').fill('Jane Doe');
-  await page.getByLabel('EMAIL', { exact: true }).fill('jane@company.com');
-  await page.getByLabel('MESSAGE', { exact: true }).fill(message);
+  await page.getByLabel('Your name').fill('Jane Doe');
+  await page.getByLabel('Email', { exact: true }).fill('jane@company.com');
+  await page.getByLabel('Message', { exact: true }).fill(message);
 }
 
 // The API's global cap is 20 messages/hour, so only one project sends real ones; the others get
 // the same status codes stubbed and still exercise every state of the form.
 test.describe('@contact form', () => {
-  // The stubbed 503 of the mailer-failure journey is logged by the browser as a failed load.
-  test.use({ ignoredConsoleErrors: [/Failed to load resource|status of 503/i] });
+  // The stubbed 503 and 429 responses are logged by the browser as a failed load.
+  test.use({ ignoredConsoleErrors: [/Failed to load resource|status of (503|429)/i] });
 
   test.beforeEach(async ({ page }) => {
     await gotoLocale(page, 'en');
@@ -48,11 +48,11 @@ test.describe('@contact form', () => {
 
     // Only the message starts over; the sender's name and email are kept.
     await page.getByRole('button', { name: 'Send another' }).click();
-    const message = page.getByLabel('MESSAGE', { exact: true });
+    const message = page.getByLabel('Message', { exact: true });
     await expect(message).toBeFocused();
     await expect(message).toHaveValue('');
-    await expect(page.getByLabel('YOUR NAME')).toHaveValue('Jane Doe');
-    await expect(page.getByLabel('EMAIL', { exact: true })).toHaveValue('jane@company.com');
+    await expect(page.getByLabel('Your name')).toHaveValue('Jane Doe');
+    await expect(page.getByLabel('Email', { exact: true })).toHaveValue('jane@company.com');
     await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled();
   });
 
@@ -63,7 +63,7 @@ test.describe('@contact form', () => {
     });
     await page.getByRole('button', { name: 'Send message' }).click();
 
-    await expect(page.getByLabel('YOUR NAME')).toBeFocused();
+    await expect(page.getByLabel('Your name')).toBeFocused();
     await expect(page.locator('#contact-name-error')).toHaveText('Please tell me your name.');
     await expect(page.locator('#contact-email-error')).toHaveText('I need your email to reply.');
     await expect(page.locator('#contact-message-error')).toHaveText(
@@ -74,12 +74,12 @@ test.describe('@contact form', () => {
   });
 
   test('shows field errors and focuses the first invalid field', async ({ page }) => {
-    await page.getByLabel('YOUR NAME').fill('Jane Doe');
-    await page.getByLabel('EMAIL', { exact: true }).fill('jane@company');
+    await page.getByLabel('Your name').fill('Jane Doe');
+    await page.getByLabel('Email', { exact: true }).fill('jane@company');
     await page.getByRole('button', { name: 'Send message' }).click();
 
-    await expect(page.getByLabel('EMAIL', { exact: true })).toBeFocused();
-    await expect(page.getByLabel('EMAIL', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByLabel('Email', { exact: true })).toBeFocused();
+    await expect(page.getByLabel('Email', { exact: true })).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('#contact-email-error')).toHaveText(
       'That email doesn’t look quite right.',
     );
@@ -105,9 +105,23 @@ test.describe('@contact form', () => {
     await expect(page.locator('#contact [data-status]')).toHaveText(
       'Couldn’t send your message right now. Please try again, or email me directly.',
     );
-    await expect(page.getByLabel('YOUR NAME')).toHaveValue('Jane Doe');
-    await expect(page.getByLabel('EMAIL', { exact: true })).toHaveValue('jane@company.com');
-    await expect(page.getByLabel('MESSAGE', { exact: true })).toHaveValue(message);
+    await expect(page.getByLabel('Your name')).toHaveValue('Jane Doe');
+    await expect(page.getByLabel('Email', { exact: true })).toHaveValue('jane@company.com');
+    await expect(page.getByLabel('Message', { exact: true })).toHaveValue(message);
+    // The drop turns into the retry and keeps focus.
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
+  });
+
+  test('a rate limit has its own message and no retry offer', async ({ page }) => {
+    await page.route(CONTACT, (route) =>
+      fulfillJson(route, 429, { error: { code: 'RATE_LIMITED', message: 'slow down' } }),
+    );
+    await fillForm(page, 'I would love to talk about a project.');
+    await page.getByRole('button', { name: 'Send message' }).click();
+
+    await expect(page.locator('#contact [data-status]')).toHaveText(
+      'Too many messages. Please try again later.',
+    );
     await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled();
   });
 });
@@ -119,9 +133,9 @@ test.describe('@contact draft', () => {
     if (!sendsForReal(testInfo.project.name)) {
       await page.route(CONTACT, (route) => fulfillJson(route, 200, { data: { status: 'sent' } }));
     }
-    const name = page.getByLabel('YOUR NAME');
-    const email = page.getByLabel('EMAIL', { exact: true });
-    const message = page.getByLabel('MESSAGE', { exact: true });
+    const name = page.getByLabel('Your name');
+    const email = page.getByLabel('Email', { exact: true });
+    const message = page.getByLabel('Message', { exact: true });
     const open = async () => {
       await page.locator('#contact').scrollIntoViewIfNeeded();
       await expect(page.locator('#contact form')).not.toHaveAttribute('inert');
