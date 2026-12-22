@@ -14,6 +14,15 @@
   --accent: light-dark(#2a64e0, #9dbbff);
   /* The prototype keeps #2a64e0 in dark, which misses 3:1 on dark glass. */
   --focus-color: light-dark(#2a64e0, #9dbbff);
+  /* Marker yellow: text selection and the copy tag's tick, the same in both themes. */
+  --marker: #fdf25c;
+  --marker-ink: #1f1f1e;
+
+  /* Paper tags (skip link, the copy tag): an ink outline on paper, the same in both themes. */
+  --tag-ink: #2b2b2b;
+  --tag-paper: #fbfbfa;
+  --shadow-tag: 2px 3px 0 var(--tag-ink);
+  --shadow-tag-raised: 0 4px 0 var(--tag-ink);
 
   /* Colour: lines, from the text colour at low alpha */
   --line-faint: light-dark(rgb(31 42 68 / 0.08), rgb(226 232 246 / 0.08)); /* hover fills */
@@ -21,9 +30,7 @@
   --line-default: light-dark(rgb(31 42 68 / 0.12), rgb(226 232 246 / 0.12));
   --line-strong: light-dark(rgb(31 42 68 / 0.35), rgb(226 232 246 / 0.35));
 
-  /* Colour: glows and shadow tint */
-  --glow-warm: light-dark(rgb(255 206 170), rgb(70 52 140));
-  --glow-cool: light-dark(rgb(196 180 240), rgb(29 26 60));
+  /* Colour: shadow tint */
   --shadow-tint: light-dark(rgb(31 52 110 / 0.45), rgb(0 0 0 / 0.7));
   --shadow-tint-soft: light-dark(rgb(31 52 110 / 0.06), transparent);
 
@@ -127,22 +134,16 @@
 
   /* Guestbook paints. The pastels are fills only; text uses the -text variants (AA). */
   --paint-sky: #7fa6ee;
-  --paint-sky-tint: rgb(127 166 238 / 0.45);
   --paint-sky-text: light-dark(#4366a9, #7fa6ee);
   --paint-lavender: #a796f0;
-  --paint-lavender-tint: rgb(167 150 240 / 0.45);
   --paint-lavender-text: light-dark(#6c59ae, #a796f0);
   --paint-peach: #f2a98c;
-  --paint-peach-tint: rgb(242 169 140 / 0.5);
   --paint-peach-text: light-dark(#97563b, #f2a98c);
   --paint-blush: #ee9fbf;
-  --paint-blush-tint: rgb(238 159 191 / 0.45);
   --paint-blush-text: light-dark(#97506e, #ee9fbf);
   --paint-mint: #8fd0bd;
-  --paint-mint-tint: rgb(143 208 189 / 0.5);
   --paint-mint-text: light-dark(#317261, #8fd0bd);
   --paint-ink: #2a64e0;
-  --paint-ink-tint: rgb(42 100 224 / 0.35);
   --paint-ink-text: light-dark(#245ed9, #9dbbff);
   /* Paint chips: a lit bead with a selection ring. */
   --paint-bead-light: rgb(255 255 255 / 0.85);
@@ -360,7 +361,6 @@
   --space-24: 24px;
   --space-28: 28px;
   --space-32: 32px;
-  --space-36: 36px;
   --space-40: 40px;
   --space-48: 48px;
   --space-56: 56px;
@@ -375,6 +375,7 @@
   --control-icon-size: 38px;
   --icon-size: 18px;
   --icon-size-sm: 16px;
+  --icon-size-text: 0.9em; /* icons inside running text */
   --heading-max-narrow: 520px;
   --heading-max-wide: 640px;
   /* The planet band at the foot of the contact sky; on the home page the footer sits in it. */
@@ -397,12 +398,16 @@
   --radius-panel: 24px; /* cookie banner, popovers */
   --radius-field-multiline: 26px;
   --radius-dialog: 30px;
+  --radius-tag-sm: 6px;
+  --radius-tag: 8px;
   --border-hairline: 1px;
   --border-thick: 2px;
   --focus-outline: 2px solid var(--focus-color);
   --focus-offset: 2px;
 
   /* Motion */
+  --duration-instant: 120ms; /* press feedback */
+  --duration-quick: 200ms;
   --duration-fast: 250ms; /* hover and colour */
   --duration-fade: 350ms;
   --duration-theme: 400ms; /* backgrounds on a theme change */
@@ -423,7 +428,7 @@
   --z-float: 3; /* scroll glow, travelling blob */
   --z-header: 4;
   --z-scrollbar: 5;
+  --z-confetti: 6; /* read by scripts/confetti.ts */
   --z-cookie: 8;
-  --z-menu: 9;
   --z-skip: 10;
 }

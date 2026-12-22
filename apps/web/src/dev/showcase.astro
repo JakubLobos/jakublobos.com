@@ -1,18 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
-import ChromeButton from '../components/ui/ChromeButton.astro';
 import GlassCard from '../components/ui/GlassCard.astro';
 import Icon from '../components/ui/Icon.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
-import Highlight from '../components/ui/Highlight.astro';
 import Spinner from '../components/ui/Spinner.astro';
-import CheckIcon from '../components/ui/CheckIcon.astro';
-import ExternalLinkIcon from '../components/ui/ExternalLinkIcon.astro';
 import TypingField from '../components/ui/TypingField.astro';
 import LanguageSwitcher from '../components/site/LanguageSwitcher.astro';
 import PaintPicker from '../components/guestbook/PaintPicker.astro';
-import CookieIcon from '../components/decor/CookieIcon.astro';
 import { ICON_NAMES } from '../components/ui/icons.ts';
 import { guestbook } from '../i18n/messages/guestbook.ts';
 import { PAINTS, PICKER_ORDER } from '../lib/paints.ts';
@@ -20,14 +15,13 @@ import { PAINTS, PICKER_ORDER } from '../lib/paints.ts';
 // Every T03 component is shown three times: forced light, forced dark and the night scope.
 const scopes = ['light', 'dark', 'night'] as const;
 const paintNames = guestbook('en').paint;
-const quote = 'Zażółć gęślą jaźń, a quote that spans several lines of text in the guestbook';
 
 // Skeuo tokens (T02). The header toggle switches the theme; the night panel is dark in both.
 const inks = ['primary', 'body', 'subtle', 'label', 'strong', 'faint', 'danger'].map(
   (n) => `--ink-${n}`,
 );
 const lines = ['faint', 'subtle', 'default', 'strong'].map((n) => `--line-${n}`);
-const plainColours = ['--surface-page', '--accent', '--focus-color', '--glow-warm', '--glow-cool'];
+const plainColours = ['--surface-page', '--accent', '--focus-color'];
 const typeScale = [
   ['display-xl', 'serif'],
   ['quote', 'serif-italic'],
@@ -65,7 +59,7 @@ const gradients = [
 ---
 
 <BaseLayout locale="en" seoKey="home" path="/__showcase">
-  <main class="container showcase">
+  <main class="showcase">
     <h1 class="display">Showcase</h1>
     <p class="note">Dev only. Not part of the production build.</p>
 
@@ -429,11 +423,6 @@ const gradients = [
                     data-token={PAINTS[id].swatchVar}
                     data-prop="background"
                   ></span>
-                  <span
-                    class="paint-swatch"
-                    data-token={PAINTS[id].tintVar}
-                    data-prop="background"
-                  ></span>
                   <span class="paint-text" data-token={PAINTS[id].textVar} data-prop="color">
                     {paintNames[id]}
                   </span>
@@ -457,35 +446,11 @@ const gradients = [
     <p class="f-ui">Ubuntu 500: Menu Close ąęśćżźńó</p>
     <p class="f-mono">JetBrains Mono 400: 01 — EXPERIENCE ąęśćżźńó</p>
 
-    <h2>Old components still in use (header until T06, removed in T14)</h2>
+    <h2>Language switcher</h2>
     <div class="row">
-      <ChromeButton icon="menu" ariaLabel="Open menu">
-        Menu
-      </ChromeButton>
-      <ChromeButton icon="close" ariaLabel="Close menu">
-        Close
-      </ChromeButton>
       <LanguageSwitcher locale="en" path="/privacy" />
       <LanguageSwitcher locale="pl" path="/privacy" />
-      <span class="old-icons">
-        <CheckIcon />
-        <ExternalLinkIcon />
-        <CookieIcon />
-      </span>
     </div>
-    <p class="hl-text">
-      Marker highlight: <Highlight>figma</Highlight>, wrapped on every line:
-      <Highlight pad="md">{quote}</Highlight>.
-    </p>
-    <ul class="hl-paints">
-      {PICKER_ORDER.map((id) => (
-        <li class="hl-text">
-          <Highlight tint={id} pad="md">
-            {paintNames[id]}
-          </Highlight>
-        </li>
-      ))}
-    </ul>
   </main>
 </BaseLayout>
 
@@ -801,7 +766,8 @@ const gradients = [
 
   .showcase {
     max-width: var(--section-max);
-    padding-block: var(--space-48);
+    margin-inline: auto;
+    padding: var(--space-48) var(--space-24);
   }
   .display {
     margin: 0;
@@ -841,23 +807,5 @@ const gradients = [
   }
   .f-mono {
     font-family: var(--font-mono);
-  }
-  .old-icons {
-    display: inline-flex;
-    gap: var(--space-12);
-    color: var(--ink-primary);
-  }
-  .hl-text {
-    max-width: 560px;
-    font-size: var(--type-lead);
-    font-weight: var(--weight-medium);
-    line-height: var(--leading-text);
-  }
-  .hl-paints {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-16);
-    padding: 0;
-    list-style: none;
   }
 </style>

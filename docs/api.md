@@ -225,4 +225,4 @@ Per-client limiters count every request, including invalid ones, to slow brute-f
 | 429                                           | "You've left a few marks already. Try again in a few minutes."                                                  | "Too many messages. Please try again later."         |
 | 503 / network / timeout / unexpected          | "Couldn't send that right now. Please try again in a moment."                                                   | failure status; button back to idle; fields kept     |
 
-Copy lives in `apps/web/src/i18n/messages/errors.ts` (generic) and `messages/guestbook.ts` / `messages/contact.ts` (field codes).
+Copy lives in the feature's message module: `apps/web/src/i18n/messages/guestbook.ts` (`submitErrors`, `fieldErrors`) and `messages/contact.ts` (`form.failure`, `form.rateLimited`, `errors`).

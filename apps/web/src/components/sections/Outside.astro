@@ -13,7 +13,7 @@ const { locale } = Astro.props;
 const messages = outsideMessages(locale);
 ---
 
-<section id="outside" class="outside full-bleed" aria-labelledby="outside-heading">
+<section id="outside" class="outside" aria-labelledby="outside-heading">
   <div class="inner">
     <div class="copy">
       <SectionHeading title={messages.title} lead={messages.body} id="outside-heading" />

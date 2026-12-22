@@ -4,7 +4,7 @@ import { prefersReducedMotion, tokenDuration } from './motion.ts';
 
 // `var()` resolves against the element, so the flash follows the token. The last frame is left
 // implicit and lands on the element's own colour.
-const FLASH = 'var(--color-danger)';
+const FLASH = 'var(--ink-danger)';
 const FLASH_ONLY: Keyframe[] = [{ color: FLASH, offset: 0.1 }, { color: FLASH, offset: 0.5 }, {}];
 const SHAKE: Keyframe[] = [
   { transform: 'translateX(0)' },
@@ -36,7 +36,7 @@ export function nudge(
   const keyframes = flash ? (reduced ? FLASH_ONLY : SHAKE_FLASH) : SHAKE;
   const animation = element.animate(keyframes, {
     // Linear, because an eased curve would squeeze the swings into the first few milliseconds.
-    duration: tokenDuration(element, '--duration-panel'),
+    duration: tokenDuration(element, '--duration-fade'),
     easing: 'linear',
   });
   running.set(element, animation);

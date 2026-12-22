@@ -70,8 +70,7 @@ export default defineConfig([
   },
 
   {
-    // tools/design scripts pass callbacks to page.evaluate(), which run in the browser.
-    files: ['apps/web/src/**/*.{ts,astro}', 'tools/design/**/*.{js,mjs,ts}'],
+    files: ['apps/web/src/**/*.{ts,astro}'],
     languageOptions: { globals: { ...globals.browser } },
   },
 

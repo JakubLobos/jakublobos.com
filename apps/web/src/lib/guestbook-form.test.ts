@@ -57,7 +57,7 @@ describe('checkSubmission', () => {
 });
 
 describe('createSubmitController', () => {
-  it('sends the normalized body once and reports the echo for the modal', async () => {
+  it('sends the normalized body once and reports the echo for the quote', async () => {
     const { controller, send } = setup();
 
     await expect(controller.submit(input)).resolves.toEqual({

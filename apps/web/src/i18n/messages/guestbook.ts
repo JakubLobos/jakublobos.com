@@ -11,7 +11,6 @@ export const guestbook = defineMessages({
     loadError: 'Couldn’t load the latest mark right now.',
     retry: 'Try again',
     form: {
-      label: 'Your message',
       tag: 'NOTE',
       placeholder: 'Leave your mark for the next visitor…',
       paintLegend: 'Pick your paint',
@@ -86,7 +85,6 @@ export const guestbook = defineMessages({
     loadError: 'Nie udało się teraz wczytać najnowszego wpisu.',
     retry: 'Spróbuj ponownie',
     form: {
-      label: 'Twoja wiadomość',
       tag: 'WPIS',
       placeholder: 'Zostaw ślad dla kolejnego gościa…',
       paintLegend: 'Wybierz kolor farby',

@@ -7,9 +7,7 @@ interface Props {
   name: string;
   maxlength: number;
   placeholder: string;
-  /** `bare`: no chrome or focus ring; the consuming row draws both (guestbook until T11). */
-  variant?: 'glass' | 'bare';
-  /** Glass only: visible mono label in the pill. The `end` slot holds the counter. */
+  /** Visible mono label in the pill. The `end` slot holds the counter. */
   tag?: string;
   autocomplete?: string;
   inputmode?: 'text' | 'email';
@@ -30,7 +28,6 @@ const {
   name,
   maxlength,
   placeholder,
-  variant = 'glass',
   tag: label,
   autocomplete,
   inputmode,
@@ -44,7 +41,6 @@ const {
 } = Astro.props;
 
 const multiline = tag === 'textarea';
-const glass = variant === 'glass';
 const control = {
   id,
   name,
@@ -60,34 +56,13 @@ const control = {
 };
 ---
 
-{glass ? (
-  <div class="glass" data-multiline={multiline || undefined}>
-    {label && (
-      <label class="tag mono-label" for={id}>
-        {label}
-      </label>
-    )}
-    <typing-field
-      data-variant={variant}
-      data-multiline={multiline || undefined}
-      data-auto-grow={(multiline && autoGrow) || undefined}
-    >
-      <div class="mirror" data-mirror aria-hidden="true"></div>
-      {multiline ? (
-        <textarea rows={rows} {...control} />
-      ) : (
-        <input type="text" inputmode={inputmode} {...control} />
-      )}
-    </typing-field>
-    {Astro.slots.has('end') && (
-      <span class="end">
-        <slot name="end" />
-      </span>
-    )}
-  </div>
-) : (
+<div class="glass" data-multiline={multiline || undefined}>
+  {label && (
+    <label class="tag mono-label" for={id}>
+      {label}
+    </label>
+  )}
   <typing-field
-    data-variant={variant}
     data-multiline={multiline || undefined}
     data-auto-grow={(multiline && autoGrow) || undefined}
   >
@@ -98,7 +73,12 @@ const control = {
       <input type="text" inputmode={inputmode} {...control} />
     )}
   </typing-field>
-)}
+  {Astro.slots.has('end') && (
+    <span class="end">
+      <slot name="end" />
+    </span>
+  )}
+</div>
 
 <script>
   import '../../scripts/typing-field.ts';
@@ -256,7 +236,7 @@ const control = {
     overflow: hidden;
   }
 
-  /* The glass pill and the bare row draw focus themselves. */
+  /* The glass pill draws the focus ring itself. */
   .control:focus-visible {
     outline: none;
   }

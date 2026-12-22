@@ -9,7 +9,7 @@ export const outsideMessages = defineMessages({
   },
   pl: {
     title: 'Lubię podróżować',
-    body: 'Poza pracą podróżuję. Podróżuję, by poznawać ludzi i różne kultury. Od krajobrazów Islandii, przez ulice Japonii, po słoneczne wybrzeża Madery, Cypru i Teneryfy - każde miejsce ma w sobie coś wyjątkowego.',
+    body: 'Poza pracą podróżuję. Podróżuję, by poznawać ludzi i różne kultury. Od krajobrazów Islandii, przez ulice Japonii, po słoneczne wybrzeża Madery, Cypru i Teneryfy – każde miejsce ma w sobie coś wyjątkowego.',
     photosLabel: 'Zdjęcia z podróży',
   },
 });

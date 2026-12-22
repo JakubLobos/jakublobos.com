@@ -122,6 +122,7 @@ const gradient = (name: string, from = 0): Surface => ({
 const page = solid('--surface-page');
 const experience = gradient('--gradient-experience');
 const skills = gradient('--gradient-skills');
+const outside = gradient('--gradient-outside');
 const guestbook = gradient('--gradient-guestbook');
 const menu = gradient('--gradient-menu');
 const GLASS = [
@@ -226,17 +227,23 @@ const CHECKS: Check[] = [
       side,
       side,
       [...TEXT, '--ink-danger'],
-      [page, experience, skills, guestbook, ...GLASS],
+      [page, experience, skills, outside, guestbook, ...GLASS],
       4.5,
     ),
-    ...check(side, side, ['--accent'], [page, experience, skills, ...GLASS], 4.5),
+    ...check(side, side, ['--accent'], [page, experience, skills, outside, ...GLASS], 4.5),
     ...check(side, side, ['--ink-primary', '--ink-label'], [menu], 4.5),
-    ...check(side, side, ['--ink-faint'], [page, experience, skills, guestbook, ...GLASS], 3),
+    ...check(
+      side,
+      side,
+      ['--ink-faint'],
+      [page, experience, skills, outside, guestbook, ...GLASS],
+      3,
+    ),
     ...check(
       side,
       side,
       ['--focus-color'],
-      [page, experience, skills, guestbook, menu, ...GLASS],
+      [page, experience, skills, outside, guestbook, menu, ...GLASS],
       3,
     ),
     ...dropChecks(side, side, BUTTON_BACKDROPS),

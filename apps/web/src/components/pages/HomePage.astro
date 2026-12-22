@@ -16,21 +16,13 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-{/* Sections are full-bleed and own their width. Until its restyle (T07-T13) lands, each old
-    section keeps the old centred column through its `container` wrapper; drop it with the restyle. */}
 <BaseLayout locale={locale} seoKey="home" path="/" footerTone="night">
   <main id="top">
     <Hero locale={locale} />
     <Intro locale={locale} />
-    <div class="container">
-      <Experience locale={locale} />
-    </div>
-    <div class="container">
-      <Skills locale={locale} />
-    </div>
-    <div class="container">
-      <Outside locale={locale} />
-    </div>
+    <Experience locale={locale} />
+    <Skills locale={locale} />
+    <Outside locale={locale} />
     <Guestbook locale={locale} />
     <Contact locale={locale} />
   </main>

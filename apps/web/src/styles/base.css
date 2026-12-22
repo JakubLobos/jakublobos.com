@@ -61,29 +61,28 @@ body {
 }
 
 a {
-  color: var(--color-ink);
+  color: var(--ink-primary);
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--color-primary);
+  color: var(--accent);
 }
 
 ::selection {
-  background: var(--color-highlight);
-  color: var(--color-on-highlight);
+  background: var(--marker);
+  color: var(--marker-ink);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--color-text-muted);
+  color: var(--ink-subtle);
   opacity: 1;
 }
 
 :focus-visible {
   outline: var(--focus-outline);
-  /* The old 3px offset until T14 restyles the controls that rely on it. */
-  outline-offset: var(--focus-ring-offset);
+  outline-offset: var(--focus-offset);
 }
 
 @media (forced-colors: active) {

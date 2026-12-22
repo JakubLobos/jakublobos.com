@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FakeClock, systemClock } from './clock.ts';
 import { createSequentialIds, uuidGenerator } from './ids.ts';
-import { err, ok } from './result.ts';
 import { TtlCache } from './ttl-cache.ts';
 
 describe('FakeClock', () => {
@@ -29,13 +28,6 @@ describe('ids', () => {
     const a = uuidGenerator.next();
     expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(uuidGenerator.next()).not.toBe(a);
-  });
-});
-
-describe('result', () => {
-  it('discriminates on ok', () => {
-    expect(ok(1)).toEqual({ ok: true, value: 1 });
-    expect(err('boom')).toEqual({ ok: false, error: 'boom' });
   });
 });
 

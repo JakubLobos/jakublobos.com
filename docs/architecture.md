@@ -157,7 +157,7 @@ type ApiResult<T> =
   | { ok: false; kind: 'unavailable' | 'network' | 'unexpected' };
 ```
 
-UI maps `kind` → `i18n/messages/errors.ts` (generic) and field codes → the feature's message module.
+UI maps `kind` and field codes → the feature's message module (`messages/guestbook.ts`, `messages/contact.ts`).
 
 ### 4.5 Views, motion and rendering
 
@@ -206,7 +206,7 @@ src/
 │  │  ├─ repository.port.ts  moderation.port.ts  suitability.port.ts
 │  ├─ contact/                contact.service.ts, mailer.port.ts, human-verifier.port.ts, phone.ts (formatter)
 │  ├─ resume/                 resume-store.port.ts, resume.ts (PDF check, download name); adapter infra/resume/ reads RESUME_DIR/cv.pdf
-│  └─ shared/                 clock.ts, ids.ts, ttl-cache.ts, result.ts
+│  └─ shared/                 clock.ts, ids.ts, ttl-cache.ts
 ├─ infra/
 │  ├─ db/                     connection.ts, migrate.ts, migrations/*.sql, guestbook.repository.ts
 │  ├─ moderation/             openai-moderation.provider.ts, fake-moderation.provider.ts
