@@ -19,6 +19,17 @@ export function qualityFor(tier: number): BlobQuality {
   return QUALITY_TIERS[Math.min(Math.max(0, tier), QUALITY_TIERS.length - 1)] ?? FULL;
 }
 
+/** Reads a blob's `data-res`: a share of the density buffer in (0, 1]; anything else is 1. */
+export function parseBlobRes(value: string | undefined): number {
+  const res = Number(value);
+  return Number.isFinite(res) && res > 0 && res <= 1 ? res : 1;
+}
+
+/** A blob drawn at `res` keeps the tier's pixel ratio but splats into a smaller buffer. */
+export function withRes(quality: BlobQuality, res: number): BlobQuality {
+  return res === 1 ? quality : { ...quality, bufferScale: quality.bufferScale * res };
+}
+
 export interface DeviceHints {
   cores?: number | undefined;
   /** GiB, as navigator.deviceMemory reports it. */
