@@ -1,20 +1,13 @@
 import { defineMessages } from '../t.ts';
 
-// The intro is one sentence assembled around its two emphasised phrases (inflected per language).
-// The pieces carry their own spaces: a single-letter word that ends a piece ("w", "i") is
-// followed by an explicit no-break space, because the Polish typography pass only binds words
-// inside one string.
+// `arc` is the title as it is set on the arc: one line on desktop, two on phones.
 export const hero = defineMessages({
   en: {
     title: 'Engineering centered around the user',
-    intro: {
-      before: 'Focusing on user-centered web applications, combining ',
-      build: 'frontend engineering',
-      join: ' and ',
-      design: 'interface design',
-      after: ' to make complex experiences feel simple and intuitive.',
-    },
+    arc: { first: 'Engineering centered', second: 'around the user' },
+    focus: 'Web applications',
     contact: 'Reach me out',
+    resumeLabel: 'Resume',
     resume: 'Get my resume',
     resumeStatus: {
       busy: 'Checking that you are human…',
@@ -26,15 +19,11 @@ export const hero = defineMessages({
     resumeNoScript: 'Enable JavaScript to download my resume, or email',
   },
   pl: {
-    title: 'Inżynieria z myślą o relacji z użytkownikiem',
-    intro: {
-      before: 'Skupiam się na aplikacjach webowych projektowanych z myślą o użytkowniku, łącząc ',
-      build: 'inżynierię frontendu',
-      join: ' i ',
-      design: 'projektowanie interfejsów',
-      after: ', aby nawet złożone doświadczenia były proste i intuicyjne.',
-    },
+    title: 'Inżynieria skupiona wokół użytkownika',
+    arc: { first: 'Inżynieria skupiona', second: 'wokół użytkownika' },
+    focus: 'Aplikacje webowe',
     contact: 'Napisz do mnie',
+    resumeLabel: 'CV',
     resume: 'Pobierz moje CV',
     resumeStatus: {
       busy: 'Sprawdzam, czy jesteś człowiekiem…',

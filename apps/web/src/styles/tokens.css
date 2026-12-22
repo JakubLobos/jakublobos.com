@@ -280,6 +280,28 @@
     var(--surface-page) 100%
   );
 
+  /* Hero (sections/Hero.astro), the prototype's geometry. The sky reaches behind the header and
+     below the hero; the title stage keeps the planet and the arc at one aspect ratio. */
+  --hero-chrome-h: 88px;
+  --hero-chrome-h-mobile: 76px;
+  --hero-pad-top: clamp(32px, 8svh, 88px);
+  --hero-pad-top-mobile: max(150px, 24svh);
+  --hero-stage-w: clamp(400px, min(100vw, calc((100svh - var(--hero-chrome-h)) * 1.6)), 1440px);
+  --hero-stage-w-mobile: 150vw;
+  --hero-sky-above: 140px;
+  --hero-sky-below: 150px;
+  --hero-floor-h: 370px;
+  --hero-cta-bottom: clamp(40px, 10svh, 96px);
+  /* The glow band across the sky; masked to a soft ellipse instead of a live blur. */
+  --hero-glow: linear-gradient(
+    90deg,
+    rgb(120 165 250 / 0) 0%,
+    rgb(120 165 250 / 0.3) 25%,
+    rgb(160 145 255 / 0.22) 55%,
+    rgb(255 180 155 / 0.18) 80%,
+    rgb(255 180 155 / 0) 100%
+  );
+
   /* Type scale: rem = px / 16; fluid sizes go from 390 to 1440 px wide */
   --type-display-xl: clamp(3.25rem, 7.4vw, 6.75rem); /* contact heading */
   --type-quote: clamp(2.75rem, 7.2vw, 7rem); /* guestbook quote */

@@ -146,12 +146,8 @@
   --duration-blink: 180ms;
   --duration-spin: 700ms;
   --duration-marquee: 45s;
-  --duration-enter: 450ms;
-  --duration-ink: 800ms;
-  --stagger-enter: 90ms;
   --ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
   --ease-type: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-ink: cubic-bezier(0.45, 0, 0.55, 1);
 
   /* Controls: buttons, icons and heading measure (T-022). Aliases reuse existing sizes. */
   --text-button-lg: var(--text-field);
@@ -186,28 +182,6 @@
   --nav-pill-x: var(--space-12);
   --nav-pill-x-compact: var(--space-10);
   --leading-logo-mark: 1.55;
-
-  /* Hero and its paper city (T-096). */
-  --hero-pad-top: clamp(24px, 6svh, 72px);
-  --hero-pad-top-mobile: clamp(40px, 9svh, 88px);
-  --hero-header-h-mobile: 76px;
-  --hero-city-bleed-top: 24px;
-  --hero-city-bleed-bottom: 40px;
-  --hero-city-blur: 1.6px;
-  /* Where the tallest roofs reach, as a share of the city canvas height (lib/paper-city/camera.ts). */
-  --hero-city-skyline: 0.48;
-  --hero-city-clearance: var(--space-16); /* minimum gap between the intro and the roofs */
-  --duration-city-fade: 900ms;
-  /* City materials and lines, read by scripts/paper-city.ts (accent roofs reuse --paint-*). */
-  --city-paper: var(--color-surface);
-  --city-roof: #f2f1ee;
-  --city-lawn: #8fcd9b;
-  --city-lawn-deep: #7cc08a;
-  --city-trunk: #dcc3a6;
-  --city-ground: #f3f3f1;
-  --city-graphite: var(--color-ink);
-  --city-ink: #55575a;
-  --city-wire: #9a9c9f;
 
   /* Privacy and 404 pages (T-033). */
   --page-chrome-h: 240px; /* header + footer allowance when a page centres its content in the viewport */

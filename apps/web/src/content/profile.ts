@@ -4,6 +4,7 @@ import type { Locale } from '@portfolio/contracts';
 export const profile = {
   name: 'Jakub Łobos',
   role: { en: 'Software Engineer', pl: 'Software Engineer' } satisfies Record<Locale, string>,
+  city: 'Kraków',
   email: 'hello@jakublobos.com',
   github: { handle: 'JakubLobos', url: 'https://github.com/JakubLobos' },
   linkedin: { handle: 'jakubłobos', url: 'https://www.linkedin.com/in/jakub%C5%82obos/' },

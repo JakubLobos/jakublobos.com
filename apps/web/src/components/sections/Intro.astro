@@ -1,0 +1,88 @@
+---
+import type { Locale } from '../../i18n/locales.ts';
+import { introMessages } from '../../i18n/messages/intro.ts';
+import Stars from '../decor/Stars.astro';
+import Blob from '../motion/Blob.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = introMessages(locale);
+---
+
+<section class="intro" aria-labelledby="intro-heading">
+  <Stars variant="sky" />
+  <div class="inner">
+    <div class="text">
+      <h2 id="intro-heading" class="title">
+        {t.title}
+      </h2>
+      <p class="aside">{t.aside}</p>
+    </div>
+    <Blob name="intro" shape="blob" />
+  </div>
+</section>
+
+<style>
+  .intro {
+    --intro-gutter: clamp(20px, 5vw, 48px);
+    --intro-col-gap: clamp(24px, 4vw, 64px);
+    --intro-stars-from: 320px;
+
+    position: relative;
+    padding-block: clamp(96px, 14vw, 200px) clamp(24px, 4vw, 64px);
+    background: var(--gradient-intro);
+    color: var(--ink-primary);
+  }
+
+  /* The dark sky's stars come out below the gradient's fade from the hero floor. */
+  .intro :global(.stars) {
+    mask-image: linear-gradient(180deg, transparent 0, black var(--intro-stars-from));
+  }
+
+  .inner {
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-12) var(--intro-col-gap);
+    max-width: var(--section-max);
+    margin-inline: auto;
+    padding-inline: var(--intro-gutter);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 2vw, 28px);
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-display);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+  }
+
+  .aside {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-aside-lg);
+    font-style: italic;
+    line-height: var(--leading-aside);
+    color: var(--ink-subtle);
+    text-wrap: balance;
+  }
+
+  @media (width < 760px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
