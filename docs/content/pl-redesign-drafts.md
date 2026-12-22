@@ -16,7 +16,6 @@ Every Polish string the redesign introduced or changed, taken from the message m
 | `form.name.placeholder`  | Your name                                                                   | Twoje imię                                                            |                  |
 | `form.email.placeholder` | Email address                                                               | Adres e-mail                                                          |                  |
 | `form.retry`             | Try again                                                                   | Spróbuj ponownie                                                      |                  |
-| `form.hint`              | Press ⌘/Ctrl + Enter to send                                                | Naciśnij ⌘/Ctrl + Enter, aby wysłać                                   |                  |
 
 ### `cookies.ts`
 

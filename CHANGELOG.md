@@ -392,3 +392,10 @@ Checked on 2026-12-21 before any change:
   - At 390, the subpage home chip's edges are even.
   - The privacy table headers use `.mono-label`.
   - `<Blob res>` exists, and the contact heading blob is drawn at 0.4, as in the prototype.
+
+#### T18: loading states (#71)
+
+- **Busy drops:** Resume, Send message and Leave a mark hold the jelly's press (or the CSS press face) with a soft light circling inside. It only rotates, so it costs no frame-loop work. The in-button spinners are gone.
+- **Status loader:** `ui/Spinner.astro` shows the same light on a ring next to "Checking that you are human…", "Verifying…" and "Your note is being checked…", only while pending.
+- **Removed:** the "⌘/Ctrl + Enter" hint; the shortcut still works.
+- **Performance:** with the CPU throttled 4×, p95 is 6.2–16.7 ms at 1440 and 390; the held busy state adds no rAF calls.
