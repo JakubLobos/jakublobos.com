@@ -14,7 +14,8 @@ const m = common(locale);
 ---
 
 <scroll-spy>
-  <nav aria-label={m.mainNavigation}>
+  <nav aria-label={m.mainNavigation} data-nav-links>
+    <span class="indicator" aria-hidden="true" data-nav-indicator></span>
     <ul>
       {NAV_SECTIONS.map((id) => (
         <li>
@@ -27,6 +28,7 @@ const m = common(locale);
 
 <script>
   import '../../scripts/scroll-spy.ts';
+  import '../../scripts/nav-indicator.ts';
 </script>
 
 <style>
@@ -34,36 +36,78 @@ const m = common(locale);
     display: contents;
   }
 
+  nav {
+    position: relative;
+  }
+
   ul {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-8) var(--nav-gap);
+    align-items: center;
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--text-body);
   }
 
   a {
-    display: block;
-    padding: var(--nav-pill-y) var(--nav-pill-x);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: var(--control-icon-size);
+    padding: 0 var(--space-16);
     border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-weight: var(--weight-medium);
+    font-size: var(--type-nav);
+    color: var(--ink-strong);
   }
 
   a:hover,
   a:global([aria-current='location']) {
-    color: var(--color-ink);
-    background: var(--color-hover);
+    color: var(--ink-primary);
+  }
+
+  a:focus-visible {
+    outline-offset: calc(-1 * var(--focus-offset));
+  }
+
+  /* Slides under the current (or hovered) link; scripts/nav-indicator.ts sets the geometry. */
+  .indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--indicator-w, 0);
+    height: var(--control-icon-size);
+    border-radius: var(--radius-pill);
+    background: var(--surface-chip);
+    box-shadow: var(--shadow-chip);
+    opacity: 0;
+    transform: translateX(var(--indicator-x, 0));
+    pointer-events: none;
+  }
+
+  .indicator:global([data-visible]) {
+    opacity: 1;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     a {
-      transition: background var(--duration-hover) var(--ease-standard);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    .indicator:global([data-ready]) {
+      transition:
+        transform var(--duration-glide) var(--ease-glide),
+        width var(--duration-glide) var(--ease-glide),
+        opacity var(--duration-fade) var(--ease-standard);
     }
   }
 
   @media (forced-colors: active) {
+    .indicator {
+      display: none;
+    }
+
     a:global([aria-current='location']) {
       text-decoration: underline;
     }

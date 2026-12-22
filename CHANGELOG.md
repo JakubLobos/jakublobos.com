@@ -199,3 +199,39 @@ Checked on 2026-12-21 before any change:
 - Chip positions are computed at build time by `lib/skill-orbit.ts`, a pure helper with tests.
 - Rotation runs on CSS transforms only. It pauses off screen, through an IntersectionObserver flag, and stops under reduced motion.
 - Performance: p95 frame 8–15 ms with the CPU throttled 4×.
+
+#### T10: outside of work (#59)
+
+- The prototype has no such section. It is designed from the system, between Skills and Guestbook.
+- **Background:** a new `--gradient-outside` token that starts and ends on the Skills/Guestbook seam colour, so the seams are invisible in both themes.
+- **Text:** a `SectionHeading` with the owner's EN body, unchanged, as the lead.
+- **Photos:** three tilted prints in a 12-column grid, placed straight on the section background with no panel. Each is a `<figure>` with a mono place caption. The responsive AVIF/WebP pipeline is kept, with corrected `sizes`.
+- **Motion:** a 6 px hover lift on fine pointers only, and nothing under reduced motion.
+- Left for T14:
+  - add `--gradient-outside` to `e2e/contrast.spec.ts`;
+  - export the captions in `tools/i18n/export-copy.ts`;
+  - replace " - " with an en dash in the PL body.
+
+#### T06: site frame (#55)
+
+- **Nav pill:**
+  - Transparent at the top; it turns to glass after 24 px of scroll.
+  - A chip slides under the current section's link (scroll-spy) and follows hover.
+  - EN/PL and the theme toggle sit inside the pill.
+- **Mobile header:** the theme toggle and a glass Menu chip. Subpages get a serif "Jakub Łobos" home link.
+- **Menu:** a gradient sheet with numbered serif links, a Close chip and the language switcher. The mascot and drips are gone.
+- **Cookie banner:** rebuilt on `GlassCard`, with small buttons. The copy is unchanged.
+- **Scrollbar:** a white glass thumb. The wobble is gone.
+- **Edge glow:**
+  - Runs on the frame loop and reads only `scrollY`.
+  - Ignores jumps larger than a viewport (anchors, Home/End).
+  - Is off under reduced motion and in forced colours.
+- **Footer:** the credit line, Privacy policy, Cookie settings, a new "Source code" link to the site's repository, and Back to top.
+  - The home page uses `tone="night"`.
+- **Removed:** MarqueeBands with its script, messages and content; Projects; DecorLayer with the drips parallax; SocialAside; Logo; the `.capsule` utility; unused `common` keys.
+- **Interim layout:** `<main>` has no container. Old sections keep a `container` wrapper in `HomePage` until each one is restyled.
+- **Fix:** page scripts with no imports or exports now end with `export {};`. T08 and T09 merged back to back had clashed on a top-level `const section` (TS2451).
+- **Left for later:**
+  - T13: the 404 secondary button label, and the privacy body in dark mode.
+  - T12: the footer seam and the phone link style.
+  - T14: `ChromeButton`, `CookieIcon`, the marquee keyframes and legacy tokens, `content/projects.ts` and `messages/projects.ts`.

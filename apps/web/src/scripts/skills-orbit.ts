@@ -23,3 +23,6 @@ if (section) {
     for (const entry of entries) section.toggleAttribute('data-live', entry.isIntersecting);
   }).observe(section);
 }
+
+// Without an import or export the file is a global script and its top-level names collide.
+export {};

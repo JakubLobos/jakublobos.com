@@ -24,11 +24,47 @@
   }
 }
 
-/* Paper capsule for chrome that floats over the hero's city (D-38); padding stays per component. */
-.capsule {
-  background: var(--color-surface-veil);
-  border: var(--border-hairline) solid var(--color-line-strong);
+/* Raised glass chip button of the frame: the header's Menu and the menu's Close. */
+.chip-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+  min-height: var(--control-min-h);
+  margin: 0;
+  padding: 0 var(--space-18);
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+  font-size: var(--type-nav);
+  line-height: 1;
+  color: var(--ink-primary);
+  background: var(--surface-chip);
+  border: 0;
   border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-chip);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chip-button:focus-visible {
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip-button {
+    transition: transform var(--duration-fast) var(--ease-settle);
+  }
+
+  .chip-button:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (forced-colors: active) {
+  .chip-button {
+    color: ButtonText;
+    background: ButtonFace;
+    border: var(--border-hairline) solid ButtonText;
+  }
 }
 
 /* Breaks out of a centred container to the full viewport width. */

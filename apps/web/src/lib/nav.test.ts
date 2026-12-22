@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentSection, navHref } from './nav.ts';
+import { currentSection, navHref, SOURCE_REPO_URL } from './nav.ts';
 
 describe('currentSection', () => {
   const at = (...tops: (number | null)[]) =>
@@ -26,8 +26,8 @@ describe('currentSection', () => {
 
 describe('navHref', () => {
   it('stays in-page on the home page', () => {
-    expect(navHref('en', '/', 'projects')).toBe('#projects');
-    expect(navHref('pl', '/', 'projects')).toBe('#projects');
+    expect(navHref('en', '/', 'skills')).toBe('#skills');
+    expect(navHref('pl', '/', 'skills')).toBe('#skills');
     expect(navHref('pl', '/')).toBe('#top');
   });
 
@@ -36,5 +36,11 @@ describe('navHref', () => {
     expect(navHref('pl', '/privacy', 'contact')).toBe('/pl#contact');
     expect(navHref('en', '/privacy')).toBe('/');
     expect(navHref('pl', '/404')).toBe('/pl');
+  });
+});
+
+describe('SOURCE_REPO_URL', () => {
+  it('is the site repository under the profile account', () => {
+    expect(SOURCE_REPO_URL).toBe('https://github.com/JakubLobos/jakublobos.com');
   });
 });
