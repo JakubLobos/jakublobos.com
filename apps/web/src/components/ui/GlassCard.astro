@@ -1,0 +1,73 @@
+---
+// Never nest cards: stacked blur and rims turn to mud. `night` forces the dark scheme.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
+  as?: 'div' | 'section' | 'aside' | 'article';
+  tone?: 'glass' | 'night';
+  /** `panel` 24px corners, `dialog` 30px, `pill` fully round. */
+  shape?: 'panel' | 'dialog' | 'pill';
+  /** `md` the cookie banner's padding, `lg` a dialog's, `none` for the caller's own. */
+  pad?: 'none' | 'md' | 'lg';
+  class?: string;
+}
+
+const {
+  as: Tag = 'div',
+  tone = 'glass',
+  shape = 'panel',
+  pad = 'md',
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<Tag
+  class:list={['glass-card', className]}
+  data-tone={tone}
+  data-shape={shape}
+  data-pad={pad}
+  {...rest}
+>
+  <slot />
+</Tag>
+
+<style>
+  /* Global: the polymorphic tag hides the class from the scoping lint; the name is unique. */
+  :global(.glass-card) {
+    color: var(--ink-primary);
+    background: var(--surface-glass);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  :global(.glass-card[data-tone='night']) {
+    color-scheme: dark;
+    background: var(--surface-night-glass);
+    box-shadow: var(--shadow-night-glass);
+  }
+
+  :global(.glass-card[data-shape='dialog']) {
+    border-radius: var(--radius-dialog);
+  }
+
+  :global(.glass-card[data-shape='pill']) {
+    border-radius: var(--radius-pill);
+  }
+
+  :global(.glass-card[data-pad='md']) {
+    padding: var(--space-22);
+  }
+
+  :global(.glass-card[data-pad='lg']) {
+    padding: var(--space-40) var(--space-32) var(--space-32);
+  }
+
+  @media (forced-colors: active) {
+    :global(.glass-card) {
+      border: var(--border-hairline) solid CanvasText;
+    }
+  }
+</style>

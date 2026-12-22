@@ -1,5 +1,6 @@
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
@@ -35,6 +36,15 @@ const sources = (...origins: (string | null)[]) =>
   origins.filter((origin) => origin !== null).join(' ');
 const GA4_IMG = ['https://www.googletagmanager.com', 'https://*.google-analytics.com'];
 const GA4_CONNECT = [...GA4_IMG, 'https://*.analytics.google.com'];
+
+// Astro hashes its own scripts but not `is:inline` ones, so the no-flash theme script in BaseLayout
+// is hashed here from its source, which Astro emits verbatim. e2e/theme.spec.ts fails if they drift.
+function inlineScriptHash(file: string, marker: string): `sha256-${string}` {
+  const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+  const body = new RegExp(`<script is:inline ${marker}>([\\s\\S]*?)</script>`).exec(source)?.[1];
+  if (body === undefined) throw new Error(`${file}: no <script is:inline ${marker}>`);
+  return `sha256-${createHash('sha256').update(body).digest('base64')}`;
+}
 
 const provider = fontProviders.fontsource();
 // Polish needs latin-ext (ą ć ę ł ń ó ś ź ż).
@@ -76,24 +86,26 @@ export default defineConfig({
           'https://challenges.cloudflare.com',
           ...(ga4 ? ['https://www.googletagmanager.com'] : []),
         ],
+        hashes: [inlineScriptHash('./src/layouts/BaseLayout.astro', 'data-theme-init')],
       },
     },
   },
   fonts: [
     {
+      // Normal and italic: titles and the serif asides. latin-ext carries the Polish letters.
+      name: 'Instrument Serif',
+      cssVariable: '--font-display',
+      provider,
+      weights: [400],
+      styles: ['normal', 'italic'],
+      subsets,
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
       name: 'Poppins',
       cssVariable: '--font-body',
       provider,
       weights: [400, 500, 600],
-      styles: ['normal'],
-      subsets,
-      fallbacks: ['sans-serif'],
-    },
-    {
-      name: 'Ubuntu',
-      cssVariable: '--font-ui',
-      provider,
-      weights: [500],
       styles: ['normal'],
       subsets,
       fallbacks: ['sans-serif'],
@@ -106,44 +118,6 @@ export default defineConfig({
       styles: ['normal'],
       subsets,
       fallbacks: ['monospace'],
-    },
-    {
-      // Subset by tools/fonts/subset-display.mjs to the characters display text can contain.
-      name: 'Rubik Doodle Shadow',
-      cssVariable: '--font-display',
-      provider: fontProviders.local(),
-      options: {
-        variants: [
-          {
-            src: ['./src/assets/fonts/rubik-doodle-shadow-latin-subset.woff2'],
-            weight: 400,
-            style: 'normal',
-            unicodeRange: [
-              'U+0020-007E',
-              'U+00A0',
-              'U+00F3',
-              'U+2013-2014',
-              'U+2018-201A',
-              'U+201C-201E',
-              'U+2026',
-              'U+00B7',
-            ],
-          },
-          {
-            src: ['./src/assets/fonts/rubik-doodle-shadow-latin-ext-subset.woff2'],
-            weight: 400,
-            style: 'normal',
-            unicodeRange: [
-              'U+0104-0107',
-              'U+0118-0119',
-              'U+0141-0144',
-              'U+015A-015B',
-              'U+0179-017C',
-            ],
-          },
-        ],
-      },
-      fallbacks: ['cursive'],
     },
   ],
   vite: {

@@ -1,7 +1,7 @@
 import { expect, expectNoA11yViolations, gotoLocale, test, type Locale } from './fixtures.ts';
 import { API } from './ports.ts';
 
-// Animations (marquee, type-in) make contrast sampling flaky; motion has its own specs.
+// Animations (type-in, edge glow) make contrast sampling flaky; motion has its own specs.
 test.use({ reducedMotion: 'reduce' });
 
 const PAGES: readonly { path: string; locale: Locale; status: number }[] = [
@@ -28,6 +28,19 @@ test.describe('@smoke pages', () => {
       await expectNoA11yViolations(page);
     });
   }
+
+  test.describe('in the dark theme', () => {
+    test.use({ colorScheme: 'dark' });
+
+    for (const { path, locale } of PAGES) {
+      test(`${locale} ${path} is accessible`, async ({ page }) => {
+        await gotoLocale(page, locale, path);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        await page.waitForLoadState('load');
+        await expectNoA11yViolations(page);
+      });
+    }
+  });
 });
 
 test.describe('@smoke language negotiation', () => {

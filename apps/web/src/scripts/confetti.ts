@@ -1,6 +1,7 @@
+import { PAINT_IDS } from '@portfolio/contracts';
 import type { CreateTypes } from 'canvas-confetti';
 import { confettiOrigin } from '../lib/confetti-origin.ts';
-import { PAINT_ORDER, PAINTS } from '../lib/paints.ts';
+import { PAINTS } from '../lib/paints.ts';
 
 // Bursts from one button closer together than this are ignored.
 const THROTTLE_MS = 400;
@@ -22,7 +23,7 @@ function load(): Promise<CreateTypes> {
 }
 
 function paintColors(style: CSSStyleDeclaration): string[] {
-  return PAINT_ORDER.map((id) => style.getPropertyValue(PAINTS[id].swatchVar).trim());
+  return PAINT_IDS.map((id) => style.getPropertyValue(PAINTS[id].swatchVar).trim());
 }
 
 /** Fires a paint-coloured burst from the bottom edge of `element`. */

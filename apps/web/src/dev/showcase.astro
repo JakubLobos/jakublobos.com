@@ -1,391 +1,478 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
-import ChromeButton from '../components/ui/ChromeButton.astro';
+import GlassCard from '../components/ui/GlassCard.astro';
+import Icon from '../components/ui/Icon.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
-import Highlight from '../components/ui/Highlight.astro';
 import Spinner from '../components/ui/Spinner.astro';
-import CheckIcon from '../components/ui/CheckIcon.astro';
 import TypingField from '../components/ui/TypingField.astro';
 import LanguageSwitcher from '../components/site/LanguageSwitcher.astro';
-import PaintDrips from '../components/decor/PaintDrips.astro';
-import CookieIcon from '../components/decor/CookieIcon.astro';
-import { PAINT_ORDER } from '../lib/paints.ts';
+import PaintPicker from '../components/guestbook/PaintPicker.astro';
+import { ICON_NAMES } from '../components/ui/icons.ts';
+import { guestbook } from '../i18n/messages/guestbook.ts';
+import { PAINTS, PICKER_ORDER } from '../lib/paints.ts';
 
-const colours = [
-  'bg',
-  'surface',
-  'ink',
-  'text-body',
-  'text-secondary',
-  'text-muted',
-  'text-faint',
-  'line',
-  'line-strong',
-  'grid',
-  'hover',
-  'primary',
-  'primary-hover',
-  'primary-edge',
-  'on-primary',
-  'highlight',
-  'on-highlight',
-  'danger',
-  'tech',
-  'tag',
-  'marker',
-  'focus',
-  'overlay',
-  'cookie',
-  'cookie-chip',
-].map((n) => `--color-${n}`);
-const paints = ['red', 'coral', 'yellow', 'purple', 'violet', 'blue'];
-const types = [
-  'display',
-  'h2',
-  'menu',
-  'dialog-title',
-  'quote',
-  'h3',
-  'lead',
-  'title',
-  'skill',
-  'marquee',
-  'logo',
-  'modal-quote',
-  'field',
-  'ui',
-  'body',
-  'small',
-  'caption',
-  'label',
-].map((n) => `--text-${n}`);
-const spaces = [2, 4, 6, 8, 10, 12, 14, 16, 20, 22, 24, 28, 32, 36, 40, 48, 56, 64, 80].map(
-  (n) => `--space-${n}`,
+// Every T03 component is shown three times: forced light, forced dark and the night scope.
+const scopes = ['light', 'dark', 'night'] as const;
+const paintNames = guestbook('en').paint;
+
+// Skeuo tokens (T02). The header toggle switches the theme; the night panel is dark in both.
+const inks = ['primary', 'body', 'subtle', 'label', 'strong', 'faint', 'danger'].map(
+  (n) => `--ink-${n}`,
 );
-const radii = ['sm', 'md', 'lg', 'drip', 'sketch'].map((n) => `--radius-${n}`);
-const quote = 'Zażółć gęślą jaźń, a quote that spans several lines of text in the guestbook';
-const shadows = ['card', 'dialog', 'thumb'].map((n) => `--shadow-${n}`);
+const lines = ['faint', 'subtle', 'default', 'strong'].map((n) => `--line-${n}`);
+const plainColours = ['--surface-page', '--accent', '--focus-color'];
+const typeScale = [
+  ['display-xl', 'serif'],
+  ['quote', 'serif-italic'],
+  ['display', 'serif'],
+  ['section', 'serif'],
+  ['chapter', 'serif'],
+  ['menu', 'serif'],
+  ['prompt', 'serif'],
+  ['feature', 'serif'],
+  ['aside-lg', 'serif-italic'],
+  ['aside', 'serif-italic'],
+  ['lead', 'sans'],
+  ['body', 'sans'],
+  ['small', 'sans'],
+  ['nav', 'sans'],
+  ['caption', 'sans'],
+  ['label', 'mono'],
+  ['micro', 'mono'],
+  ['hero-caption', 'mono'],
+].map(([name, family]) => ({ token: `--type-${name}`, family }));
+const skeuoRadii = ['pill', 'round', 'panel', 'field-multiline', 'dialog'].map(
+  (n) => `--radius-${n}`,
+);
+const glasses = ['glass', 'field', 'chip'];
+const gradients = [
+  'sky',
+  'floor',
+  'intro',
+  'experience',
+  'skills',
+  'guestbook',
+  'contact',
+  'menu',
+].map((n) => `--gradient-${n}`);
 ---
 
 <BaseLayout locale="en" seoKey="home" path="/__showcase">
-  <main class="container showcase">
-    <h1 class="display">Token showcase</h1>
+  <main class="showcase">
+    <h1 class="display">Showcase</h1>
     <p class="note">Dev only. Not part of the production build.</p>
+
+    <section class="tk" aria-labelledby="tk-title">
+      <h2 id="tk-title" class="tk-title">
+        Tokens
+      </h2>
+      <p class="tk-note">
+        Skeuo tokens (tokens.css). Switch the theme with the header toggle; the night panel stays
+        dark in both themes.
+      </p>
+
+      <h3 class="tk-h">Text roles on the page</h3>
+      <div class="tk-inks">
+        {inks.map((t) => (
+          <p class="tk-ink" data-token={t} data-prop="color">
+            <code>{t}</code> Zażółć gęślą jaźń
+          </p>
+        ))}
+        <p class="tk-ink" data-token="--accent" data-prop="color">
+          <code>--accent</code> Zażółć gęślą jaźń
+        </p>
+      </div>
+
+      <h3 class="tk-h">Colours and lines</h3>
+      <ul class="tk-swatches">
+        {[...plainColours, ...lines].map((t) => (
+          <li>
+            <span class="tk-swatch" data-token={t} data-prop="background"></span>
+            <code>{t}</code>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="tk-h">Type scale</h3>
+      {typeScale.map(({ token, family }) => (
+        <p class="tk-type" data-family={family} data-token={token} data-prop="font-size">
+          <code>{token}</code> Łobos: żółć
+        </p>
+      ))}
+
+      <h3 class="tk-h">Radii</h3>
+      <ul class="tk-swatches">
+        {skeuoRadii.map((t) => (
+          <li>
+            <span class="tk-shape" data-token={t} data-prop="border-radius"></span>
+            <code>{t}</code>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="tk-h">Glass surfaces over the sky</h3>
+      <div class="tk-backdrop">
+        {glasses.map((name) => (
+          <div class="tk-glass" data-kind={name}>
+            <code>{name}</code>
+            <span class="tk-ink-body">Zażółć gęślą jaźń</span>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="tk-h">Night scope</h3>
+      <div class="tk-night" data-scheme="night">
+        {inks.map((t) => (
+          <p class="tk-ink" data-token={t} data-prop="color">
+            <code>{t}</code> Zażółć gęślą jaźń
+          </p>
+        ))}
+        <div class="tk-glass" data-kind="night">
+          <code>night glass</code>
+          <span class="tk-ink-body">Zażółć gęślą jaźń</span>
+        </div>
+        <div class="tk-glass" data-kind="field">
+          <code>field</code>
+          <span class="tk-ink-body">Zażółć gęślą jaźń</span>
+        </div>
+      </div>
+
+      <h3 class="tk-h">Section gradients</h3>
+      <ul class="tk-gradients">
+        {gradients.map((t) => (
+          <li>
+            <span class="tk-strip" data-token={t} data-prop="background"></span>
+            <code>{t}</code>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="c" aria-labelledby="c-title">
+      <h2 id="c-title" class="tk-title">
+        Components
+      </h2>
+      <p class="tk-note">
+        T03 primitives in every state. Each row repeats in forced light, forced dark and the night
+        scope; hover, press and keyboard focus are live.
+      </p>
+
+      <h3 class="tk-h">Drop buttons</h3>
+      <p class="tk-note">
+        Jelly motion (T05b): hover follows a mouse, press squashes and bulges, release settles;
+        Enter (and Space on buttons) presses too. Touch gets the press only. Busy, sent and disabled
+        stay static, as does everything with reduced motion or forced colours.
+      </p>
+      <div class="scopes">
+        {scopes.map((scope) => (
+          <div
+            class="scope"
+            data-scope={scope}
+            data-scheme={scope === 'night' ? 'night' : undefined}
+          >
+            <code class="scope-name">{scope}</code>
+            <div class="row">
+              <Button>Reach me out</Button>
+              <Button variant="secondary" icon="download">
+                Resume
+              </Button>
+            </div>
+            <div class="row">
+              <Button size="sm">Accept</Button>
+              <Button size="sm" variant="secondary">
+                Only essential
+              </Button>
+              <Button size="adaptive" href="#top">
+                Adaptive link
+              </Button>
+            </div>
+            <div class="row">
+              <Button icon="arrow-right" aria-label="Next" />
+              <Button variant="secondary" icon="copy" aria-label="Copy email" />
+              <Button variant="secondary" size="sm" icon="close" aria-label="Close" />
+              <Button variant="secondary" href="#top" icon="arrow-up-right">
+                GitHub
+              </Button>
+            </div>
+            <div class="row">
+              <Button type="submit" minWidth="form">
+                Send message
+              </Button>
+              <Button type="submit" minWidth="form" busy>
+                <Spinner />
+                Sending…
+              </Button>
+            </div>
+            <div class="row">
+              <Button type="submit" minWidth="form" disabled>
+                <Icon name="check" />
+                Message sent
+              </Button>
+              <Button variant="secondary" busy>
+                Resume
+              </Button>
+            </div>
+            <div class="row">
+              <Button aria-disabled="true">Disabled</Button>
+              <Button variant="secondary" aria-disabled="true">
+                Disabled
+              </Button>
+            </div>
+            <Button variant="secondary" fullWidth>
+              Full width
+            </Button>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="tk-h">Glass text fields</h3>
+      <div class="scopes">
+        {scopes.map((scope) => (
+          <div
+            class="scope"
+            data-scope={scope}
+            data-scheme={scope === 'night' ? 'night' : undefined}
+          >
+            <code class="scope-name">{scope}</code>
+            <TypingField
+              id={`${scope}-name`}
+              name="name"
+              tag="YOUR NAME"
+              maxlength={60}
+              placeholder="Jane Doe"
+              autocomplete="name"
+            />
+            <TypingField
+              id={`${scope}-filled`}
+              name="filled"
+              tag="EMAIL"
+              maxlength={120}
+              placeholder="jane@company.com"
+              inputmode="email"
+            />
+            <div class="field">
+              <TypingField
+                id={`${scope}-error`}
+                name="error"
+                tag="EMAIL"
+                maxlength={120}
+                placeholder="jane@company.com"
+                inputmode="email"
+                invalid
+                describedBy={`${scope}-error-msg`}
+              />
+              <p id={`${scope}-error-msg`} class="field-error">
+                That email doesn’t look quite right.
+              </p>
+            </div>
+            <TypingField
+              id={`${scope}-disabled`}
+              name="disabled"
+              tag="DISABLED"
+              maxlength={60}
+              placeholder="Jane Doe"
+              disabled
+            />
+            <TypingField
+              id={`${scope}-plain`}
+              name="plain"
+              maxlength={120}
+              placeholder="No tag: named by aria-label"
+              ariaLabel="Your message"
+            >
+              <span slot="end">0/120</span>
+            </TypingField>
+            <TypingField
+              as="textarea"
+              id={`${scope}-message`}
+              name="message"
+              tag="MESSAGE"
+              maxlength={1000}
+              rows={3}
+              autoGrow
+              placeholder="Tell me a bit about your idea…"
+              describedBy={`${scope}-count`}
+            >
+              <span slot="end" id={`${scope}-count`} data-count-for={`${scope}-message`}>
+                0/1000
+              </span>
+            </TypingField>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="tk-h">Glass cards</h3>
+      <div class="scopes">
+        {scopes.map((scope) => (
+          <div
+            class="scope"
+            data-scope={scope}
+            data-scheme={scope === 'night' ? 'night' : undefined}
+          >
+            <code class="scope-name">{scope}</code>
+            <GlassCard
+              tone={scope === 'night' ? 'night' : 'glass'}
+              role="region"
+              aria-label={`Cookie consent (${scope})`}
+            >
+              <div class="card-demo">
+                <span class="mono-label">COOKIES</span>
+                <p class="card-text">
+                  A few cookies remember your preferences. Nothing is sold or shared.
+                </p>
+                <div class="row">
+                  <Button size="sm">Accept</Button>
+                  <Button size="sm" variant="secondary">
+                    Only essential
+                  </Button>
+                </div>
+              </div>
+            </GlassCard>
+            <GlassCard shape="dialog" pad="lg" tone={scope === 'night' ? 'night' : 'glass'}>
+              <div class="card-demo">
+                <span class="mono-label">IN REVIEW</span>
+                <p class="card-text">Dialog shape, large padding.</p>
+              </div>
+            </GlassCard>
+            <div class="row">
+              <GlassCard shape="pill" pad="none">
+                <span class="pill-demo">
+                  <Icon name="close" size="sm" />
+                  Close
+                </span>
+              </GlassCard>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="tk-h">Section headings</h3>
+      <div class="scopes" data-wide>
+        {scopes.map((scope) => (
+          <div
+            class="scope"
+            data-scope={scope}
+            data-scheme={scope === 'night' ? 'night' : undefined}
+          >
+            <code class="scope-name">{scope}</code>
+            <SectionHeading
+              title="Where I work"
+              lead="The products I build, and the parts of them I’m proudest of."
+            />
+            <SectionHeading
+              title="Everything orbits the user"
+              aside="…and they shouldn’t even notice."
+              align="center"
+            />
+            <SectionHeading index="01" eyebrow="EXPERIENCE" title="My journey" />
+            <SectionHeading
+              size="prompt"
+              align="center"
+              titleMaxWidth={640}
+              title="I love connecting people through the power of frontend"
+            />
+            <SectionHeading size="display" align="center" title="Let’s build something" />
+          </div>
+        ))}
+      </div>
+
+      <h3 class="tk-h">Icons</h3>
+      <div class="scopes">
+        {scopes.map((scope) => (
+          <div
+            class="scope"
+            data-scope={scope}
+            data-scheme={scope === 'night' ? 'night' : undefined}
+          >
+            <code class="scope-name">{scope}</code>
+            <ul class="icons">
+              {ICON_NAMES.map((name) => (
+                <li>
+                  <Icon name={name} />
+                  <Icon name={name} size="sm" />
+                  <code>{name}</code>
+                </li>
+              ))}
+            </ul>
+            <p class="card-text">
+              Inline icon in text <Icon name="arrow-up-right" size="inline" /> follows the font
+              size.
+            </p>
+            <p class="card-text">
+              Spinner: <Spinner />
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="tk-h">Paints and picker</h3>
+      <div class="scopes">
+        {scopes.map((scope) => (
+          <div
+            class="scope guestbook-bg"
+            data-scope={scope}
+            data-scheme={scope === 'night' ? 'night' : undefined}
+          >
+            <code class="scope-name">{scope}</code>
+            <ul class="paint-list">
+              {PICKER_ORDER.map((id) => (
+                <li>
+                  <span
+                    class="paint-swatch"
+                    data-token={PAINTS[id].swatchVar}
+                    data-prop="background"
+                  ></span>
+                  <span class="paint-text" data-token={PAINTS[id].textVar} data-prop="color">
+                    {paintNames[id]}
+                  </span>
+                  <code>{id}</code>
+                </li>
+              ))}
+            </ul>
+            <form class="picker" aria-label={`Paint picker (${scope})`}>
+              <PaintPicker locale="en" />
+            </form>
+          </div>
+        ))}
+      </div>
+    </section>
 
     <h2>Fonts and Polish glyphs</h2>
     <p class="f-display">JAKUB ŁOBOS ŁÓDŹ</p>
     <p class="f-body">Poppins 400: ąęśćżźńó ĄĘŚĆŻŹŃÓ Łobos</p>
     <p class="f-body f-500">Poppins 500: ąęśćżźńó Łobos</p>
     <p class="f-body f-600">Poppins 600: ąęśćżźńó Łobos</p>
-    <p class="f-ui">Ubuntu 500: Menu Close ąęśćżźńó</p>
     <p class="f-mono">JetBrains Mono 400: 01 — EXPERIENCE ąęśćżźńó</p>
-
-    <h2>Colours</h2>
-    <ul class="grid">
-      {colours.map((t) => (
-        <li>
-          <span class="swatch" data-token={t} data-prop="background"></span>
-          <code>{t}</code>
-        </li>
-      ))}
-    </ul>
-
-    <h2>Paint palette and tints</h2>
-    <ul class="grid">
-      {paints.map((p) => (
-        <li>
-          <span class="swatch" data-token={`--paint-${p}`} data-prop="background"></span>
-          <code>--paint-{p}</code>
-          <span class="swatch" data-token={`--paint-${p}-tint`} data-prop="background"></span>
-          <code>--paint-{p}-tint</code>
-        </li>
-      ))}
-    </ul>
-
-    <h2>Type ramp</h2>
-    {types.map((t) => (
-      <p class="ramp" data-token={t} data-prop="font-size">
-        {t} — Zażółć gęślą jaźń
-      </p>
-    ))}
-
-    <h2>Spacing scale</h2>
-    {spaces.map((s) => (
-      <div class="space-row">
-        <span class="bar" data-token={s} data-prop="width"></span>
-        <code>{s}</code>
-      </div>
-    ))}
-
-    <h2>Radii</h2>
-    <ul class="grid">
-      {radii.map((r) => (
-        <li>
-          <span class="shape" data-token={r} data-prop="border-radius"></span>
-          <code>{r}</code>
-        </li>
-      ))}
-    </ul>
-
-    <h2>Shadows</h2>
-    <ul class="grid">
-      {shadows.map((s) => (
-        <li>
-          <span class="shape" data-token={s} data-prop="box-shadow"></span>
-          <code>{s}</code>
-        </li>
-      ))}
-    </ul>
-
-    <h2>Links and focus</h2>
-    <p>
-      <a href="#top">Tab here to see the focus ring</a> · <a href="#top">second link</a>
-    </p>
-
-    <h2>Buttons: large (links)</h2>
-    <div class="row">
-      <Button href="#top">Reach me out</Button>
-      <Button href="#top" variant="secondary">
-        Get my resume
-      </Button>
-    </div>
-
-    <h2>Buttons: large (button elements)</h2>
-    <div class="row">
-      <Button>Primary</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button disabled>Disabled (aria)</Button>
-      <Button variant="secondary" fullWidth>
-        Full width
-      </Button>
-    </div>
-
-    <h2>Buttons: contact form (idle, sending, sent)</h2>
-    <div class="row">
-      <Button type="submit" minWidth="form">
-        Send message
-      </Button>
-      <Button type="submit" minWidth="form" busy>
-        <Spinner />
-        Sending…
-      </Button>
-      <Button type="submit" minWidth="form" disabled>
-        <CheckIcon />
-        Message sent
-      </Button>
-    </div>
-
-    <h2>Buttons: small (cookie banner)</h2>
-    <div class="row">
-      <Button size="sm">Accept</Button>
-      <Button size="sm" variant="secondary">
-        Only essential
-      </Button>
-    </div>
-
-    <h2>Chrome buttons</h2>
-    <div class="row">
-      <ChromeButton icon="menu" ariaLabel="Open menu">
-        Menu
-      </ChromeButton>
-      <ChromeButton icon="close" ariaLabel="Close menu">
-        Close
-      </ChromeButton>
-    </div>
 
     <h2>Language switcher</h2>
     <div class="row">
       <LanguageSwitcher locale="en" path="/privacy" />
       <LanguageSwitcher locale="pl" path="/privacy" />
-      <div class="small-switcher">
-        <LanguageSwitcher locale="en" path="/privacy" />
-      </div>
-    </div>
-
-    <h2>Section headings</h2>
-    <SectionHeading index="01" eyebrow="EXPERIENCE" title="My journey" />
-    <div class="gap"></div>
-    <SectionHeading
-      index="04"
-      eyebrow="GUESTBOOK"
-      title="I love connecting people through the power of frontend"
-      titleMaxWidth={640}
-      align="center"
-    />
-    <div class="gap"></div>
-    <SectionHeading
-      index="02"
-      eyebrow="PROJECTS"
-      title="I’m specializing in making web-apps"
-      titleMaxWidth={520}
-      as="h3"
-    />
-
-    <h2>Highlight</h2>
-    <p class="hl-text">
-      Designing web-apps in <Highlight>figma</Highlight>, and a long wrapped marker highlight that
-      has to clone its padding on every line: <Highlight pad="md">{quote}</Highlight>.
-    </p>
-    <ul class="grid">
-      {PAINT_ORDER.map((id) => (
-        <li>
-          <span class="hl-text">
-            <Highlight tint={id} pad="md">
-              {id}
-            </Highlight>
-          </span>
-        </li>
-      ))}
-    </ul>
-
-    <h2>Spinner and check icon</h2>
-    <div class="row icons">
-      <Spinner />
-      <CheckIcon />
-    </div>
-
-    <h2>Paint drips</h2>
-    <div class="row">
-      {(['top', 'menu', 'bottom', 'modal'] as const).map((variant) => (
-        <figure class="stage">
-          <PaintDrips variant={variant} />
-          <figcaption>{variant}</figcaption>
-        </figure>
-      ))}
-    </div>
-
-    <h2>Cookie icon</h2>
-    <div class="row icons">
-      <CookieIcon />
-    </div>
-
-    <h2>Typing fields</h2>
-    <div class="tf-grid">
-      <div class="tf-field">
-        <label class="tf-label" for="tf-name">
-          YOUR NAME
-        </label>
-        <TypingField
-          id="tf-name"
-          name="name"
-          maxlength={60}
-          placeholder="Jane Doe"
-          autocomplete="name"
-        />
-      </div>
-      <div class="tf-field">
-        <label class="tf-label" for="tf-filled">
-          FILLED
-        </label>
-        <TypingField
-          id="tf-filled"
-          name="filled"
-          maxlength={120}
-          placeholder="jane@company.com"
-          inputmode="email"
-          autocomplete="email"
-        />
-      </div>
-      <div class="tf-field">
-        <label class="tf-label" for="tf-error">
-          ERROR
-        </label>
-        <TypingField
-          id="tf-error"
-          name="error"
-          maxlength={120}
-          placeholder="jane@company.com"
-          inputmode="email"
-          autocomplete="email"
-          invalid
-          describedBy="tf-error-msg"
-        />
-        <span id="tf-error-msg" class="tf-error" role="alert">
-          That email doesn’t look quite right.
-        </span>
-      </div>
-      <div class="tf-field">
-        <label class="tf-label" for="tf-disabled">
-          DISABLED
-        </label>
-        <TypingField
-          id="tf-disabled"
-          name="disabled"
-          maxlength={60}
-          placeholder="Jane Doe"
-          disabled
-        />
-      </div>
-      <div class="tf-field tf-wide">
-        <span class="tf-label tf-label-row">
-          <label for="tf-message">MESSAGE</label>
-          <span id="tf-count">0/1000</span>
-        </span>
-        <TypingField
-          as="textarea"
-          id="tf-message"
-          name="message"
-          maxlength={1000}
-          rows={3}
-          autoGrow
-          placeholder="Tell me a bit about your idea…"
-          describedBy="tf-count"
-        />
-      </div>
-      <div class="tf-field tf-wide">
-        <span class="tf-label">LONG SINGLE LINE (SCROLLS WITH THE CARET)</span>
-        <TypingField
-          id="tf-long"
-          name="long"
-          maxlength={400}
-          placeholder=""
-          ariaLabel="Long single line"
-        />
-      </div>
-      <div class="tf-field tf-wide">
-        <span class="tf-label">BARE (GUESTBOOK ROW OWNS THE LINE)</span>
-        <div class="tf-row">
-          <div class="tf-row-field">
-            <TypingField
-              id="tf-bare"
-              name="bare"
-              maxlength={120}
-              variant="bare"
-              placeholder="Leave your mark for the next visitor…"
-              ariaLabel="Your message"
-            />
-          </div>
-          <span class="tf-counter">36/120</span>
-        </div>
-      </div>
     </div>
   </main>
 </BaseLayout>
 
 <script>
-  // Showcase fixtures for the typing fields: values are set like a user would (input events).
+  // Showcase fixtures for the fields: values are set like a user would (input events).
   const fill = (id: string, value: string) => {
     const control = document.getElementById(id);
     if (!(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement)) return;
     control.value = value;
     control.dispatchEvent(new Event('input', { bubbles: true }));
   };
-  fill('tf-filled', 'jakub@example.com');
-  fill('tf-error', 'jakub@example');
-  fill('tf-disabled', 'Jakub Łobos');
-  fill('tf-bare', 'Love the paint drips, made me smile!');
-  fill(
-    'tf-long',
-    'Zażółć gęślą jaźń — a deliberately long single line that scrolls horizontally with the caret, so the mirror has to follow it all the way to the end.',
-  );
-  const message = document.getElementById('tf-message');
-  const count = document.getElementById('tf-count');
-  message?.addEventListener('input', () => {
-    if (message instanceof HTMLTextAreaElement && count) {
-      count.textContent = `${message.value.length}/1000`;
-    }
-  });
+  for (const scope of ['light', 'dark', 'night']) {
+    fill(`${scope}-filled`, 'jakub@example.com');
+    fill(`${scope}-error`, 'jakub@example');
+    fill(`${scope}-disabled`, 'Jakub Łobos');
+  }
+  for (const count of document.querySelectorAll<HTMLElement>('[data-count-for]')) {
+    const control = document.getElementById(count.dataset.countFor ?? '');
+    if (!(control instanceof HTMLTextAreaElement)) continue;
+    control.addEventListener('input', () => {
+      count.textContent = `${control.value.length}/${control.maxLength}`;
+    });
+  }
 </script>
 
 <script>
@@ -397,28 +484,312 @@ const shadows = ['card', 'dialog', 'thumb'].map((n) => `--shadow-${n}`);
 </script>
 
 <style>
+  /* Tokens section (T02): only Skeuo tokens, so it reads the same as the prototype per theme. */
+  .tk {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-top: var(--space-40);
+    color: var(--ink-primary);
+  }
+  .tk-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-section);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-snug);
+    color: var(--ink-primary);
+  }
+  .tk-note {
+    margin: 0;
+    font-size: var(--type-lead);
+    color: var(--ink-body);
+  }
+  .tk-h {
+    margin: var(--space-24) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--type-label);
+    font-weight: var(--weight-regular);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--ink-label);
+  }
+  .tk code {
+    margin-right: var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--type-micro);
+    letter-spacing: var(--tracking-label);
+  }
+  .tk-inks {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .tk-ink {
+    margin: 0;
+    font-size: var(--type-body);
+    line-height: var(--leading-ui);
+  }
+  .tk-swatches,
+  .tk-gradients {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tk-swatch,
+  .tk-shape {
+    display: block;
+    height: var(--space-48);
+    border: var(--border-hairline) solid var(--line-default);
+  }
+  .tk-swatch {
+    border-radius: var(--radius-panel);
+  }
+  .tk-shape {
+    background: var(--surface-chip);
+    box-shadow: var(--shadow-chip);
+  }
+  .tk-type {
+    margin: 0;
+    overflow-wrap: anywhere;
+    line-height: var(--leading-snug);
+  }
+  .tk-type code {
+    font-size: var(--type-micro);
+  }
+  .tk-type[data-family='serif'],
+  .tk-type[data-family='serif-italic'] {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-snug);
+  }
+  .tk-type[data-family='serif-italic'] {
+    font-style: italic;
+    color: var(--ink-subtle);
+  }
+  .tk-type[data-family='sans'] {
+    font-family: var(--font-body);
+    line-height: var(--leading-text);
+    color: var(--ink-body);
+  }
+  .tk-type[data-family='mono'] {
+    font-family: var(--font-mono);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--ink-label);
+  }
+  .tk-backdrop,
+  .tk-night {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-24);
+    padding: var(--space-40) var(--space-24);
+    border-radius: var(--radius-panel);
+  }
+  .tk-backdrop {
+    background: var(--gradient-sky);
+  }
+  .tk-night {
+    flex-direction: column;
+    gap: var(--space-8);
+    background: var(--surface-page);
+    color: var(--ink-primary);
+  }
+  .tk-glass {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 200px;
+    padding: var(--space-24);
+    border-radius: var(--radius-panel);
+  }
+  .tk-glass[data-kind='glass'] {
+    background: var(--surface-glass);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: var(--glass-blur);
+  }
+  .tk-glass[data-kind='field'] {
+    border-radius: var(--radius-pill);
+    background: var(--surface-field);
+    box-shadow: var(--shadow-field);
+    backdrop-filter: var(--field-blur);
+  }
+  .tk-glass[data-kind='chip'] {
+    border-radius: var(--radius-pill);
+    background: var(--surface-chip);
+    box-shadow: var(--shadow-chip);
+  }
+  .tk-glass[data-kind='night'] {
+    background: var(--surface-night-glass);
+    box-shadow: var(--shadow-night-glass);
+    backdrop-filter: var(--glass-blur);
+  }
+  .tk-ink-body {
+    font-size: var(--type-small);
+    color: var(--ink-body);
+  }
+  .tk-strip {
+    display: block;
+    height: 180px;
+    border: var(--border-hairline) solid var(--line-default);
+    border-radius: var(--radius-panel);
+  }
+
+  /* Components section (T03): each scope forces its own colour scheme for the light-dark() tokens. */
+  .c {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-top: var(--space-64);
+    color: var(--ink-primary);
+  }
+  .scopes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-16);
+  }
+  .scopes[data-wide] {
+    grid-template-columns: 1fr;
+  }
+  .scope {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    min-width: 0;
+    padding: var(--space-24);
+    border-radius: var(--radius-panel);
+    background: var(--gradient-experience);
+    color: var(--ink-primary);
+  }
+  .scope[data-scope='light'] {
+    color-scheme: light;
+  }
+  .scope[data-scope='dark'] {
+    color-scheme: dark;
+  }
+  .scope[data-scheme='night'] {
+    background: var(--gradient-contact);
+  }
+  .guestbook-bg {
+    background: var(--gradient-guestbook);
+  }
+  .scope-name {
+    font-family: var(--font-mono);
+    font-size: var(--type-micro);
+    color: var(--ink-label);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .field-error {
+    margin: 0;
+    padding-inline-start: var(--space-24);
+    font-size: var(--type-caption);
+    color: var(--ink-danger);
+  }
+  .card-demo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+  .card-text {
+    margin: 0;
+    font-size: var(--type-small);
+    line-height: var(--leading-text);
+    color: var(--ink-strong);
+  }
+  .pill-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-10);
+    min-height: var(--control-min-h);
+    padding: 0 var(--space-18);
+    font-weight: var(--weight-medium);
+    font-size: var(--type-small);
+  }
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: var(--space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .icons li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .icons code,
+  .paint-list code {
+    font-family: var(--font-mono);
+    font-size: var(--type-micro);
+    color: var(--ink-label);
+  }
+  .paint-list {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .paint-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .paint-swatch {
+    width: var(--space-32);
+    height: var(--space-32);
+    border-radius: var(--radius-round);
+  }
+  .paint-text {
+    min-width: 6em;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--type-aside);
+  }
+  .picker {
+    margin: 0;
+  }
+
   .showcase {
-    padding-block: var(--space-48);
+    max-width: var(--section-max);
+    margin-inline: auto;
+    padding: var(--space-48) var(--space-24);
   }
   .display {
-    font-family: var(--font-display);
-    font-size: var(--text-display);
-    line-height: var(--leading-display);
     margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-display);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
+    color: var(--ink-primary);
   }
   h2 {
     margin-top: var(--space-48);
     font-family: var(--font-mono);
-    font-size: var(--text-caption);
+    font-size: var(--type-caption);
+    font-weight: var(--weight-regular);
     letter-spacing: var(--tracking-label);
-    color: var(--color-text-muted);
+    color: var(--ink-label);
   }
   .note {
-    color: var(--color-text-muted);
+    color: var(--ink-body);
   }
   .f-display {
     font-family: var(--font-display);
-    font-size: 2.5rem;
+    font-size: var(--type-feature);
   }
   .f-body {
     font-family: var(--font-body);
@@ -429,144 +800,7 @@ const shadows = ['card', 'dialog', 'thumb'].map((n) => `--shadow-${n}`);
   .f-600 {
     font-weight: var(--weight-semibold);
   }
-  .f-ui {
-    font-family: var(--font-ui);
-    font-weight: var(--weight-medium);
-  }
   .f-mono {
     font-family: var(--font-mono);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: var(--space-16);
-    padding: 0;
-    list-style: none;
-  }
-  li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-  code {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-  }
-  .swatch {
-    display: block;
-    height: 48px;
-    border: var(--border-hairline) solid var(--color-line-strong);
-    border-radius: var(--radius-md);
-  }
-  .ramp {
-    margin: var(--space-8) 0;
-  }
-  .space-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-12);
-    margin-block: var(--space-4);
-  }
-  .bar {
-    display: block;
-    height: var(--space-12);
-    background: var(--color-primary);
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-16);
-    padding-bottom: var(--space-8);
-  }
-  .small-switcher {
-    --switcher-size: var(--text-label);
-  }
-  .icons {
-    color: var(--color-ink);
-  }
-  .gap {
-    height: var(--space-32);
-  }
-  .hl-text {
-    font-size: var(--text-lead);
-    line-height: var(--leading-lead);
-    font-weight: var(--weight-medium);
-    max-width: 560px;
-  }
-  /* The transform makes this the containing block for the fixed "top" strip. */
-  .stage {
-    position: relative;
-    transform: translate(0);
-    overflow: hidden;
-    width: 340px;
-    height: 200px;
-    margin: 0;
-    background: var(--color-surface);
-    border: var(--border-hairline) solid var(--color-line-strong);
-  }
-  .stage :global([data-variant='top']),
-  .stage :global([data-variant='menu']) {
-    left: var(--space-16);
-  }
-  .stage figcaption {
-    position: absolute;
-    right: var(--space-8);
-    top: var(--space-8);
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    color: var(--color-text-muted);
-  }
-  .shape {
-    display: block;
-    height: 64px;
-    background: var(--color-surface);
-    border: var(--border-thick) solid var(--color-ink);
-  }
-  .tf-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: var(--space-28) var(--space-32);
-    max-width: 800px;
-  }
-  .tf-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-  .tf-wide {
-    grid-column: 1 / -1;
-  }
-  .tf-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    color: var(--color-text-muted);
-  }
-  .tf-label-row {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-12);
-  }
-  .tf-error {
-    font-size: var(--text-small);
-    line-height: var(--leading-field);
-    color: var(--color-danger);
-  }
-  .tf-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-12);
-    padding: var(--space-4) 0;
-    border-bottom: var(--border-thick) solid var(--color-ink);
-  }
-  .tf-row-field {
-    flex: 1;
-    min-width: 0;
-  }
-  .tf-counter {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    color: var(--color-text-faint);
   }
 </style>

@@ -2,7 +2,7 @@ import { profile } from '../content/profile.ts';
 import { alternatePath, type Locale } from '../i18n/locales.ts';
 
 /** Page sections reachable from the navigation, in page order. */
-export const NAV_SECTIONS = ['experience', 'projects', 'skills', 'guestbook', 'contact'] as const;
+export const NAV_SECTIONS = ['experience', 'skills', 'guestbook', 'contact'] as const;
 
 export type NavSection = (typeof NAV_SECTIONS)[number];
 
@@ -14,6 +14,9 @@ export const SOCIAL_LINKS = [
   { id: 'linkedin', href: profile.linkedin.url, external: true },
   { id: 'email', href: `mailto:${profile.email}`, external: false },
 ] as const;
+
+/** This site's own repository, linked from the footer. */
+export const SOURCE_REPO_URL = `${profile.github.url}/jakublobos.com`;
 
 /** Share of the viewport height above which a section counts as "reached" (design: 40 %). */
 const REACHED_RATIO = 0.4;

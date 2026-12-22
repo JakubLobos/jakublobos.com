@@ -1,0 +1,38 @@
+---
+// The prototype's grain overlay. Its SVG noise renders as a flat grey in Chromium, so the look is a
+// flat overlay: one colour, no image and no filter.
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['grain', className]} aria-hidden="true"></div>
+
+<style>
+  .grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--grain-tone);
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+  }
+
+  :global(:root[data-theme='dark']) .grain {
+    opacity: 0.35;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .grain {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .grain {
+      display: none;
+    }
+  }
+</style>

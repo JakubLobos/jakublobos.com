@@ -74,6 +74,10 @@ async function start(): Promise<void> {
 
 if (ga4Id !== undefined || posthogKey !== undefined) {
   // Analytics must never compete with first paint or input.
-  if ('requestIdleCallback' in window) requestIdleCallback(() => void start(), { timeout: 4000 });
-  else setTimeout(() => void start(), 2000);
+  // A chunk load cut short by a navigation must not surface as an unhandled rejection.
+  const run = (): void => {
+    start().catch(() => undefined);
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 2000);
 }

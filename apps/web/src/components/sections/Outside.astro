@@ -14,247 +14,175 @@ const messages = outsideMessages(locale);
 ---
 
 <section id="outside" class="outside" aria-labelledby="outside-heading">
-  <div class="copy">
-    <SectionHeading
-      index="04"
-      eyebrow={messages.eyebrow}
-      title={messages.title}
-      titleMaxWidth={520}
-      id="outside-heading"
-    />
-    <p class="body">{messages.body}</p>
+  <div class="inner">
+    <div class="copy">
+      <SectionHeading title={messages.title} lead={messages.body} id="outside-heading" />
+    </div>
+    <ul class="collage" aria-label={messages.photosLabel}>
+      {outsidePhotos.map((photo) => (
+        <li class="print" data-photo={photo.id}>
+          <figure class="figure">
+            <div class="photo">
+              <Picture
+                src={photo.src}
+                alt={photo.alt[locale]}
+                formats={['avif', 'webp']}
+                fallbackFormat="jpg"
+                widths={[240, 320, 480, 640, 800]}
+                sizes={photo.sizes}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="mono-label">{photo.caption[locale]}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
   </div>
-  <ul class="photos" aria-label={messages.photosLabel}>
-    {outsidePhotos.map((photo) => (
-      <li class="photo">
-        <figure class="frame">
-          <Picture
-            src={photo.src}
-            alt={photo.alt[locale]}
-            formats={['avif', 'webp']}
-            fallbackFormat="jpg"
-            widths={[240, 320, 480, 640, 800, 960]}
-            sizes={photo.sizes}
-            loading="lazy"
-            decoding="async"
-          />
-        </figure>
-      </li>
-    ))}
-  </ul>
 </section>
 
 <style>
+  /* The prototype's section rhythm, as Experience uses it; no layout tokens exist for it yet. */
   .outside {
-    --photo-pad: var(--space-8);
-    --tape-w: calc(var(--space-64) + var(--space-8));
-    --tape-h: var(--space-20);
-    /* Keeps the rotated corners of the outermost photos inside the section's box. */
-    --tilt-inset: var(--space-8);
-    --tape-paint: var(--paint-yellow-tint);
+    --outside-gutter: clamp(20px, 5vw, 48px);
+    --outside-pad-top: clamp(72px, 9vw, 128px);
+    --outside-pad-bottom: clamp(64px, 8vw, 120px);
+    --outside-col-gap: clamp(40px, 6vw, 96px);
+    --outside-copy-max: 470px;
+
+    padding-block: var(--outside-pad-top) var(--outside-pad-bottom);
+    background: var(--gradient-outside);
+  }
+
+  .inner {
+    box-sizing: border-box;
     display: grid;
-    gap: var(--space-section-gap);
-    padding-block: var(--space-section-block);
-    background: var(--color-bg);
-    /* Paints the solid background to the viewport edges so the grid and drips are hidden behind
-       the section; the clip keeps the shadow from spilling above and below it. */
-    box-shadow: 0 0 0 100vmax var(--color-bg);
-    clip-path: inset(0 -100vmax);
+    row-gap: var(--space-56);
+    max-width: var(--section-max);
+    margin-inline: auto;
+    padding-inline: var(--outside-gutter);
   }
 
   .copy {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-20);
-    align-self: start;
+    max-width: var(--outside-copy-max);
   }
 
-  .body {
-    max-width: var(--intro-max);
-    margin: 0;
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    color: var(--color-text-secondary);
-    text-wrap: pretty;
-  }
-
-  /* The collage box has a fixed aspect ratio, so the absolutely placed photos reserve their
-     space up front and nothing shifts while the images load. */
-  .photos {
-    position: relative;
-    aspect-ratio: 1 / 1.3;
+  /* A 12-column grid staggers the prints without absolute positioning, so the collage keeps its
+     natural height and the captions are never covered. */
+  .collage {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-28) var(--space-20);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .photo {
-    position: absolute;
-    width: var(--photo-w);
-    transform: rotate(var(--tilt));
-    transition: transform var(--duration-state) var(--ease-out);
+  .print {
+    min-width: 0;
+    rotate: var(--tilt, 0deg);
   }
 
-  .frame {
-    position: relative;
+  .print[data-photo='madeira'] {
+    --photo-ratio: 4 / 3;
+    --tilt: -1.5deg;
+    grid-column: 1 / 11;
+  }
+
+  .print[data-photo='japan'] {
+    --photo-ratio: 3 / 4;
+    --tilt: -1deg;
+    grid-column: 1 / 7;
+    grid-row: 2;
+  }
+
+  .print[data-photo='iceland'] {
+    --photo-ratio: 3 / 4;
+    --tilt: 1.5deg;
+    grid-column: 7 / 13;
+    grid-row: 2;
+    margin-top: var(--space-48);
+  }
+
+  .figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
     margin: 0;
-    padding: var(--photo-pad);
-    background: var(--color-surface);
-    border: var(--border-thick) solid var(--color-ink);
-    box-shadow: var(--shadow-thumb);
   }
 
-  .frame :global(img) {
+  .photo {
+    position: relative;
+    border-radius: var(--radius-panel);
+  }
+
+  .photo :global(img) {
     display: block;
     width: 100%;
     height: auto;
-    /* Each slot fixes its own ratio and crops the file to it, so any photo fits the collage. */
     aspect-ratio: var(--photo-ratio);
     object-fit: cover;
-    outline: var(--border-hairline) solid var(--color-line-strong);
+    border-radius: var(--radius-panel);
   }
 
-  /* Paper tape: translucent strips with torn ends. Each photo sets its own placement below so
-     the strips do not look stamped. */
-  .frame::before,
-  .frame::after {
-    content: '';
-    position: absolute;
-    width: var(--tape-w);
-    height: var(--tape-h);
-    background: var(--tape-paint);
-    /* A faint paper sheen over the tint. */
-    background-image: linear-gradient(
-      100deg,
-      color-mix(in srgb, var(--color-surface) 45%, transparent),
-      transparent 40%,
-      color-mix(in srgb, var(--color-surface) 30%, transparent) 70%,
-      transparent
-    );
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      97% 25%,
-      100% 50%,
-      97% 75%,
-      100% 100%,
-      0 100%,
-      3% 75%,
-      0 50%,
-      3% 25%
-    );
-    opacity: 0.85;
-  }
-
-  .frame::after {
-    display: none;
-  }
-
-  /* Photo 1 (landscape): one strip across the top edge. */
-  .photo:nth-child(1) {
-    --photo-w: 66%;
-    --photo-ratio: 4 / 3;
-    --tilt: -3deg;
-    top: 0;
-    left: var(--tilt-inset);
-    z-index: 1;
-  }
-
-  .photo:nth-child(1) .frame::before {
-    top: calc(var(--space-10) * -1);
-    left: 50%;
-    translate: -50% 0;
-    rotate: -4deg;
-  }
-
-  /* Photo 2 (portrait): a strip on each top corner, tilted the other way. */
-  .photo:nth-child(2) {
-    --photo-w: 40%;
-    --photo-ratio: 3 / 4;
-    --tilt: 2.5deg;
-    --tape-paint: var(--paint-blue-tint);
-    top: 14%;
-    right: var(--space-20);
-    z-index: 2;
-  }
-
-  .photo:nth-child(2) .frame::before,
-  .photo:nth-child(2) .frame::after {
-    display: block;
-    top: 0;
-    width: calc(var(--tape-w) * 0.75);
-  }
-
-  .photo:nth-child(2) .frame::before {
-    left: 0;
-    translate: -35% -35%;
-    rotate: -40deg;
-  }
-
-  .photo:nth-child(2) .frame::after {
-    right: 0;
-    translate: 35% -35%;
-    rotate: 38deg;
-  }
-
-  /* Photo 3 (portrait, the owner): a single strip folded over the top-right corner. The crop is
-     a no-op at the file's own ratio; the focal point only matters if the slot ratio is changed. */
-  .photo:nth-child(3) {
-    --photo-w: 46%;
-    --photo-ratio: 3 / 4;
-    --tilt: -1.5deg;
-    --tape-paint: var(--paint-coral-tint);
-    bottom: 0;
-    left: 8%;
-    z-index: 3;
-  }
-
-  .photo:nth-child(3) .frame :global(img) {
+  .print[data-photo='japan'] .photo :global(img) {
     object-position: 50% 30%;
   }
 
-  .photo:nth-child(3) .frame::before {
-    top: 0;
-    right: 0;
-    translate: 30% -40%;
-    rotate: 36deg;
+  /* Drawn over the photo so the glass rim lies on the print's edge, not under the image. */
+  .photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-glass);
+    pointer-events: none;
   }
 
-  @media (hover: hover) {
-    .photo:hover {
-      z-index: 4;
-      transform: rotate(calc(var(--tilt) * 0.3)) translateY(var(--lift-hover));
+  .figure figcaption {
+    padding-inline: var(--space-4);
+  }
+
+  @media (width >= 760px) {
+    .inner {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: var(--outside-col-gap);
+      align-items: center;
+    }
+
+    .print[data-photo='madeira'] {
+      grid-column: 1 / 9;
+      grid-row: 1;
+    }
+
+    .print[data-photo='iceland'] {
+      grid-column: 9 / 13;
+      grid-row: 1 / 3;
+      margin-top: var(--space-80);
+    }
+
+    .print[data-photo='japan'] {
+      grid-column: 3 / 8;
+      grid-row: 2;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .photo {
-      transition: none;
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .print {
+      transition: translate var(--duration-fast) var(--ease-out);
+    }
+
+    .print:hover {
+      translate: 0 calc(var(--space-6) * -1);
     }
   }
 
   @media (forced-colors: active) {
-    /* The frame keeps its border; a tinted strip would only become an opaque block. */
-    .frame::before,
-    .frame::after {
-      display: none;
-    }
-
-    .frame :global(img) {
-      outline-color: CanvasText;
-    }
-  }
-
-  @media (width >= 760px) {
-    .outside {
-      --photo-pad: var(--space-12);
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      column-gap: var(--space-exp-cols);
-      align-items: center;
-    }
-
-    .photos {
-      aspect-ratio: 1 / 1.1;
+    .photo::after {
+      box-shadow: none;
+      border: var(--border-hairline) solid CanvasText;
     }
   }
 </style>

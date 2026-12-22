@@ -1,0 +1,79 @@
+---
+// Light/dark switch (lib/theme.ts). Hidden without JS, where the page simply follows the system
+// setting. A media query rather than `hidden` + JS, so showing it never shifts the header.
+import type { Locale } from '../../i18n/locales.ts';
+import { theme } from '../../i18n/messages/theme.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  aria-label={theme(locale).toggle}
+  aria-pressed="false"
+  data-theme-toggle
+>
+  <Icon name="moon" />
+  <Icon name="sun" />
+</button>
+
+<script>
+  import '../../scripts/theme-toggle.ts';
+</script>
+
+<style>
+  .theme-toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--control-icon-size);
+    height: var(--control-icon-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-round);
+    color: var(--ink-primary);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  @media (scripting: none) {
+    .theme-toggle {
+      display: none;
+    }
+  }
+
+  .theme-toggle:hover {
+    background: var(--line-faint);
+  }
+
+  /* The icon shows the theme a press switches to: the moon in light, the sun in dark. */
+  .theme-toggle:not([aria-pressed='false']) :global([data-icon='moon']),
+  .theme-toggle[aria-pressed='false'] :global([data-icon='sun']) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-toggle {
+      transition:
+        background var(--duration-fast) var(--ease-standard),
+        transform var(--duration-theme) var(--ease-glide);
+    }
+
+    .theme-toggle:active {
+      transform: rotate(-20deg) scale(0.92);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .theme-toggle {
+      color: ButtonText;
+      border: var(--border-hairline) solid ButtonText;
+    }
+  }
+</style>

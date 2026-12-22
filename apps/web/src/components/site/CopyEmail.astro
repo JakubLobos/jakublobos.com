@@ -30,6 +30,7 @@ const m = common(Astro.props.locale).copyEmail;
 </script>
 
 <style is:global>
+  /* A small glass pill (GlassCard's tokens) that pops in next to the copied address. */
   .copy-tag {
     position: fixed;
     inset: auto;
@@ -39,19 +40,20 @@ const m = common(Astro.props.locale).copyEmail;
     display: inline-flex;
     align-items: center;
     gap: var(--space-6);
-    padding: var(--space-6) var(--space-12);
+    padding: var(--space-6) var(--space-14);
     overflow: visible;
-    color: var(--color-ink);
-    background: var(--color-surface);
-    border: var(--border-thick) solid var(--color-ink);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-thumb);
-    font-family: var(--font-ui);
-    font-size: var(--text-caption);
-    font-weight: var(--weight-semibold);
+    color: var(--ink-primary);
+    background: var(--surface-glass);
+    border: 0;
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    font-family: var(--font-body);
+    font-size: var(--type-caption);
+    font-weight: var(--weight-medium);
     white-space: nowrap;
     pointer-events: none;
-    transform: rotate(-2deg);
   }
 
   /* The display above would otherwise override the popover's own display: none. */
@@ -60,25 +62,22 @@ const m = common(Astro.props.locale).copyEmail;
   }
 
   .copy-tag svg {
-    width: var(--icon-check);
-    height: var(--icon-check);
-    padding: 1px;
-    background: var(--color-highlight);
-    border-radius: 50%;
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
     fill: none;
-    stroke: var(--color-on-highlight);
+    stroke: var(--accent);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   .copy-tag[data-state='out'] {
-    animation: copy-tag-leave var(--duration-state) var(--ease-standard) forwards;
+    animation: copy-tag-leave var(--duration-quick) var(--ease-standard) forwards;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .copy-tag[data-state='in'] {
-      animation: copy-tag-stick var(--duration-page) var(--ease-spring);
+      animation: copy-tag-pop var(--duration-fast) var(--ease-bounce);
     }
   }
 
@@ -86,11 +85,10 @@ const m = common(Astro.props.locale).copyEmail;
     .copy-tag {
       color: CanvasText;
       background: Canvas;
-      border-color: CanvasText;
+      border: var(--border-hairline) solid CanvasText;
     }
 
     .copy-tag svg {
-      background: transparent;
       stroke: CanvasText;
     }
   }

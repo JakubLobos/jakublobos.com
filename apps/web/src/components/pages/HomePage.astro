@@ -5,9 +5,8 @@ import Contact from '../sections/Contact.astro';
 import Experience from '../sections/Experience.astro';
 import Guestbook from '../sections/Guestbook.astro';
 import Hero from '../sections/Hero.astro';
-import MarqueeBands from '../sections/MarqueeBands.astro';
+import Intro from '../sections/Intro.astro';
 import Outside from '../sections/Outside.astro';
-import Projects from '../sections/Projects.astro';
 import Skills from '../sections/Skills.astro';
 
 interface Props {
@@ -17,12 +16,11 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<BaseLayout locale={locale} seoKey="home" path="/">
-  <main id="top" class="container">
+<BaseLayout locale={locale} seoKey="home" path="/" footerTone="night">
+  <main id="top">
     <Hero locale={locale} />
-    <MarqueeBands locale={locale} />
+    <Intro locale={locale} />
     <Experience locale={locale} />
-    <Projects locale={locale} />
     <Skills locale={locale} />
     <Outside locale={locale} />
     <Guestbook locale={locale} />

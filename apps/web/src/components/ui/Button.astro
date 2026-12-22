@@ -1,9 +1,8 @@
 ---
-// The one button implementation (design-system §3.4). Labels and icons come in through the slot.
-// `busy` is the "sending" look (native disabled + aria-busy); `disabled` is the "sent" look
-// (aria-disabled only, so it stays focusable as in the design). Neither applies to links;
-// `download` and `mimeType` (the link's `type` hint) apply to links only.
+// `data-drop` is the hook for the jelly motion (T05b). `disabled` is the focusable "sent" face.
 import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
 
 interface Props extends Omit<HTMLAttributes<'button'>, 'type' | 'disabled' | 'class'> {
   variant?: 'primary' | 'secondary';
@@ -17,6 +16,8 @@ interface Props extends Omit<HTMLAttributes<'button'>, 'type' | 'disabled' | 'cl
   busy?: boolean;
   fullWidth?: boolean;
   minWidth?: 'form';
+  /** Leading icon. With no slot content the button is icon-only and needs an `aria-label`. */
+  icon?: IconName;
   class?: string;
 }
 
@@ -31,25 +32,35 @@ const {
   busy = false,
   fullWidth = false,
   minWidth,
+  icon,
   class: className,
   ...rest
 } = Astro.props;
 
-const classes = ['btn', className];
-const data = { 'data-variant': variant, 'data-size': size, 'data-min-width': minWidth };
+const iconOnly = icon !== undefined && !Astro.slots.has('default');
+if (iconOnly && !rest['aria-label'] && !rest['aria-labelledby']) {
+  throw new Error(`Button: the icon-only "${icon}" button needs an aria-label.`);
+}
+
+const classes = ['drop', className];
+const data = {
+  'data-variant': variant,
+  'data-drop': variant === 'primary' ? 'blue' : 'clear',
+  'data-size': size,
+  'data-min-width': minWidth,
+  'data-full': fullWidth || undefined,
+  'data-icon-only': iconOnly || undefined,
+};
 ---
 
 {href ? (
-  <a
-    href={href}
-    download={download}
-    type={mimeType}
-    class:list={classes}
-    data-full={fullWidth || undefined}
-    {...data}
-    {...rest}
-  >
-    <slot />
+  <a href={href} download={download} type={mimeType} class:list={classes} {...data} {...rest}>
+    {icon && <Icon name={icon} data-drop-icon />}
+    {!iconOnly && (
+      <span class="label" data-drop-label>
+        <slot />
+      </span>
+    )}
   </a>
 ) : (
   <button
@@ -58,138 +69,341 @@ const data = { 'data-variant': variant, 'data-size': size, 'data-min-width': min
     disabled={busy}
     aria-busy={busy || undefined}
     aria-disabled={disabled || undefined}
-    data-full={fullWidth || undefined}
     data-busy={busy || undefined}
     data-done={disabled || undefined}
     {...data}
     {...rest}
   >
-    <slot />
+    {icon && <Icon name={icon} data-drop-icon />}
+    {!iconOnly && (
+      <span class="label" data-drop-label>
+        <slot />
+      </span>
+    )}
   </button>
 )}
 
-<style>
-  .btn {
-    --btn-edge: var(--color-primary-edge);
-    --btn-rest: var(--press-rest);
-    --btn-hover: var(--press-hover);
-    --btn-active: var(--press-active);
-    --btn-lift: var(--lift-hover);
-    --btn-sink: var(--sink-active);
+<script>
+  // The jelly face is decoration: fetch it after first paint, and only when motion is welcome.
+  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const load = (): void => {
+    // A load cut short (a navigation, a dropped connection) leaves the static faces.
+    import('../../scripts/motion/drops.ts').catch(() => undefined);
+  };
+  const later = (): void => {
+    if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 });
+    else setTimeout(load, 200);
+  };
+  if (motion.matches) later();
+  else motion.addEventListener('change', later, { once: true });
+</script>
 
+<style>
+  .drop {
+    --drop-ink: var(--drop-blue-ink);
+    --drop-surface: var(--surface-drop-blue);
+    --drop-shadow: var(--shadow-drop-blue);
+    --drop-text-shadow: var(--text-shadow-drop-blue);
+    --drop-press: var(--drop-blue-press);
+    --drop-live-top: var(--drop-blue-top);
+    --drop-live-mid: var(--drop-blue-mid);
+    --drop-live-bottom: var(--drop-blue-bottom);
+    --drop-live-glow: var(--drop-blue-glow);
+    --drop-live-shadow: var(--drop-blue-shadow);
+    --drop-live-shadow-near: var(--drop-blue-shadow-near);
+    --drop-live-rim: var(--drop-blue-rim);
+    --drop-live-edge: var(--drop-blue-edge);
+    --drop-live-edge-inner: var(--drop-blue-edge-inner);
+    --drop-live-edge-pressed: var(--drop-blue-edge-pressed);
+    --drop-live-pressed: var(--drop-blue-pressed);
+    --drop-live-pressed-inset: var(--drop-blue-pressed-inset);
+    --drop-live-dent-shade: var(--drop-blue-dent-shade);
+
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-10);
-    padding: var(--space-12) var(--space-24);
-    font-family: var(--font-ui);
+    gap: var(--space-8);
+    margin: 0;
+    padding: var(--space-14) var(--space-28);
+    font-family: var(--font-body);
     font-weight: var(--weight-medium);
-    font-size: var(--text-button-lg);
-    color: var(--color-on-primary);
-    background: var(--color-primary);
-    border: var(--border-thick) solid var(--btn-edge);
-    border-radius: var(--radius-md);
-    box-shadow: 0 var(--btn-rest) 0 var(--btn-edge);
+    font-size: var(--type-body);
+    line-height: 1;
+    letter-spacing: var(--tracking-button);
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--drop-ink);
+    text-shadow: var(--drop-text-shadow);
+    background: var(--drop-surface);
+    border: 0;
+    border-radius: var(--radius-pill);
+    box-shadow: var(--drop-shadow);
     cursor: pointer;
-    transition: background var(--duration-press) var(--ease-standard);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .btn[data-variant='secondary'] {
-    --btn-edge: var(--color-ink);
-    color: var(--color-ink);
-    background: var(--color-surface);
+  .drop[data-drop='clear'] {
+    --drop-ink: var(--drop-clear-ink);
+    --drop-surface: var(--surface-drop-clear);
+    --drop-shadow: var(--shadow-drop-clear);
+    --drop-text-shadow: var(--text-shadow-drop-clear);
+    --drop-press: var(--drop-clear-press);
+    --drop-live-top: var(--drop-clear-top);
+    --drop-live-mid: var(--drop-clear-mid);
+    --drop-live-bottom: var(--drop-clear-bottom);
+    --drop-live-glow: var(--drop-clear-glow);
+    --drop-live-shadow: var(--drop-clear-shadow);
+    --drop-live-shadow-near: var(--drop-clear-shadow-near);
+    --drop-live-rim: var(--drop-clear-rim);
+    --drop-live-edge: var(--drop-clear-edge);
+    --drop-live-edge-inner: var(--drop-clear-edge-inner);
+    --drop-live-edge-pressed: var(--drop-clear-edge-pressed);
+    --drop-live-pressed: var(--drop-clear-pressed);
+    --drop-live-pressed-inset: var(--drop-clear-pressed-inset);
+    --drop-live-dent-shade: var(--drop-clear-dent-shade);
   }
 
-  .btn[data-size='sm'] {
-    --btn-rest: var(--press-sm-rest);
-    --btn-hover: var(--press-sm-hover);
-    --btn-active: var(--press-active);
-    --btn-lift: var(--lift-sm-hover);
-    --btn-sink: var(--sink-sm-active);
-    min-height: var(--control-min-h);
-    padding: var(--space-10) var(--space-18);
-    font-size: var(--text-button-sm);
-    white-space: nowrap;
+  /* Global link colours (base.css) must not reach the label. */
+  .drop:hover {
+    color: var(--drop-ink);
   }
 
-  .btn[data-size='adaptive'] {
-    white-space: nowrap;
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-10);
+  }
+
+  .drop[data-size='sm'] {
+    padding: var(--space-12) var(--space-22);
+    font-size: var(--type-nav);
   }
 
   /* Same values as size sm; media queries can't join that selector list. */
   @media (width < 760px) {
-    .btn[data-size='adaptive'] {
-      --btn-rest: var(--press-sm-rest);
-      --btn-hover: var(--press-sm-hover);
-      --btn-lift: var(--lift-sm-hover);
-      --btn-sink: var(--sink-sm-active);
-      min-height: var(--control-min-h);
-      padding: var(--space-10) var(--space-18);
-      font-size: var(--text-button-sm);
+    .drop[data-size='adaptive'] {
+      padding: var(--space-12) var(--space-22);
+      font-size: var(--type-nav);
     }
   }
 
-  .btn[data-min-width='form'] {
-    min-width: var(--control-submit-w);
-    min-height: var(--control-submit-h);
+  .drop[data-icon-only] {
+    padding: var(--space-14);
   }
 
-  .btn[data-full] {
+  .drop[data-icon-only][data-size='sm'] {
+    padding: var(--space-12);
+  }
+
+  .drop[data-min-width='form'] {
+    min-width: var(--drop-form-min-w);
+    min-height: var(--drop-form-min-h);
+  }
+
+  .drop[data-full] {
     width: 100%;
   }
 
-  /* Busy shares the hover colours (one selector list, so they cannot drift): a pointer that has
-     moved off a busy button must not leave the label unreadable. */
-  .btn:hover,
-  .btn[data-busy] {
-    color: var(--color-on-primary);
-    background: var(--color-primary-hover);
+  .drop:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: var(--space-4);
   }
 
-  .btn[data-variant='secondary']:hover,
-  .btn[data-variant='secondary'][data-busy] {
-    color: var(--color-on-highlight);
-    background: var(--color-highlight);
-  }
-
-  /* Sending: pressed in, hover colours (above), no hover or press response. */
-  .btn[data-busy] {
-    --btn-rest: var(--press-busy);
-    transform: translateY(var(--sink-busy));
+  /* Sending: a flat pill that ignores hover and press. */
+  .drop[data-busy] {
+    color: var(--ink-primary);
+    text-shadow: none;
+    background: var(--surface-drop-busy);
+    box-shadow: inset 0 0 0 var(--border-hairline) var(--drop-busy-rim);
     cursor: progress;
   }
 
-  /* Sent: yellow with ink edge, inert but still focusable. */
-  .btn[data-done] {
-    --btn-edge: var(--color-ink);
-    color: var(--color-on-highlight);
-    background: var(--color-highlight);
+  /* Sent: inert but still focusable. */
+  .drop[data-done] {
+    color: var(--drop-done-ink);
+    text-shadow: none;
+    background: var(--surface-drop-done);
+    box-shadow: var(--shadow-drop-done);
     cursor: default;
   }
 
-  /* Press movement is opt-in; under reduced motion only the colour changes. */
+  /* Plain disabled (neither sending nor sent). */
+  .drop:disabled:not([data-busy]),
+  .drop[aria-disabled='true']:not([data-done]) {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  .drop:not([data-busy], [data-done], :disabled, [aria-disabled='true']):active {
+    box-shadow:
+      var(--drop-shadow),
+      inset 0 3px 8px var(--drop-press);
+  }
+
+  /* Lift and press move only when motion is welcome; the press shading above stays. */
   @media (prefers-reduced-motion: no-preference) {
-    .btn {
+    .drop {
       transition:
-        transform var(--duration-press) var(--ease-standard),
-        box-shadow var(--duration-press) var(--ease-standard),
-        background var(--duration-press) var(--ease-standard);
+        transform var(--duration-fast) var(--ease-settle),
+        box-shadow var(--duration-fast) var(--ease-standard);
     }
 
-    .btn:not([data-busy], [data-done]):hover {
-      transform: translateY(var(--btn-lift));
-      box-shadow: 0 var(--btn-hover) 0 var(--btn-edge);
+    .drop:not([data-busy], [data-done], :disabled, [aria-disabled='true']):hover {
+      transform: translateY(-1px);
     }
 
-    .btn:not([data-busy], [data-done]):active {
-      transform: translateY(var(--btn-sink));
-      box-shadow: 0 var(--btn-active) 0 var(--btn-edge);
+    .drop:not([data-busy], [data-done], :disabled, [aria-disabled='true']):active {
+      transform: translateY(1px) scale(0.98);
     }
   }
 
+  /* The live jelly face (scripts/motion/drops.ts). Its layers show only while motion is welcome
+     and the button is interactive; busy, sent and disabled keep the static faces above. */
+  .drop > :global([data-drop-label]),
+  .drop > :global([data-drop-icon]) {
+    position: relative;
+    z-index: 1;
+    transform-origin: 50% 60%;
+  }
+
+  .drop > :global(.drop-layer) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .drop.is-live:not([data-busy], [data-done], :disabled, [aria-disabled='true']) {
+      background: none;
+      box-shadow: none;
+      transition: none;
+    }
+
+    /* The jelly replaces the CSS lift and press shading. */
+    .drop.is-live:not([data-busy], [data-done], :disabled, [aria-disabled='true']):is(
+        :hover,
+        :active
+      ) {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .drop.is-live:not([data-busy], [data-done], :disabled, [aria-disabled='true'])
+      > :global(.drop-layer) {
+      display: block;
+    }
+  }
+
+  .drop > :global(.drop-glass) {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-backdrop-filter: var(--drop-glass-filter);
+    backdrop-filter: var(--drop-glass-filter);
+  }
+
+  .drop > :global(.drop-svg) {
+    position: absolute;
+    top: calc(-1 * var(--drop-live-bleed));
+    left: calc(-1 * var(--drop-live-bleed));
+    z-index: 0;
+    width: calc(100% + 2 * var(--drop-live-bleed));
+    height: calc(100% + 2 * var(--drop-live-bleed));
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .drop :global(.drop-stop-top) {
+    stop-color: var(--drop-live-top);
+  }
+
+  .drop :global(.drop-stop-mid) {
+    stop-color: var(--drop-live-mid);
+  }
+
+  .drop :global(.drop-stop-bottom) {
+    stop-color: var(--drop-live-bottom);
+  }
+
+  .drop :global(.drop-stop-glow) {
+    stop-color: var(--drop-live-glow);
+  }
+
+  .drop :global(.drop-stop-sheen) {
+    stop-color: var(--drop-sheen);
+  }
+
+  /* Mask and height-map fills: luminance and alpha, not colours. */
+  .drop :global(.drop-stop-mask),
+  .drop :global(.drop-mask-cut) {
+    stop-color: black;
+    fill: black;
+  }
+
+  .drop :global(.drop-mask-keep) {
+    fill: white;
+  }
+
+  .drop :global(.drop-flood-sheen) {
+    flood-color: var(--drop-sheen);
+  }
+
+  .drop :global(.drop-flood-shade) {
+    flood-color: var(--drop-live-dent-shade);
+  }
+
+  .drop :global(.drop-shadow) {
+    fill: var(--drop-live-shadow);
+  }
+
+  .drop :global(.drop-shadow-near) {
+    fill: var(--drop-live-shadow-near);
+  }
+
+  .drop :global(.drop-rim) {
+    stroke: var(--drop-live-rim);
+  }
+
+  .drop :global(.drop-pressed) {
+    fill: var(--drop-live-pressed);
+  }
+
+  .drop :global(.drop-pressed-inset) {
+    stroke: var(--drop-live-pressed-inset);
+  }
+
+  .drop :global(.drop-edge-pressed) {
+    stroke: var(--drop-live-edge-pressed);
+  }
+
+  .drop :global(.drop-edge-inner) {
+    stroke: var(--drop-live-edge-inner);
+  }
+
+  .drop :global(.drop-edge) {
+    stroke: var(--drop-live-edge);
+  }
+
+  .drop :global(.drop-spec) {
+    fill: var(--drop-sheen);
+  }
+
   @media (forced-colors: active) {
-    .btn {
-      border-color: ButtonText;
+    .drop,
+    .drop:hover {
+      color: ButtonText;
+      text-shadow: none;
+      background: ButtonFace;
+      border: var(--border-hairline) solid ButtonText;
+    }
+
+    .drop:disabled:not([data-busy]),
+    .drop[aria-disabled='true'] {
+      color: GrayText;
+      border-color: GrayText;
     }
   }
 </style>

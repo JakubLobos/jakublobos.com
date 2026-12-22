@@ -1,9 +1,9 @@
 ---
 import type { Locale } from '../../i18n/locales.ts';
 import { guestbook } from '../../i18n/messages/guestbook.ts';
+import Clouds from '../decor/Clouds.astro';
 import GuestbookForm from '../guestbook/GuestbookForm.astro';
-import GuestbookModal from '../guestbook/GuestbookModal.astro';
-import LastVisitorQuote from '../guestbook/LastVisitorQuote.astro';
+import GuestbookQuote from '../guestbook/GuestbookQuote.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 interface Props {
@@ -12,30 +12,65 @@ interface Props {
 
 const { locale } = Astro.props;
 const m = guestbook(locale);
-const modalId = 'guestbook-modal';
+const figureId = 'guestbook-figure';
 ---
 
 <section id="guestbook" class="guestbook" aria-labelledby="guestbook-heading">
-  <SectionHeading
-    index="05"
-    eyebrow={m.eyebrow}
-    title={m.title}
-    id="guestbook-heading"
-    align="center"
-    titleMaxWidth={640}
-  />
-  <LastVisitorQuote locale={locale} />
-  <GuestbookForm locale={locale} {modalId} />
-  <GuestbookModal locale={locale} id={modalId} />
+  <Clouds />
+  <div class="inner">
+    <SectionHeading
+      title={m.title}
+      id="guestbook-heading"
+      size="prompt"
+      align="center"
+      titleMaxWidth={640}
+    />
+    <GuestbookQuote locale={locale} id={figureId} />
+    <GuestbookForm locale={locale} {figureId} />
+  </div>
 </section>
 
 <style>
+  /* Section geometry from the prototype. */
   .guestbook {
+    --guestbook-max: var(--section-max);
+    --guestbook-min-h: min(100svh, 980px);
+    --guestbook-pad-top: clamp(96px, 11vw, 150px);
+    --guestbook-pad-bottom: clamp(72px, 8vw, 110px);
+    --guestbook-gutter: clamp(20px, 5vw, 56px);
+    --guestbook-gap: clamp(48px, 7vw, 88px);
+  }
+
+  .guestbook {
+    position: relative;
+    overflow: clip;
+    background: var(--gradient-guestbook);
+    touch-action: pan-y;
+  }
+
+  .inner {
+    position: relative;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     align-items: center;
-    gap: var(--space-guestbook-gap);
-    padding-block: var(--space-section-block);
-    text-align: center;
+    gap: var(--guestbook-gap);
+    box-sizing: border-box;
+    max-width: var(--guestbook-max);
+    min-height: var(--guestbook-min-h);
+    margin-inline: auto;
+    padding: var(--guestbook-pad-top) var(--guestbook-gutter) var(--guestbook-pad-bottom);
+  }
+
+  @media (width < 760px) {
+    .guestbook {
+      --guestbook-min-h: 0;
+      --guestbook-pad-top: 112px;
+      --guestbook-pad-bottom: 120px;
+    }
+
+    .inner {
+      justify-content: flex-start;
+    }
   }
 </style>

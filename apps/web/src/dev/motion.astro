@@ -1,0 +1,352 @@
+---
+// Dev-only test bed for the blob engine (T04): every slot kind, the travelling blob, static
+// blobs, the theme and reduced motion. Below it, the sky decoration (T05) in three bands laid out
+// like the prototype's hero, guestbook and contact. Also the page the fps probes scroll through.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Clouds from '../components/decor/Clouds.astro';
+import Fog from '../components/decor/Fog.astro';
+import Grain from '../components/decor/Grain.astro';
+import Planet from '../components/decor/Planet.astro';
+import Stars from '../components/decor/Stars.astro';
+import Blob from '../components/motion/Blob.astro';
+import { SHAPE_KEYS, type ShapeKey } from '../lib/blob/shapes.ts';
+
+const chapters: { key: string; features: ShapeKey[] }[] = [
+  { key: 'chapter-a', features: ['panel', 'shop', 'ab', 'live'] },
+  { key: 'chapter-b', features: ['chat', 'match', 'pair', 'form'] },
+  { key: 'chapter-c', features: ['secure', 'uiux', 'rails'] },
+];
+---
+
+<BaseLayout locale="en" seoKey="home" path="/__motion">
+  <main class="motion">
+    <section class="intro">
+      <div class="intro-text">
+        <h1 class="title">Motion test bed</h1>
+        <p class="note">
+          Dev only. Scroll to move the travelling blob between slots. Theme: header toggle. Reduced
+          motion: emulate <code>prefers-reduced-motion</code> in DevTools.
+        </p>
+        <p class="note" data-motion-status></p>
+      </div>
+      <Blob name="intro" shape="blob" />
+    </section>
+
+    {chapters.map((chapter) => (
+      <article class="chapter">
+        <div class="features">
+          <h2 class="title">{chapter.key}</h2>
+          {chapter.features.map((shape) => (
+            <div class="feature" data-feature={shape} data-chapter={chapter.key}>
+              <div class="mobile-slot">
+                <Blob name={`${chapter.key}-${shape}`} shape={shape} />
+              </div>
+              <h3 class="feature-title">{shape}</h3>
+              <p class="note">Locked slot: the blob glides here and settles into “{shape}”.</p>
+            </div>
+          ))}
+        </div>
+        <div class="stage-column">
+          <div class="stage">
+            <Blob name={chapter.key} shape={chapter.features[0] ?? 'blob'} lock />
+          </div>
+        </div>
+      </article>
+    ))}
+
+    <section class="skills">
+      <h2 class="title">Parked on the last slot</h2>
+      <div class="orbit">
+        <div class="orbit-slot">
+          <Blob name="skills" shape="user" />
+        </div>
+      </div>
+    </section>
+
+    <section class="statics">
+      <h2 class="title">Static blobs</h2>
+      <label class="note">
+        Shape
+        <select data-shape-select>
+          {SHAPE_KEYS.map((key) => (
+            <option value={key}>{key}</option>
+          ))}
+        </select>
+      </label>
+      <div class="static-row">
+        <Blob shape="panel" />
+        <div class="night" data-scheme="night">
+          <Blob shape="user" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="sky-demo" data-sky-demo>
+    <section class="band hero-band" data-band="hero">
+      <Stars variant="sky" />
+      <Grain />
+      <Fog layer="back" />
+      <div class="hero-stage">
+        <Planet placement="hero" />
+        <h2 class="title band-title">Hero sky</h2>
+      </div>
+      <Fog layer="front" />
+    </section>
+
+    <section class="band gb-band" data-band="guestbook">
+      <Stars variant="sky" />
+      <Clouds />
+      <h2 class="title band-title">Guestbook clouds</h2>
+    </section>
+
+    <section class="band night-band" data-band="night">
+      <div class="night-sky" data-scheme="night">
+        <Stars variant="night" />
+        <Stars variant="sky" />
+        <Planet placement="footer" />
+        <h2 class="title band-title">Night sky</h2>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  // Plays the section's role: the chapter stage shows the feature nearest the viewport centre.
+  const features = document.querySelectorAll<HTMLElement>('[data-feature]');
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        const stage = document.querySelector(`[data-slot="${el.dataset.chapter ?? ''}"]`);
+        stage?.setAttribute('data-active', el.dataset.feature ?? 'blob');
+      }
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  for (const f of features) io.observe(f);
+
+  const select = document.querySelector<HTMLSelectElement>('[data-shape-select]');
+  const first = document.querySelector('canvas[data-blob]');
+  select?.addEventListener('change', () => {
+    first?.setAttribute('data-active', select.value);
+  });
+
+  const status = document.querySelector('[data-motion-status]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const show = (): void => {
+    if (status)
+      status.textContent = `prefers-reduced-motion: ${reduced.matches ? 'reduce' : 'no-preference'}`;
+  };
+  reduced.addEventListener('change', show);
+  show();
+</script>
+
+<style>
+  .motion {
+    max-width: var(--section-max);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 48px) var(--space-80);
+    color: var(--ink-primary);
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-section);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
+  }
+
+  .note {
+    margin: 0;
+    font-size: var(--type-lead);
+    color: var(--ink-body);
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-48);
+    align-items: center;
+    padding: clamp(96px, 14vw, 200px) 0 var(--space-64);
+  }
+
+  .intro-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+  }
+
+  .chapter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(40px, 6vw, 96px);
+    margin-top: var(--space-80);
+  }
+
+  .features {
+    min-width: 0;
+  }
+
+  .feature {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-12);
+    min-height: 90vh;
+  }
+
+  .feature-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-feature);
+    font-weight: var(--weight-regular);
+  }
+
+  .stage-column {
+    min-width: 0;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100svh;
+  }
+
+  .skills {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
+    padding: var(--space-80) 0;
+    text-align: center;
+  }
+
+  .orbit {
+    position: relative;
+    width: 100%;
+    max-width: 820px;
+    aspect-ratio: 1;
+    border: var(--border-hairline) solid var(--line-subtle);
+    border-radius: var(--radius-round);
+  }
+
+  .orbit-slot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40%;
+    transform: translate(-50%, -50%);
+  }
+
+  .statics {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+    min-height: 100vh;
+  }
+
+  .static-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-24);
+  }
+
+  .night {
+    background: var(--surface-page);
+    border-radius: var(--radius-panel);
+  }
+
+  .mobile-slot {
+    display: none;
+  }
+
+  .sky-demo {
+    overflow-x: clip;
+  }
+
+  .band {
+    position: relative;
+    overflow: hidden;
+    color: var(--ink-primary);
+  }
+
+  .band-title {
+    position: relative;
+    text-align: center;
+  }
+
+  /* The prototype's hero sky: the viewport plus the 150px it reaches below the hero. */
+  .hero-band {
+    --stage-w: clamp(400px, min(100vw, calc((100svh - 88px) * 1.6)), 1440px);
+    height: calc(100svh + 150px);
+    background: var(--gradient-sky);
+  }
+
+  .hero-stage {
+    position: relative;
+    width: var(--stage-w);
+    aspect-ratio: 1000 / 520;
+    margin: calc(88px + clamp(32px, 8svh, 88px)) auto 0 calc(50% - var(--stage-w) / 2);
+  }
+
+  .hero-stage .band-title {
+    padding-top: 12%;
+  }
+
+  .hero-band :global(.fog-front) {
+    z-index: 1;
+  }
+
+  .gb-band {
+    display: grid;
+    place-items: center;
+    min-height: min(100svh, 980px);
+    background: var(--gradient-guestbook);
+  }
+
+  .night-band {
+    background: var(--gradient-contact);
+  }
+
+  .night-sky {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: max(100svh, 900px);
+    color: var(--ink-primary);
+  }
+
+  @media (width < 760px) {
+    .intro,
+    .chapter,
+    .static-row {
+      grid-template-columns: 1fr;
+    }
+
+    .stage-column {
+      display: none;
+    }
+
+    .mobile-slot {
+      display: block;
+    }
+
+    .feature {
+      min-height: 0;
+      padding: var(--space-48) 0;
+    }
+
+    .hero-band {
+      --stage-w: 150vw;
+    }
+
+    .hero-stage {
+      margin-top: calc(76px + max(150px, 24svh));
+    }
+  }
+</style>

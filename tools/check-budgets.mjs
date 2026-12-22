@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 
 const KB = 1024;
-// Two: the display font ships as latin + latin-ext subsets and Astro preloads every variant of a local font.
+// Two: BaseLayout preloads the latin Instrument Serif 400 and Poppins 500, the first-paint faces.
 const BUDGET = { js: 35 * KB, css: 25 * KB, lazy: 80 * KB, preloadedFonts: 2 };
 const PAGES = ['index.html', 'pl.html'];
 // Client code must never ship the validation library (docs/architecture.md section 3).

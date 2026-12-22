@@ -8,17 +8,15 @@ import {
   remainingToAnnounce,
   type FormMessages,
 } from '../lib/guestbook-form.ts';
-import { isPaintId, tintValue } from '../lib/guestbook-paint.ts';
+import { isPaintId, textValue } from '../lib/guestbook-paint.ts';
+import { quoteSize } from '../lib/guestbook-quote.ts';
 import {
   APPROVED_EVENT,
-  copyFor,
-  parseStatusMessages,
   parseStoredSubmission,
   pollDelay,
   serializeSubmission,
   STORAGE_KEY,
   toStatusStep,
-  type StatusMessages,
   type StatusView,
   type StoredSubmission,
 } from '../lib/guestbook-status.ts';
@@ -51,18 +49,13 @@ interface Parts {
   announce: HTMLElement;
   honeypot: HTMLInputElement;
   submit: HTMLButtonElement;
-  dialog: HTMLDialogElement;
-  echo: HTMLElement;
-  modalClose: HTMLButtonElement;
-  card: HTMLElement;
-  eyebrow: HTMLElement;
-  title: HTMLElement;
-  copy: HTMLElement;
+  figure: HTMLElement;
   live: HTMLElement;
-  progress: HTMLElement;
+  liveText: HTMLElement;
+  statusLive: HTMLElement;
 }
 
-function collect(root: HTMLElement, dialog: HTMLElement | null): Parts | null {
+function collect(root: HTMLElement, figure: HTMLElement | null): Parts | null {
   const form = find(root, 'form', HTMLFormElement);
   const controls = find(root, '[data-controls]', HTMLFieldSetElement);
   const field = root.querySelector('typing-field');
@@ -72,19 +65,12 @@ function collect(root: HTMLElement, dialog: HTMLElement | null): Parts | null {
   const announce = find(root, '[data-announce]', HTMLElement);
   const honeypot = find(root, 'input[name="website"]', HTMLInputElement);
   const submit = find(root, '[data-submit]', HTMLButtonElement);
-  const modal = dialog instanceof HTMLDialogElement ? dialog : null;
-  const echo = modal && find(modal, '[data-echo-text]', HTMLElement);
-  const modalClose = modal && find(modal, '[data-modal-close]', HTMLButtonElement);
-  const card = modal && find(modal, '[data-card]', HTMLElement);
-  const eyebrow = modal && find(modal, '[data-status-eyebrow]', HTMLElement);
-  const title = modal && find(modal, '[data-status-title]', HTMLElement);
-  const copy = modal && find(modal, '[data-status-copy]', HTMLElement);
-  const live = modal && find(modal, '[data-status-live]', HTMLElement);
-  const progress = modal && find(modal, '[data-progress]', HTMLElement);
+  const live = figure && find(figure, '[data-live]', HTMLElement);
+  const liveText = figure && find(figure, '[data-live-text]', HTMLElement);
+  const statusLive = figure && find(figure, '[data-status-live]', HTMLElement);
   if (
     !(form && controls && isResettable(field) && body && counter && error && announce) ||
-    !(honeypot && submit && modal && echo && modalClose) ||
-    !(card && eyebrow && title && copy && live && progress)
+    !(honeypot && submit && figure && live && liveText && statusLive)
   ) {
     return null;
   }
@@ -98,15 +84,10 @@ function collect(root: HTMLElement, dialog: HTMLElement | null): Parts | null {
     announce,
     honeypot,
     submit,
-    dialog: modal,
-    echo,
-    modalClose,
-    card,
-    eyebrow,
-    title,
-    copy,
+    figure,
     live,
-    progress,
+    liveText,
+    statusLive,
   };
 }
 
@@ -123,7 +104,7 @@ function writeStored(stored: StoredSubmission | null): void {
     if (stored === null) sessionStorage.removeItem(STORAGE_KEY);
     else sessionStorage.setItem(STORAGE_KEY, serializeSubmission(stored));
   } catch {
-    // Private mode or blocked storage: the dialog still works, only the reload-resume is lost.
+    // Private mode or blocked storage: the status still works, only the reload-resume is lost.
   }
 }
 
@@ -157,14 +138,20 @@ function untilVisible(signal: AbortSignal): Promise<void> {
   });
 }
 
-function bind(
-  parts: Parts,
-  messages: FormMessages,
-  statusMessages: StatusMessages,
-  locale: Locale,
-  signal: AbortSignal,
-): void {
-  const { form, controls, field, body, counter, error, announce, honeypot, submit, dialog } = parts;
+/** Text of the visible parts of one status panel, for the live region. */
+function spokenStatus(figure: HTMLElement, view: StatusView | null): string {
+  const state = view?.state ?? 'checking';
+  const reason = view?.state === 'rejected' ? view.reason : undefined;
+  const panel = figure.querySelector(`[data-panel="${state}"]`);
+  if (!panel) return '';
+  return Array.from(panel.querySelectorAll<HTMLElement>('[data-say]'))
+    .filter((element) => element.dataset.reason === undefined || element.dataset.reason === reason)
+    .map((element) => element.textContent.trim())
+    .join(' ');
+}
+
+function bind(parts: Parts, messages: FormMessages, locale: Locale, signal: AbortSignal): void {
+  const { form, controls, field, body, counter, error, announce, honeypot, submit, figure } = parts;
   let previousLength = 0;
   let submitHadFocus = false;
 
@@ -209,43 +196,51 @@ function bind(
     if (!busy && submitHadFocus) submit.focus();
   }
 
-  const motion = createStatusMotion({
-    card: parts.card,
-    texts: [parts.eyebrow, parts.title, parts.copy],
-    signal,
-  });
+  const motion = createStatusMotion({ quote: parts.live, signal });
 
-  /** Shows one review state in the dialog; `null` is "still checking". */
+  /** The note last sent from this page; the quote keeps showing it while the field is empty. */
+  let sent: { body: string; paint: PaintId } | null = null;
+
+  function selectedPaint(): PaintId {
+    const checked = form.querySelector<HTMLInputElement>('input[name="paint"]:checked');
+    return checked && isPaintId(checked.value) ? checked.value : DEFAULT_PAINT;
+  }
+
+  /** The live quote: the field while it has text, otherwise the sent note, otherwise none. */
+  function syncPreview(): void {
+    const typing = body.value.trim() !== '';
+    const shown = typing ? { body: body.value, paint: selectedPaint() } : sent;
+    figure.toggleAttribute('data-typing', typing);
+    figure.dataset.mode = shown ? 'live' : 'last';
+    if (!shown) return;
+    parts.liveText.textContent = shown.body;
+    // Test hook independent of the look.
+    parts.liveText.dataset.paint = shown.paint;
+    parts.live.dataset.size = quoteSize(shown.body.length);
+    parts.live.style.setProperty('--live-paint', textValue(shown.paint));
+  }
+
+  /** Shows one review state under the quote; `null` is "still checking". */
   function render(view: StatusView | null): void {
-    const copy = copyFor(statusMessages, view);
     const state = view?.state ?? 'checking';
-    // Only a change while the dialog is on screen is worth animating; opening it is not one.
-    const animated = dialog.open && parts.card.dataset.state !== state;
-
-    parts.card.dataset.state = state;
-    // The live region never waits for the animation.
-    parts.live.textContent = `${copy.title} ${copy.body}`;
-    const write = (): void => {
-      parts.eyebrow.textContent = copy.eyebrow;
-      parts.title.textContent = copy.title;
-      parts.copy.textContent = copy.body;
-    };
-    if (animated) {
-      motion.swap(state, write);
-    } else {
-      motion.cancel();
-      write();
-    }
+    figure.dataset.status = state;
+    if (view?.state === 'rejected') figure.dataset.reason = view.reason;
+    else delete figure.dataset.reason;
+    parts.statusLive.textContent = spokenStatus(figure, view);
+    if (sent) motion.accent(state);
   }
 
   let watching: AbortController | null = null;
+  /** Kept after the budget runs out, so "Check again" can resume the same token. */
+  let lastWatched: StoredSubmission | null = null;
 
   /**
-   * Polls the status endpoint until a terminal answer, a 404 or the time budget ends. It keeps
-   * going when the dialog is closed, so an approval still refreshes the quote behind it.
+   * Polls the status endpoint until a terminal answer, a 404 or the time budget ends. An approval
+   * also refreshes the last-visitor quote.
    */
   async function watch(stored: StoredSubmission): Promise<void> {
     watching?.abort();
+    lastWatched = stored;
     const abort = new AbortController();
     watching = abort;
     const stop = abort.signal;
@@ -294,11 +289,6 @@ function bind(
     onBusyChange: setBusy,
   });
 
-  function selectedPaint(): PaintId {
-    const checked = form.querySelector<HTMLInputElement>('input[name="paint"]:checked');
-    return checked && isPaintId(checked.value) ? checked.value : DEFAULT_PAINT;
-  }
-
   async function submitMessage(): Promise<void> {
     // The message is written only when the outcome arrives, so nothing below it moves meanwhile.
     const outcome = await controller.submit({
@@ -324,18 +314,10 @@ function bind(
         break;
       case 'sent':
         setError();
-        // Fires `input`, which also resyncs the counter.
+        sent = { body: outcome.body, paint: outcome.paint };
+        // Fires `input`, which resyncs the counter and turns the preview into the sent note.
         field.reset();
-        parts.echo.textContent = outcome.body;
-        // The marker highlight wraps the text span (ui/Highlight.astro reads `--tint`).
-        parts.echo.parentElement?.style.setProperty('--tint', tintValue(outcome.paint));
-        parts.progress.style.setProperty('--tint', tintValue(outcome.paint));
         render(null);
-        // Written again once the dialog is visible, so the polite region announces the first state.
-        parts.live.textContent = '';
-        dialog.showModal();
-        parts.modalClose.focus();
-        parts.live.textContent = `${statusMessages.checking.title} ${statusMessages.checking.body}`;
         {
           const stored = {
             token: outcome.clientRequestId,
@@ -357,6 +339,7 @@ function bind(
     () => {
       syncCounter();
       setError();
+      syncPreview();
     },
     opts,
   );
@@ -369,50 +352,56 @@ function bind(
     opts,
   );
   // Form restoration and the back-forward cache change the value without an input event.
-  window.addEventListener('pageshow', syncCounter, opts);
+  window.addEventListener(
+    'pageshow',
+    () => {
+      syncCounter();
+      syncPreview();
+    },
+    opts,
+  );
 
-  // A press that starts on the card and ends on the backdrop (text selection) must not close it.
-  let pressedBackdrop = false;
-  dialog.addEventListener(
-    'pointerdown',
+  form.addEventListener(
+    'change',
     (event) => {
-      pressedBackdrop = event.target === dialog;
+      if (event.target instanceof HTMLInputElement && event.target.name === 'paint') syncPreview();
     },
     opts,
   );
-  dialog.addEventListener(
+  figure.addEventListener(
     'click',
     (event) => {
-      if (pressedBackdrop && event.target === dialog) dialog.close();
-    },
-    opts,
-  );
-  parts.modalClose.addEventListener(
-    'click',
-    () => {
-      dialog.close();
-    },
-    opts,
-  );
-  // Fires for every way of closing (button, Escape, backdrop).
-  dialog.addEventListener(
-    'close',
-    () => {
+      const action = event.target instanceof Element ? event.target.closest('[data-action]') : null;
+      if (!(action instanceof HTMLElement)) return;
+      if (action.dataset.action === 'recheck' && lastWatched) {
+        render(null);
+        void watch(lastWatched);
+        return;
+      }
+      // "Try again": the sent text comes back for editing (unknown after a reload).
+      if (sent && body.value === '') {
+        body.value = sent.body;
+        body.dispatchEvent(new Event('input', { bubbles: true }));
+      }
       body.focus();
     },
     opts,
   );
 
-  // A reload mid-review keeps watching quietly (the text is not kept, so the dialog stays closed).
+  // A reload mid-review keeps watching; the text is not kept, so only the status shows.
   const resumed = readStored();
-  if (resumed !== null) void watch(resumed);
+  if (resumed !== null) {
+    render(null);
+    void watch(resumed);
+  }
 
   syncCounter();
+  syncPreview();
   // The controls ship disabled; only a working script enables them (NFR-13).
   controls.disabled = false;
 }
 
-/** Wires the form, its counter, the submit flow and the confirmation dialog (GuestbookForm.astro). */
+/** Wires the form, its counter, the submit flow, the live quote and the inline review status. */
 class GuestbookFormElement extends HTMLElement {
   #abort: AbortController | null = null;
 
@@ -423,11 +412,10 @@ class GuestbookFormElement extends HTMLElement {
     void customElements.whenDefined('typing-field').then(() => {
       if (abort.signal.aborted) return;
       const messages = parseFormMessages(this.dataset.messages);
-      const { locale, modal } = this.dataset;
-      const parts = collect(this, modal ? document.getElementById(modal) : null);
-      const statusMessages = parseStatusMessages(parts?.dialog.dataset.messages);
-      if (!messages || !statusMessages || !isLocale(locale) || !parts) return;
-      bind(parts, messages, statusMessages, locale, abort.signal);
+      const { locale, figure } = this.dataset;
+      const parts = collect(this, figure ? document.getElementById(figure) : null);
+      if (!messages || !isLocale(locale) || !parts) return;
+      bind(parts, messages, locale, abort.signal);
     });
   }
 

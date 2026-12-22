@@ -82,7 +82,7 @@ Returns the newest **approved** message. This is the only public read of guestbo
 
 ```jsonc
 // 200
-{ "data": { "message": { "id": "0b7a2c1e-…", "body": "Love the paint drips!", "paint": "yellow", "publishedAt": "2026-10-25T12:00:00.000Z" } } }
+{ "data": { "message": { "id": "0b7a2c1e-…", "body": "Lovely place to land!", "paint": "yellow", "publishedAt": "2026-10-25T12:00:00.000Z" } } }
 // 200, nothing published yet
 { "data": { "message": null } }
 ```
@@ -216,13 +216,13 @@ Per-client limiters count every request, including invalid ones, to slow brute-f
 
 ## 5. Client mapping (web)
 
-| Result                                        | Guestbook UI                                                                                                               | Contact UI                                           |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| 202 / 200                                     | Modal opens in "Checking your note…" and polls the status endpoint (ADR-0017); input cleared                               | "Message sent" state                                 |
-| status `approved` / `rejected` / `superseded` | Modal states "Your note is live!" (quote refetched), "didn't pass review" + localized general reason, "someone was faster" | n/a                                                  |
-| status `404`, or 60 s without a result        | Modal: "This is taking longer than usual…"; polling stops                                                                  | n/a                                                  |
-| 422                                           | inline localized field error; text kept                                                                                    | per-field errors (design copy) + focus first invalid |
-| 429                                           | "You've left a few marks already. Try again in a few minutes."                                                             | "Too many messages. Please try again later."         |
-| 503 / network / timeout / unexpected          | "Couldn't send that right now. Please try again in a moment."                                                              | failure status; button back to idle; fields kept     |
+| Result                                        | Guestbook UI                                                                                                    | Contact UI                                           |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 202 / 200                                     | The inline status under the quote shows "in review" and polls the status endpoint (ADR-0017); input cleared     | "Message sent" state                                 |
+| status `approved` / `rejected` / `superseded` | Inline status: approved (quote refetched), "not published" + localized general reason, replaced by a newer note | n/a                                                  |
+| status `404`, or 60 s without a result        | Inline status: "still in review", polling stops, "Check again"                                                  | n/a                                                  |
+| 422                                           | inline localized field error; text kept                                                                         | per-field errors (design copy) + focus first invalid |
+| 429                                           | "You've left a few marks already. Try again in a few minutes."                                                  | "Too many messages. Please try again later."         |
+| 503 / network / timeout / unexpected          | "Couldn't send that right now. Please try again in a moment."                                                   | failure status; button back to idle; fields kept     |
 
-Copy lives in `apps/web/src/i18n/messages/errors.ts` (generic) and `messages/guestbook.ts` / `messages/contact.ts` (field codes).
+Copy lives in the feature's message module: `apps/web/src/i18n/messages/guestbook.ts` (`submitErrors`, `fieldErrors`) and `messages/contact.ts` (`form.failure`, `form.rateLimited`, `errors`).

@@ -9,3 +9,9 @@ allowBuilds:
   core-js: false
   esbuild: false
   workerd: false
+
+# Transitive security fixes at exact versions: css-what GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942,
+# GHSA-9j36-46c5-8qff (svgo and css-select still ask for 7.x); semver GHSA-rfgr-cjwv-66j6.
+overrides:
+  css-what: 8.1.0
+  semver: 7.8.6

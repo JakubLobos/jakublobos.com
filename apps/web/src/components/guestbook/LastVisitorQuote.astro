@@ -5,7 +5,6 @@
 // text is written with `textContent` only.
 import type { Locale } from '../../i18n/locales.ts';
 import { guestbook } from '../../i18n/messages/guestbook.ts';
-import Highlight from '../ui/Highlight.astro';
 
 interface Props {
   locale: Locale;
@@ -16,7 +15,7 @@ const m = guestbook(locale);
 ---
 
 <last-visitor class="visitor" data-state="loading">
-  <span class="label" id="guestbook-visitor-label">
+  <span class="visually-hidden" id="guestbook-visitor-label">
     {m.lastVisitor}
   </span>
   <!-- Named group: after "Try again" focus lands here, so a screen reader announces the block. -->
@@ -33,17 +32,15 @@ const m = guestbook(locale);
       <span class="visually-hidden">{m.loading}</span>
     </div>
     <div class="panel" data-panel="message">
-      <p class="quote">
-        <Highlight pad="md">
+      <blockquote class="quote" data-size="lg" data-quote>
+        <span class="marks">
           <span data-quote-text></span>
-        </Highlight>
-      </p>
+        </span>
+      </blockquote>
     </div>
     <div class="panel" data-panel="empty">
-      <p class="quote">
-        <Highlight pad="md" tint="yellow">
-          {m.empty}
-        </Highlight>
+      <p class="quote" data-size="md">
+        {m.empty}
       </p>
     </div>
     <div class="panel" data-panel="error">
@@ -54,10 +51,8 @@ const m = guestbook(locale);
     </div>
     <div class="panel panel-static">
       <noscript>
-        <p class="quote">
-          <Highlight pad="md" tint="yellow">
-            {m.empty}
-          </Highlight>
+        <p class="quote" data-size="md">
+          {m.empty}
         </p>
       </noscript>
     </div>
@@ -70,26 +65,15 @@ const m = guestbook(locale);
 
 <style>
   .visitor {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-16);
-    max-width: var(--guestbook-visitor-max);
-    min-height: var(--guestbook-visitor-min-h);
-  }
-
-  .label {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    color: var(--color-text-muted);
+    display: block;
+    width: 100%;
   }
 
   /* One grid cell for all states: the tallest one sets the height, switching never reflows. */
   .stage {
     display: grid;
     justify-items: center;
+    align-items: center;
     outline: none;
   }
 
@@ -99,8 +83,8 @@ const m = guestbook(locale);
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-8);
     min-width: 0;
+    max-width: 100%;
     visibility: hidden;
     opacity: 0;
   }
@@ -129,30 +113,43 @@ const m = guestbook(locale);
 
   .quote {
     margin: 0;
-    font-size: var(--text-quote);
-    line-height: var(--leading-quote);
-    font-weight: var(--weight-medium);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: var(--weight-regular);
+    font-size: var(--type-quote);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--quote-ink, var(--ink-primary));
     text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .quote:global([data-size='md']) {
+    font-size: var(--type-quote-md);
+  }
+
+  .quote:global([data-size='sm']) {
+    font-size: var(--type-quote-sm);
+  }
+
+  .marks::before {
+    content: open-quote;
+  }
+
+  .marks::after {
+    content: close-quote;
   }
 
   .band {
-    --tint: var(--paint-yellow-tint);
-
     display: block;
-    width: 12em;
-    max-width: 100%;
-    height: calc(1em * var(--leading-quote));
-    font-size: var(--text-quote);
-    background: linear-gradient(
-      transparent var(--hl-start),
-      var(--tint) var(--hl-start),
-      var(--tint) var(--hl-end),
-      transparent var(--hl-end)
-    );
+    width: 8em;
+    max-width: 80vw;
+    height: 0.9em;
+    font-size: var(--type-quote);
+    background: var(--line-subtle);
+    border-radius: var(--radius-pill);
   }
 
-  /* Message and button share a line, so the error state is no taller than a one-line quote and the
-     reserved height (and the quote's vertical position) matches the design. */
   [data-panel='error'] {
     flex-flow: row wrap;
     gap: 0 var(--space-8);
@@ -161,39 +158,44 @@ const m = guestbook(locale);
 
   .error {
     margin: 0;
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    color: var(--color-text-muted);
+    font-size: var(--type-body);
+    line-height: var(--leading-ui);
+    color: var(--ink-body);
   }
 
   .retry {
     min-height: var(--control-min-h);
     padding: 0 var(--space-12);
     font: inherit;
-    font-size: var(--text-body);
+    font-size: var(--type-body);
     font-weight: var(--weight-medium);
-    color: var(--color-ink);
+    color: var(--ink-primary);
     text-decoration: underline;
     text-underline-offset: var(--space-4);
     background: none;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-pill);
     cursor: pointer;
   }
 
   .retry:hover {
-    color: var(--color-primary);
+    color: var(--accent);
+  }
+
+  .retry:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-offset);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .panel {
       transition:
-        opacity var(--duration-state) var(--ease-standard),
-        visibility var(--duration-state) var(--ease-standard);
+        opacity var(--duration-fade) var(--ease-standard),
+        visibility var(--duration-fade) var(--ease-standard);
     }
 
     .band {
-      animation: pulse calc(var(--duration-panel) * 4) var(--ease-standard) infinite alternate;
+      animation: pulse var(--duration-slow) var(--ease-standard) infinite alternate;
     }
   }
 

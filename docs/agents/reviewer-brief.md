@@ -12,7 +12,7 @@ You are reviewing task **`{TASK_ID}`** on branch `task/{TASK_ID}-…`, round **{
 - Every document section the task references, plus `AGENTS.md`
 - `tasks/reports/{TASK_ID}/implementation-r{ROUND}.md` (and earlier review reports, if this is a re-review)
 - The full diff: `git diff main...task/{TASK_ID}-…` and `git log main..task/{TASK_ID}-…`
-- For UI: `docs/design/extracted/design-source.html`, `docs/design/screenshots/`, and the implementer's screenshots
+- For UI: `docs/design-system.md`, `docs/design/screenshots/`, and the implementer's screenshots
 
 ## Procedure
 
@@ -21,7 +21,7 @@ You are reviewing task **`{TASK_ID}`** on branch `task/{TASK_ID}-…`, round **{
 3. **Acceptance criteria.** Verify each one independently: run the test, read the code path, render the page, or call the endpoint. Record evidence for each. "Report says so" is not evidence.
 4. **Checklist.** Walk `docs/agent-workflow.md#9-review-checklist` completely and mark each item ✅ / ❌ / N/A.
 5. **Tests.** Read them. Would they fail if the behaviour regressed? Are the boundaries from `docs/testing.md` covered? Is everything deterministic?
-6. **UI tasks.** Run `pnpm preview` (site on :8787 via wrangler dev, API on :3000) and inspect the pages at 390, 768, 1024, and 1440. Use `tools/design/capture-design.mjs` side-by-sides when available; otherwise compare with `docs/design/screenshots/`. Run axe (the e2e a11y spec or `@axe-core/playwright`) for the affected states. Check keyboard-only operation and `prefers-reduced-motion`.
+6. **UI tasks.** Run `pnpm preview` (site on :8787 via wrangler dev, API on :3000) and inspect the pages at 390, 768, 1024, and 1440. Compare with `docs/design/screenshots/` and `docs/design-system.md`, in light and dark. Run axe (the e2e a11y spec or `@axe-core/playwright`) for the affected states. Check keyboard-only operation and `prefers-reduced-motion`.
 7. **Security pass.** Grep the diff for HTML sinks, `style=`, `any`, string-built SQL, logging of bodies/emails/IPs/keys, and new `PUBLIC_` variables.
 8. **Previous findings** (round > 1): confirm each one is fixed or that the dispute is justified.
 

@@ -27,9 +27,9 @@ How implementation is delegated to AI coding agents, reviewed by a stronger mode
 
 ## 3. Branches, worktrees, and commits
 
-- Branch per task: `task/T-024-hero-mascot` from the latest `main`.
-- Parallel agents each work in their own **git worktree** (`git worktree add ../portfolio-T-024 -b task/T-024-hero-mascot`, or the Claude Code Agent tool with `isolation: "worktree"`) so they never share a working directory.
-- Commits: Conventional Commits with the task ID: `feat(web): hero mascot with pointer tracking [T-024]`. Small, logical commits. No unrelated changes.
+- Branch per task: `task/T-030-contact-form` from the latest `main`.
+- Parallel agents each work in their own **git worktree** (`git worktree add ../portfolio-T-030 -b task/T-030-contact-form`, or the Claude Code Agent tool with `isolation: "worktree"`) so they never share a working directory.
+- Commits: Conventional Commits with the task ID: `feat(web): contact form failure state [T-030]`. Small, logical commits. No unrelated changes.
 - Merge: the orchestrator rebases onto `main`, re-runs Gate C ([`testing.md` §8](testing.md#8-quality-gates)), then **squash-merges**.
 - Merge order within a wave: tasks touching fewer shared surfaces first.
 
@@ -67,7 +67,7 @@ These files define cross-task interfaces. A task may modify one **only if its sp
 
 - **Spec gap with material impact** (behaviour, API, visuals, security, or privacy): stop, set the task to `BLOCKED` in the report, and write the question. Don't guess.
 - **Low-impact gap** (internal naming, a test helper's shape): decide, keep it consistent with the docs, and list it under _Assumptions_ in the report.
-- **Design ambiguity:** the extracted design source and screenshots win over memory or convention. If they conflict, the source code wins (it's what renders).
+- **Design ambiguity:** [`design-system.md`](design-system.md), the screenshots in `docs/design/screenshots/` and the existing code win over memory or convention. If they conflict, the code wins (it's what renders).
 - **Doc vs doc conflict:** report it. Precedence: owner decisions in `open-questions.md` > ADRs > `api.md` / `guestbook-moderation.md` > other docs > task text.
 
 ## 7. Implementer protocol (summary; full text in `agents/implementer-brief.md`)
@@ -76,7 +76,7 @@ These files define cross-task interfaces. A task may modify one **only if its sp
 2. Confirm dependencies are merged and `pnpm install && pnpm verify` is green on the fresh branch before changing anything.
 3. Implement only the task scope. Write tests alongside the code.
 4. Run Gate A and the task's validation commands. Fix until green.
-5. For UI tasks, capture screenshots at the task's viewports, plus design side-by-sides once `tools/design/capture-design.mjs` exists (T-042).
+5. For UI tasks, capture screenshots at the task's viewports, in light and dark, and compare them with `docs/design/screenshots/`.
 6. Write `tasks/reports/T-xxx/implementation-r<round>.md` from the [template](agents/templates/completion-report.md) and commit it with the work.
 7. **Never** claim a check passed without pasting its output. Never mark acceptance criteria met without evidence.
 
@@ -85,7 +85,7 @@ These files define cross-task interfaces. A task may modify one **only if its sp
 1. Read the task, referenced docs, the implementer report, and the full diff (`git diff main...task/T-xxx`).
 2. **Re-run** Gate A and the task's validation commands in a clean state (`pnpm install --frozen-lockfile`). Don't trust the report's output.
 3. Verify each acceptance criterion independently and record the evidence.
-4. Walk the checklist (§9). For UI, inspect screenshots against `docs/design/screenshots/` and the source.
+4. Walk the checklist (§9). For UI, inspect the built site against `docs/design/screenshots/` and `design-system.md`.
 5. Write `tasks/reports/T-xxx/review-r<round>.md` from the [template](agents/templates/review-report.md) with a verdict.
 
 ## 9. Review checklist
@@ -96,7 +96,7 @@ Each item: ✅ / ❌ (→ finding) / N/A.
 
 - [ ] Every acceptance criterion is met, with evidence.
 - [ ] Behaviour matches the referenced FR/NFR IDs and docs; nothing out of scope was added.
-- [ ] UI matches `design-analysis.md` and screenshots at 390/768/1024/1440 (spacing, type, colour, states, motion); deviations are only approved decisions.
+- [ ] UI matches `design-system.md` and the screenshots at 390/768/1024/1440, light and dark (spacing, type, colour, states, motion); deviations are only approved decisions.
 
 **Correctness**
 

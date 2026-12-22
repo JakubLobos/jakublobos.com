@@ -10,29 +10,56 @@
   border: 0;
 }
 
-.container {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding-inline: var(--gutter-wide);
+/* Raised glass chip button of the frame: the header's Menu and the menu's Close. */
+.chip-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+  min-height: var(--control-min-h);
+  margin: 0;
+  padding: 0 var(--space-18);
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+  font-size: var(--type-nav);
+  line-height: 1;
+  color: var(--ink-primary);
+  background: var(--surface-chip);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-chip);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@media (width < 980px) {
-  .container {
-    padding-inline: var(--gutter-narrow);
+.chip-button:focus-visible {
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip-button {
+    transition: transform var(--duration-fast) var(--ease-settle);
+  }
+
+  .chip-button:active {
+    transform: scale(0.97);
   }
 }
 
-/* Paper capsule for chrome that floats over the hero's city (D-38); padding stays per component. */
-.capsule {
-  background: var(--color-surface-veil);
-  border: var(--border-hairline) solid var(--color-line-strong);
-  border-radius: var(--radius-pill);
+@media (forced-colors: active) {
+  .chip-button {
+    color: ButtonText;
+    background: ButtonFace;
+    border: var(--border-hairline) solid ButtonText;
+  }
 }
 
-/* Breaks out of a centred container to the full viewport width. */
-.full-bleed {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
+/* Mono label: eyebrows, field tags, card captions. The copy is upper-cased in the messages, so
+   Polish keeps its exact letters (no text-transform). */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink-label);
 }

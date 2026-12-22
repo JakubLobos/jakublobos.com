@@ -1,10 +1,11 @@
 ---
-// The phone number is never in this markup or the bundle: the PHONE row only holds the reveal
+// The phone number is never in this markup or the bundle: the PHONE item only holds the reveal
 // control, and the number arrives from the API after a bot check (ADR-0015).
 import { profile } from '../../content/profile.ts';
 import type { Locale } from '../../i18n/locales.ts';
 import { contactMessages } from '../../i18n/messages/contact.ts';
 import { EXTERNAL_LINK } from '../../lib/nav.ts';
+import Icon from '../ui/Icon.astro';
 
 interface Props {
   locale: Locale;
@@ -16,46 +17,51 @@ const m = contactMessages(locale);
 // Empty (e.g. local development) switches the reveal to its fake flow.
 const configuredKey: unknown = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
+
+const social = [
+  { label: m.details.github, url: profile.github.url, handle: profile.github.handle },
+  { label: m.details.linkedin, url: profile.linkedin.url, handle: profile.linkedin.handle },
+];
 ---
 
-<dl class="details">
-  <dt>{m.details.email}</dt>
-  <dd>
-    <a href={`mailto:${profile.email}`} data-copy-email>
-      {profile.email}
-    </a>
-  </dd>
+<dl class="details" aria-label={m.details.label}>
+  <div class="item">
+    <dt class="mono-label">{m.details.email}</dt>
+    <dd>
+      <a class="value" href={`mailto:${profile.email}`} data-copy-email>
+        {profile.email}
+      </a>
+    </dd>
+  </div>
 
-  <dt>{m.details.phone}</dt>
-  <dd>
-    <phone-reveal data-locale={locale} data-site-key={siteKey}>
-      <button type="button" class="reveal" data-reveal>
-        {m.phone.show}
-      </button>
-      <span class="nojs">{m.phone.noScript}</span>
-      <span class="result" data-result></span>
-      <span class="failed" data-failed aria-live="polite"></span>
-      <span class="visually-hidden" data-announce aria-live="polite"></span>
-      <div class="widget" data-widget></div>
-    </phone-reveal>
-  </dd>
+  <div class="item">
+    <dt class="mono-label">{m.details.phone}</dt>
+    <dd>
+      <phone-reveal data-locale={locale} data-site-key={siteKey}>
+        <button type="button" class="value reveal" data-reveal>
+          {m.phone.show}
+        </button>
+        <span class="value nojs">{m.phone.noScript}</span>
+        <span class="result" data-result></span>
+        <span class="failed" data-failed aria-live="polite"></span>
+        <span class="visually-hidden" data-announce aria-live="polite"></span>
+        <div class="widget" data-widget></div>
+      </phone-reveal>
+    </dd>
+  </div>
 
-  <dt>{m.details.github}</dt>
-  <dd>
-    <a href={profile.github.url} {...EXTERNAL_LINK}>
-      @{profile.github.handle}
-    </a>
-  </dd>
-
-  <dt>{m.details.linkedin}</dt>
-  <dd>
-    <a href={profile.linkedin.url} {...EXTERNAL_LINK}>
-      @{profile.linkedin.handle}
-    </a>
-  </dd>
-
-  <dt>{m.details.languages}</dt>
-  <dd>{profile.languages[locale]}</dd>
+  {social.map(({ label, url, handle }) => (
+    <div class="item">
+      <dt class="mono-label">{label}</dt>
+      <dd>
+        <a class="value" href={url} {...EXTERNAL_LINK}>
+          @{handle}
+          <Icon name="arrow-up-right" size="inline" />
+          <span class="visually-hidden">{m.details.newTab}</span>
+        </a>
+      </dd>
+    </div>
+  ))}
 </dl>
 
 <script>
@@ -64,74 +70,104 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 
 <style>
   .details {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-12) var(--space-24);
-    align-items: baseline;
+    /* A failed check's message under the phone item. */
+    --contact-failed-max: 220px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: var(--space-22);
+    max-width: 100%;
     margin: 0;
-    padding-top: var(--space-12);
-    font-size: var(--text-body);
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-4) var(--space-22);
+    text-align: center;
+  }
+
+  .item + .item {
+    border-left: var(--border-hairline) solid var(--line-default);
   }
 
   dt {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    color: var(--color-text-muted);
+    font-size: var(--type-micro);
+    letter-spacing: var(--tracking-mono-wide);
   }
 
   dd {
     min-width: 0;
     margin: 0;
-    overflow-wrap: anywhere;
   }
 
-  phone-reveal {
-    display: block;
-  }
-
-  /* Reads as one of the other <dd> links (design-analysis 4.12). */
-  .reveal {
+  /* Links, the reveal button and the revealed number all read as one kind of value. */
+  .value,
+  .result :global(a) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
     padding: 0;
     font: inherit;
-    color: var(--color-ink);
-    text-align: start;
+    font-size: var(--type-small);
+    line-height: var(--leading-ui);
+    color: var(--ink-primary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
     background: none;
     border: 0;
     cursor: pointer;
   }
 
-  @media (forced-colors: active) {
-    .reveal {
-      color: LinkText;
-    }
+  .value:hover,
+  .result :global(a:hover) {
+    color: var(--accent);
   }
 
-  .reveal:hover {
-    color: var(--color-primary);
+  .value:focus-visible,
+  .result :global(a:focus-visible) {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-offset);
+    border-radius: var(--space-4);
+  }
+
+  phone-reveal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   /* Set by the script, which the unused-selector lint can't see (hence :global on the attribute). */
   .reveal:global([aria-busy='true']) {
+    color: var(--ink-subtle);
     cursor: progress;
   }
 
-  .reveal:global([aria-busy='true']):hover {
-    color: var(--color-ink);
+  /* The revealed number shares its block with the live-region text, so colour alone can't mark
+     it as a link (axe link-in-text-block). */
+  .result :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
-  .failed,
-  .nojs {
-    font-size: var(--text-caption);
-    line-height: var(--leading-caption);
-    color: var(--color-text-muted);
-  }
-
+  /* Hangs below the row on wide screens, so a failed check never reflows the other items. */
   .failed {
-    display: block;
+    position: absolute;
+    top: 100%;
+    width: max-content;
+    max-width: var(--contact-failed-max);
+    margin-top: var(--space-4);
+    font-size: var(--type-caption);
+    line-height: var(--leading-ui);
+    color: var(--ink-danger);
   }
 
   .failed:empty,
-  .widget:empty {
+  .widget:empty,
+  .result:empty {
     display: none;
   }
 
@@ -141,6 +177,7 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 
   .nojs {
     display: none;
+    cursor: auto;
   }
 
   /* Without scripting the reveal can't work, so say where to go instead of showing a dead button. */
@@ -151,6 +188,35 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 
     .nojs {
       display: inline;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .value,
+    .result :global(a) {
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+  }
+
+  /* One column on phones, without the separators. */
+  @media (width < 640px) {
+    .details {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .item + .item {
+      border-left: 0;
+    }
+
+    .failed {
+      position: static;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .reveal {
+      color: LinkText;
     }
   }
 </style>

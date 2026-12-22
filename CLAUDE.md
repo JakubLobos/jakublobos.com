@@ -2,6 +2,5 @@
 
 ## Claude Code specifics
 
-- Subagents: `task-implementer` (Sonnet) implements one task; `task-reviewer` (Opus) reviews it. Dispatch implementers with `isolation: "worktree"` when several run in parallel.
-- UI icons are inline SVG components (`aria-hidden`, `currentColor`, e.g. `components/ui/CheckIcon.astro`), never emoji or emoji-style glyphs.
-- The orchestrator procedure is in `docs/agent-workflow.md#12-orchestrator-runbook`.
+- Subagents: `task-implementer` (Opus, medium effort) implements one task in its own worktree and opens a PR; the orchestrator (Opus, xhigh effort) writes the briefs, reviews on GitHub, merges into the integration branch and keeps `CHANGELOG.md`. Dispatch implementers with `isolation: "worktree"`.
+- UI icons are inline SVG components in `components/ui/` (`aria-hidden`, `currentColor`), never emoji or emoji-style glyphs.

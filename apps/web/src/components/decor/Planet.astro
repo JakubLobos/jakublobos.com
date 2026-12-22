@@ -1,0 +1,105 @@
+---
+// The planet. Markup is a static image (no JS, no WebGL2, reduced motion); with WebGL2 the lazy
+// engine (scripts/motion/planet.ts) draws the slowly turning sphere over it.
+import { getImage, Picture } from 'astro:assets';
+import planet from '../../assets/decor/planet.webp';
+import planetNight from '../../assets/decor/planet-night.webp';
+import type { PlanetPlacement } from '../../lib/motion/planet.ts';
+
+interface Props {
+  /** hero: full colour, fades out at the bottom; footer: dimmed for the night sky. */
+  placement?: PlanetPlacement;
+  /** The rendered width, for the image choice; the defaults match the prototype's placements. */
+  sizes?: string;
+  class?: string;
+}
+
+const SIZES: Record<PlanetPlacement, string> = {
+  hero: '(width < 760px) 237vw, 158vw',
+  footer: '(width < 640px) 280vw, 160vw',
+};
+const WIDTHS = [1130, 1600, 2260];
+
+const { placement = 'hero', sizes = SIZES[placement], class: className } = Astro.props;
+const hero = placement === 'hero';
+// The texture is always the full-colour image; the footer is dimmed in the shader.
+const texture = await getImage({ src: planet, format: 'webp', widths: WIDTHS });
+---
+
+<div
+  class:list={['planet', `planet-${placement}`, className]}
+  data-planet={placement}
+  data-planet-texture={texture.srcSet.attribute}
+  data-planet-sizes={sizes}
+  aria-hidden="true"
+>
+  <Picture
+    src={hero ? planet : planetNight}
+    alt=""
+    formats={['avif', 'webp']}
+    fallbackFormat="webp"
+    widths={WIDTHS}
+    sizes={sizes}
+    loading={hero ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={hero ? 'low' : 'auto'}
+    class="planet-img"
+  />
+</div>
+
+<script>
+  import '../../scripts/motion/planet-loader.ts';
+</script>
+
+<style>
+  /* Zero specificity: sections may place the planet differently. */
+  :global(:where(.planet)) {
+    position: absolute;
+    aspect-ratio: 2260 / 1370;
+    pointer-events: none;
+  }
+
+  /* The prototype's placements: over the hero title stage, and rising from the contact floor. */
+  :global(:where(.planet-hero)) {
+    top: 0;
+    left: -29.1%;
+    width: 158.2%;
+    margin-top: -1.1%;
+  }
+
+  :global(:where(.planet-footer)) {
+    bottom: calc(-160vw * 0.41);
+    left: 50%;
+    width: 160vw;
+    transform: translateX(-50%);
+  }
+
+  @media (width < 640px) {
+    :global(:where(.planet-footer)) {
+      bottom: calc(-280vw * 0.395);
+      width: 280vw;
+    }
+  }
+
+  .planet :global(.planet-img),
+  .planet :global(.planet-canvas) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .planet-hero :global(.planet-img) {
+    mask-image: linear-gradient(to bottom, black 39.1%, transparent 55.4%);
+  }
+
+  :global(.planet[data-planet-live] .planet-img) {
+    visibility: hidden;
+  }
+
+  /* The engine can draw this planet; its static image is not needed (and a lazy one not loaded). */
+  :global(.planet[data-planet-engine] .planet-img) {
+    display: none;
+  }
+</style>

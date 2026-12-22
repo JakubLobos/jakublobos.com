@@ -1,6 +1,7 @@
 import { getLatestGuestbookMessage } from '../lib/api/guestbook.ts';
 import { toLatestView, type LatestView } from '../lib/guestbook-latest.ts';
-import { tintValue } from '../lib/guestbook-paint.ts';
+import { textValue } from '../lib/guestbook-paint.ts';
+import { quoteSize } from '../lib/guestbook-quote.ts';
 import { APPROVED_EVENT } from '../lib/guestbook-status.ts';
 
 /** Starts loading shortly before the section scrolls into view, so the quote is usually ready. */
@@ -76,11 +77,14 @@ class LastVisitorElement extends HTMLElement {
 
   #show(view: LatestView | { state: 'loading' }): void {
     if (view.state === 'message') {
-      const text = this.querySelector('[data-quote-text]');
-      if (text) {
+      const text = this.querySelector<HTMLElement>('[data-quote-text]');
+      const quote = this.querySelector<HTMLElement>('[data-quote]');
+      if (text && quote) {
         text.textContent = view.body;
-        // The marker highlight wraps the text span (ui/Highlight.astro reads `--tint`).
-        text.parentElement?.style.setProperty('--tint', tintValue(view.paint));
+        // Test hook independent of the look.
+        text.dataset.paint = view.paint;
+        quote.dataset.size = quoteSize(view.body.length);
+        quote.style.setProperty('--quote-ink', textValue(view.paint));
       }
     }
     this.dataset.state = view.state;

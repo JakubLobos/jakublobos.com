@@ -1,40 +1,49 @@
 import { PAINT_IDS, type PaintId } from '@portfolio/contracts';
 
+/** UI colour names. The API keeps its paint ids; only what the visitor sees changed (owner, T03). */
+export type PaintTone = 'sky' | 'lavender' | 'peach' | 'blush' | 'mint' | 'ink';
+
 export interface PaintInfo {
-  swatchVar: `--paint-${PaintId}`;
-  tintVar: `--paint-${PaintId}-tint`;
+  tone: PaintTone;
+  /** Fill (swatches, confetti). */
+  swatchVar: `--paint-${PaintTone}`;
+  /** Paint-coloured text; AA on the guestbook gradient in both themes. */
+  textVar: `--paint-${PaintTone}-text`;
   /** Message key for the colour name; the copy lives in the guestbook message module. */
   labelKey: `guestbook.paint.${PaintId}`;
 }
 
-export const PAINTS: Record<PaintId, PaintInfo> = {
-  red: { swatchVar: '--paint-red', tintVar: '--paint-red-tint', labelKey: 'guestbook.paint.red' },
-  coral: {
-    swatchVar: '--paint-coral',
-    tintVar: '--paint-coral-tint',
-    labelKey: 'guestbook.paint.coral',
-  },
-  yellow: {
-    swatchVar: '--paint-yellow',
-    tintVar: '--paint-yellow-tint',
-    labelKey: 'guestbook.paint.yellow',
-  },
-  purple: {
-    swatchVar: '--paint-purple',
-    tintVar: '--paint-purple-tint',
-    labelKey: 'guestbook.paint.purple',
-  },
-  violet: {
-    swatchVar: '--paint-violet',
-    tintVar: '--paint-violet-tint',
-    labelKey: 'guestbook.paint.violet',
-  },
-  blue: {
-    swatchVar: '--paint-blue',
-    tintVar: '--paint-blue-tint',
-    labelKey: 'guestbook.paint.blue',
-  },
+const TONES: Record<PaintId, PaintTone> = {
+  blue: 'sky',
+  violet: 'lavender',
+  coral: 'peach',
+  red: 'blush',
+  yellow: 'mint',
+  purple: 'ink',
 };
 
-/** Design order (also the drip order); the contracts constant is the source of truth. */
-export const PAINT_ORDER: readonly PaintId[] = PAINT_IDS;
+export const PAINTS = Object.fromEntries(
+  PAINT_IDS.map((id) => {
+    const tone = TONES[id];
+    const info: PaintInfo = {
+      tone,
+      swatchVar: `--paint-${tone}`,
+      textVar: `--paint-${tone}-text`,
+      labelKey: `guestbook.paint.${id}`,
+    };
+    return [id, info];
+  }),
+) as Record<PaintId, PaintInfo>;
+
+/** The picker's order: Sky, Lavender, Peach, Blush, Mint, Ink. */
+export const PICKER_ORDER: readonly PaintId[] = [
+  'blue',
+  'violet',
+  'coral',
+  'red',
+  'yellow',
+  'purple',
+];
+
+/** Preselected in the picker (Peach). The API's own default for a missing paint is unchanged. */
+export const PICKER_DEFAULT: PaintId = 'coral';

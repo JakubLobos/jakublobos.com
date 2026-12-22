@@ -62,6 +62,8 @@ Google: "Avoid automatically redirecting users from one language version of a si
 
 ## 6. Contrast audit of the design
 
+> Historical (2026-10): this audits the first design. The 2026-12 redesign replaced the palette; its AA fixes are recorded in `CHANGELOG.md` (T02, T03) and checked by `e2e/contrast.spec.ts`.
+
 WCAG 2 relative-luminance contrast against `--bg #f7f7f6`. Text below 18.66 px bold or 24 px regular needs 4.5:1.
 
 | Colour                              | Use                            | Ratio                     | Result               |
@@ -78,17 +80,17 @@ WCAG 2 relative-luminance contrast against `--bg #f7f7f6`. Text below 18.66 px b
 | `#1f1f1e` on `#fdf25c`              | selection, success             | 14.16                     | AA                   |
 | marquee coral / red / violet / blue | 15–19 px/500                   | 2.39 / 3.35 / 4.07 / 3.53 | fail (decorative)    |
 
-The minimal compliant replacements, found by a darkening search, are listed in [design-system.md §4](design-system.md#4-accessibility-adjustments-approved-d-01) (decision D-01).
+The minimal compliant replacements, found by a darkening search, were applied as decision D-01 ([`decisions/open-questions.md`](decisions/open-questions.md)).
 
 ## 7. Local experiments performed
 
-| Experiment                                                               | Result                                                                                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Unpack the Claude Design bundle (Node script)                            | 34 font files, React 18.3.1 UMD, dc-runtime, template HTML + component logic extracted to `docs/design/extracted/` |
-| Render the design in Chrome via Playwright at 1440/1024/768/390 + states | No console errors; 42 screenshots in `docs/design/screenshots/`                                                    |
-| better-sqlite3 retention prototype                                       | 130 approvals → exactly 100 kept, newest retained; UNIQUE and CHECK constraints raise as expected                  |
-| Node type stripping across workspace packages                            | Works with no flags or warnings on Node 24.20                                                                      |
-| ESLint flat config probe (`.ts` + `.astro`)                              | Type-aware rules, `astro/no-set-html-directive`, jsx-a11y, and the HTML-sink bans all fire                         |
+| Experiment                                                               | Result                                                                                                                   |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Unpack the Claude Design bundle (Node script)                            | 34 font files, React 18.3.1 UMD, dc-runtime, template HTML + component logic extracted (deleted in the 2026-12 redesign) |
+| Render the design in Chrome via Playwright at 1440/1024/768/390 + states | No console errors; 42 screenshots (replaced by screenshots of the built site in 2026-12)                                 |
+| better-sqlite3 retention prototype                                       | 130 approvals → exactly 100 kept, newest retained; UNIQUE and CHECK constraints raise as expected                        |
+| Node type stripping across workspace packages                            | Works with no flags or warnings on Node 24.20                                                                            |
+| ESLint flat config probe (`.ts` + `.astro`)                              | Type-aware rules, `astro/no-set-html-directive`, jsx-a11y, and the HTML-sink bans all fire                               |
 
 ## 8. Second research round (2026-10-25, after owner answers)
 

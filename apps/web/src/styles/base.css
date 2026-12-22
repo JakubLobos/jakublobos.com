@@ -9,8 +9,22 @@ body {
   margin: 0;
 }
 
-html {
+/* Themed tokens resolve against color-scheme: the system's by default, the stored choice once
+   data-theme is set (lib/theme.ts), and always dark inside a night section. */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
   color-scheme: light;
+}
+
+:root[data-theme='dark'],
+[data-scheme='night'] {
+  color-scheme: dark;
+}
+
+html {
   scroll-padding-top: var(--scroll-offset);
 }
 
@@ -30,39 +44,45 @@ html {
   html {
     scroll-behavior: smooth;
   }
+
+  body {
+    transition:
+      background-color var(--duration-theme) var(--ease-standard),
+      color var(--duration-theme) var(--ease-standard);
+  }
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-ink);
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 a {
-  color: var(--color-ink);
+  color: var(--ink-primary);
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--color-primary);
+  color: var(--accent);
 }
 
 ::selection {
-  background: var(--color-highlight);
-  color: var(--color-on-highlight);
+  background: var(--marker);
+  color: var(--marker-ink);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--color-text-muted);
+  color: var(--ink-subtle);
   opacity: 1;
 }
 
 :focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 @media (forced-colors: active) {

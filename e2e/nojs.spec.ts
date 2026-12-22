@@ -17,15 +17,17 @@ test.describe('@nojs', () => {
   }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    for (const id of ['experience', 'projects', 'skills', 'guestbook', 'contact']) {
+    for (const id of ['experience', 'skills', 'guestbook', 'contact']) {
       await expect(page.locator(`#${id}`), id).toBeVisible();
     }
     await expect(
       page.locator('p, span', { hasText: 'Leaving a mark needs JavaScript.' }).first(),
     ).toBeVisible();
     await expect(
-      page.locator('.panel-static p', { hasText: 'No marks yet. Be the first to leave one!' }),
-    ).toBeVisible();
+      page
+        .locator('#guestbook p', { hasText: 'No marks yet. Be the first to leave one!' })
+        .filter({ visible: true }),
+    ).toHaveCount(1);
     await expect(
       page
         .locator('p, span', { hasText: 'This form needs JavaScript. Please email me instead.' })
@@ -39,8 +41,8 @@ test.describe('@nojs', () => {
 
   test('navigation links work', async ({ page }) => {
     await page.goto('/');
-    await page.locator('header').getByRole('link', { name: 'Projects', exact: true }).click();
-    await expect(page).toHaveURL(/#projects$/);
+    await page.locator('header').getByRole('link', { name: 'Skills', exact: true }).click();
+    await expect(page).toHaveURL(/#skills$/);
 
     await page
       .locator('footer')
