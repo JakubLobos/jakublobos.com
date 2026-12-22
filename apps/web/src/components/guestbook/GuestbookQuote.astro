@@ -1,8 +1,6 @@
 ---
-// The big quote: the last visitor's note, the visitor's own note as they type it (and after they
-// send it), and the review status under it. scripts/guestbook-form.ts drives it through data
-// attributes only: `data-mode` (last|live), `data-typing`, `data-status` and `data-reason`. Every
-// status panel is rendered here, stacked in one grid cell, so the tallest reserves the space.
+// Every status panel is rendered up front and stacked in one grid cell, so the tallest reserves
+// the space and an outcome arriving never moves the quote.
 import { SUBMISSION_REASONS } from '@portfolio/contracts';
 import type { Locale } from '../../i18n/locales.ts';
 import { guestbook } from '../../i18n/messages/guestbook.ts';

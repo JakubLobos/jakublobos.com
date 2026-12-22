@@ -1,8 +1,6 @@
 ---
-// The guestbook form. It needs JavaScript (NFR-13): the controls ship disabled and
-// scripts/guestbook-form.ts enables them, so without scripting the layout is intact but nothing can
-// submit to a URL that doesn't accept form posts. Localized runtime strings travel in
-// `data-messages`; the script validates them before use.
+// The controls ship disabled and the script enables them (NFR-13): without JavaScript nothing can
+// post to a URL that doesn't accept form posts.
 import { GUESTBOOK_MESSAGE_MAX_LENGTH } from '@portfolio/contracts';
 import { alternatePath, type Locale } from '../../i18n/locales.ts';
 import { guestbook } from '../../i18n/messages/guestbook.ts';

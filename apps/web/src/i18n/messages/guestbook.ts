@@ -20,7 +20,7 @@ export const guestbook = defineMessages({
       honeypot: 'Leave empty',
       notice:
         'Your message is reviewed automatically by AI before it appears. Please don’t include personal details.',
-      privacy: 'Privacy',
+      privacy: 'Privacy policy',
       needsScript: 'Leaving a mark needs JavaScript.',
       charsLeft: '{n} characters left',
       limitReached: 'Character limit reached',
@@ -95,7 +95,7 @@ export const guestbook = defineMessages({
       honeypot: 'Zostaw puste',
       notice:
         'Twój wpis jest automatycznie sprawdzany przez AI, zanim się pojawi. Nie podawaj danych osobowych.',
-      privacy: 'Prywatność',
+      privacy: 'Polityka prywatności',
       needsScript: 'Zostawienie śladu wymaga JavaScriptu.',
       charsLeft: 'Zostało znaków: {n}',
       limitReached: 'Osiągnięto limit znaków',
