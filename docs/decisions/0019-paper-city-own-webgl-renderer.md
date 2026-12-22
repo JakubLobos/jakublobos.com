@@ -1,6 +1,6 @@
 # ADR-0019: The hero's paper city uses a small WebGL2 renderer instead of three.js
 
-- **Status:** Accepted (owner decision D-37, 2026-11-11) · **Related:** NFR-03, ADR-0002, ADR-0012
+- **Status:** Superseded by [ADR-0020](0020-skeuo-redesign-rendering.md) (the paper city was removed in the 2026-12 redesign); accepted as owner decision D-37, 2026-11-11 · **Related:** NFR-03, ADR-0002, ADR-0012
 
 ## Context
 
