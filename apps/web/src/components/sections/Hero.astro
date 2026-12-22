@@ -2,10 +2,11 @@
 import type { Locale } from '../../i18n/locales.ts';
 import { hero } from '../../i18n/messages/hero.ts';
 import { profile } from '../../content/profile.ts';
-import PaperCity from '../decor/PaperCity.astro';
+import Fog from '../decor/Fog.astro';
+import Grain from '../decor/Grain.astro';
+import Planet from '../decor/Planet.astro';
+import Stars from '../decor/Stars.astro';
 import Button from '../ui/Button.astro';
-import Highlight from '../ui/Highlight.astro';
-import '../../styles/motion/hero.css';
 
 interface Props {
   locale: Locale;
@@ -13,6 +14,9 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = hero(locale);
+const upper = (text: string) => text.toLocaleUpperCase(locale);
+const captionLead = upper(`${profile.name} · ${profile.role[locale]}`);
+const captionTail = upper(`${t.focus} · ${profile.city}`);
 
 // Empty (e.g. local development) switches the download to its fake flow.
 const configuredKey: unknown = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
@@ -20,32 +24,77 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 ---
 
 <section id="hero" class="hero" aria-labelledby="hero-heading">
-  <h1 id="hero-heading" class="title">
-    {t.title}
-  </h1>
-  {/* The message strings carry their own spaces (incl. no-break ones), so no markup whitespace may sit between the pieces. */}
-  <!-- prettier-ignore -->
-  <p class="intro">{t.intro.before}<span class="tech">{t.intro.build}</span>{t.intro.join}<Highlight>{t.intro.design}</Highlight>{t.intro.after}</p>
-  <div class="divider" aria-hidden="true"></div>
-  <div class="actions">
-    <Button href="#contact" size="adaptive">
-      {t.contact}
-    </Button>
-    <resume-download data-locale={locale} data-site-key={siteKey}>
-      <Button variant="secondary" size="adaptive" data-resume>
-        {t.resume}
-      </Button>
-      <span class="nojs">
-        {t.resumeNoScript} <a href={`mailto:${profile.email}`}>{profile.email}</a>
-      </span>
-      <div class="feedback">
-        <p class="status" data-status aria-live="polite"></p>
-        <div class="widget" data-widget></div>
-      </div>
-    </resume-download>
+  <div class="sky" aria-hidden="true">
+    <Stars variant="sky" />
+    <div class="glow"></div>
+    <Grain />
+    <Fog layer="back" />
   </div>
-  {/* After the intro: the city is positioned against it (anchor positioning needs it laid out first). */}
-  <PaperCity />
+
+  <div class="stage">
+    <Planet placement="hero" />
+    <h1 id="hero-heading" class="visually-hidden">
+      {t.title}
+    </h1>
+    {/* The arc is the visible title; the h1 above carries it for assistive tech. */}
+    <svg class="arc" data-locale={locale} viewBox="0 50 1000 520" aria-hidden="true">
+      <defs>
+        <path
+          id="hero-arc-inner"
+          d="M 500 1572 A 742 742 0 1 1 500 88 A 742 742 0 1 1 500 1572"
+        ></path>
+        <path
+          id="hero-arc-outer"
+          d="M 500 1648 A 818 818 0 1 1 500 12 A 818 818 0 1 1 500 1648"
+        ></path>
+      </defs>
+      <g class="arc-turn">
+        <text class="arc-one" text-anchor="middle">
+          <textPath href="#hero-arc-inner" startOffset="50%">
+            {t.title}
+          </textPath>
+        </text>
+        <text class="arc-two" text-anchor="middle">
+          <textPath href="#hero-arc-outer" startOffset="50%">
+            {t.arc.first}
+          </textPath>
+        </text>
+        <text class="arc-two" text-anchor="middle">
+          <textPath href="#hero-arc-inner" startOffset="50%">
+            {t.arc.second}
+          </textPath>
+        </text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="front" aria-hidden="true">
+    <Fog layer="front" />
+    <div class="floor"></div>
+  </div>
+
+  <div class="cta">
+    <p class="caption">
+      <span class="caption-part">{captionLead}</span>
+      <span class="caption-sep"> · </span>
+      <span class="caption-part">{captionTail}</span>
+    </p>
+    <div class="actions">
+      <Button href="#contact">{t.contact}</Button>
+      <resume-download data-locale={locale} data-site-key={siteKey}>
+        <Button variant="secondary" icon="download" aria-label={t.resume} data-resume>
+          {t.resumeLabel}
+        </Button>
+        <span class="nojs">
+          {t.resumeNoScript} <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </span>
+        <div class="feedback">
+          <p class="status" data-status aria-live="polite"></p>
+          <div class="widget" data-widget></div>
+        </div>
+      </resume-download>
+    </div>
+  </div>
 </section>
 
 <script>
@@ -53,78 +102,147 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 </script>
 
 <style>
-  /* Content sits in the sky above the city's horizon. On desktop the skill bands stay above the
-     fold; on phones the hero fills the screen under the header and the bands follow on scroll. */
   .hero {
+    --stage-w: var(--hero-stage-w);
+
     position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--space-28);
-    min-height: calc(100svh - var(--page-chrome-h));
+    min-height: calc(100svh - var(--hero-chrome-h));
     padding: var(--hero-pad-top) 0 var(--space-32);
+    color: var(--ink-primary);
+  }
+
+  /* Full-bleed layers. The sky reaches under the header and past the hero's bottom edge, where the
+     next section covers it; the front layer stops at the edge so its fog never spills over. */
+  .sky,
+  .front {
+    position: absolute;
+    top: calc(var(--hero-sky-above) * -1);
+    left: calc(50% - 50vw);
+    width: 100vw;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sky {
+    bottom: calc(var(--hero-sky-below) * -1);
+    z-index: -1;
+    isolation: isolate;
+    background: var(--gradient-sky);
+  }
+
+  .front {
+    bottom: 0;
+    z-index: 1;
+  }
+
+  .front :global(.fog),
+  .floor {
+    bottom: calc(var(--hero-sky-below) * -1);
+  }
+
+  .floor {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: var(--hero-floor-h);
+    background: var(--gradient-floor);
+  }
+
+  /* The prototype blurs a rotated ellipse by 64px; a soft mask on a larger box looks the same and
+     costs one static paint. */
+  .glow {
+    position: absolute;
+    top: calc(10% - var(--space-64));
+    left: calc(-10% - var(--space-64));
+    width: calc(120% + var(--space-64) * 2);
+    height: calc(42% + var(--space-64) * 2);
+    background: var(--hero-glow);
+    mask-image: radial-gradient(closest-side, black 25%, transparent 100%);
+    transform: rotate(-8deg);
+  }
+
+  .stage {
+    position: relative;
+    z-index: 0;
+    width: var(--stage-w);
+    margin-left: calc(50% - var(--stage-w) / 2);
+  }
+
+  .arc {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: var(--ink-primary);
+    font-family: var(--font-display);
+  }
+
+  /* SVG user units of the arc's viewBox. The Polish line is 6% longer, so it is set smaller to span
+     the same arc; its two phone lines are no longer than the English ones. */
+  .arc-one {
+    font-size: 66px;
+    letter-spacing: 0.5px;
+  }
+
+  .arc[data-locale='pl'] .arc-one {
+    font-size: 62px;
+  }
+
+  .arc-two {
+    display: none;
+    font-size: 71px;
+    letter-spacing: 0.2px;
+  }
+
+  .arc-turn {
+    transform-box: view-box;
+    transform-origin: 500px 830px;
+  }
+
+  .cta {
+    position: absolute;
+    right: 0;
+    bottom: var(--hero-cta-bottom);
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
     text-align: center;
   }
 
-  @media (width < 760px) {
-    .hero {
-      min-height: calc(100svh - var(--hero-header-h-mobile));
-      padding-top: var(--hero-pad-top-mobile);
-    }
-  }
-
-  .title {
+  .caption {
     margin: 0;
-    font-family: var(--font-display);
-    font-weight: var(--weight-regular);
-    font-size: var(--text-display);
-    line-height: var(--leading-display);
+    padding: 0 var(--space-12);
+    font-family: var(--font-mono);
+    font-size: var(--type-hero-caption);
+    line-height: var(--leading-loose);
+    letter-spacing: var(--tracking-caption);
+    color: var(--ink-label);
     text-wrap: balance;
   }
 
-  /* PaperCity keeps its skyline below this line, so the city never runs into the intro. */
-  .intro {
-    anchor-name: --hero-intro;
-    max-width: var(--intro-max);
-    margin: 0;
-    font-size: var(--text-lead);
-    line-height: var(--leading-lead);
-    text-wrap: balance;
+  .caption-part {
+    white-space: nowrap;
   }
 
-  .tech {
-    color: var(--color-tech);
-    font-weight: var(--weight-medium);
-  }
-
-  .divider {
-    width: var(--divider-w);
-    height: var(--border-hairline);
-    background: var(--color-line-strong);
-  }
-
-  /* The two buttons always share one row. */
   .actions {
+    position: relative;
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: center;
     gap: var(--space-16);
     padding-top: var(--space-8);
-    position: relative;
-  }
-
-  @media (width < 760px) {
-    .actions {
-      gap: var(--space-12);
-    }
   }
 
   /* Out of flow, so a status line or an interactive challenge never moves the hero. */
   .feedback {
     position: absolute;
     inset: 100% 0 auto;
-    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -134,9 +252,9 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 
   .status {
     margin: 0;
-    font-size: var(--text-caption);
-    line-height: var(--leading-caption);
-    color: var(--color-text-muted);
+    font-size: var(--type-caption);
+    line-height: var(--leading-ui);
+    color: var(--ink-body);
   }
 
   .status:empty,
@@ -146,10 +264,14 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 
   .nojs {
     display: none;
-    max-width: var(--intro-max);
-    font-size: var(--text-caption);
-    line-height: var(--leading-caption);
-    color: var(--color-text-muted);
+    max-width: var(--heading-max-narrow);
+    font-size: var(--type-caption);
+    line-height: var(--leading-ui);
+    color: var(--ink-body);
+  }
+
+  .nojs a {
+    color: var(--accent);
   }
 
   /* Without scripting the download can't work, so say where to go instead of a dead button. */
@@ -163,37 +285,81 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     }
   }
 
-  /* Entrance: the hero is stuck, inked and drawn onto the page like a sheet of paper. Backwards
-     fill leaves no animated value behind, so the buttons keep their own hover
-     transforms. The h1 never starts at opacity 0 because it is the LCP candidate. */
+  @media (width < 760px) {
+    .hero {
+      --stage-w: var(--hero-stage-w-mobile);
+
+      min-height: calc(100svh - var(--hero-chrome-h-mobile));
+      padding-top: var(--hero-pad-top-mobile);
+    }
+
+    .arc-one {
+      display: none;
+    }
+
+    .arc-two {
+      display: inline;
+    }
+  }
+
+  @media (width < 640px) {
+    .caption-sep {
+      display: none;
+    }
+
+    .caption-part {
+      display: block;
+    }
+  }
+
+  /* Scrolling away: the title sinks, shrinks and fades while its words slide along the arc, and the
+     sky sinks a little slower (the prototype's parallax). Scroll-driven, so no script runs. */
   @media (prefers-reduced-motion: no-preference) {
-    .title {
-      animation: hero-ink var(--duration-ink) var(--ease-ink) backwards;
+    @supports (animation-timeline: scroll()) {
+      .stage,
+      .arc-turn,
+      .sky {
+        animation: auto linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+
+      .stage {
+        animation-name: hero-title-away;
+      }
+
+      .arc-turn {
+        animation-name: hero-arc-slide;
+      }
+
+      .sky {
+        animation-name: hero-sky-sink;
+        animation-range: 0 140vh;
+      }
+    }
+  }
+
+  @keyframes hero-title-away {
+    80% {
+      opacity: 0;
     }
 
-    .intro {
-      animation: hero-settle var(--duration-enter) var(--ease-out) calc(var(--stagger-enter) * 4)
-        backwards;
+    to {
+      opacity: 0;
+      transform: translate3d(0, 30vh, 0) scale(0.94);
     }
+  }
 
-    .intro :global(.hl) {
-      background-repeat: no-repeat;
-      animation: hero-swipe var(--duration-enter) var(--ease-out) calc(var(--stagger-enter) * 7)
-        backwards;
+  /* The prototype moves the text 24% along the arc's circle: 86.4 degrees. */
+  @keyframes hero-arc-slide {
+    to {
+      transform: rotate(86.4deg);
     }
+  }
 
-    .divider {
-      animation: hero-draw var(--duration-enter) var(--ease-out) calc(var(--stagger-enter) * 6)
-        backwards;
-    }
-
-    .actions > :global(*) {
-      animation: hero-place var(--duration-enter) var(--ease-spring) calc(var(--stagger-enter) * 8)
-        backwards;
-    }
-
-    .actions > :global(:nth-child(2)) {
-      animation-delay: calc(var(--stagger-enter) * 9);
+  @keyframes hero-sky-sink {
+    to {
+      transform: translate3d(0, 39.2vh, 0);
     }
   }
 </style>
