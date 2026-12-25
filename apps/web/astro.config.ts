@@ -61,7 +61,8 @@ export default defineConfig({
     devShowcase(),
     cloudflareHeaders(),
     sitemap({
-      i18n: { defaultLocale: 'en', locales: { en: 'en-US', pl: 'pl-PL' } },
+      // The same hreflang codes as the <link rel="alternate"> tags in components/seo/Seo.astro.
+      i18n: { defaultLocale: 'en', locales: { en: 'en', pl: 'pl' } },
       filter: (page) => !page.endsWith('/404'),
     }),
   ],

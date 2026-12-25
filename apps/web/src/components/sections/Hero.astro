@@ -34,10 +34,8 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 
   <div class="stage">
     <Planet placement="hero" />
-    <h1 id="hero-heading" class="visually-hidden">
-      {t.title}
-    </h1>
-    {/* The arc is the visible title; the h1 above carries it for assistive tech. */}
+    <p class="visually-hidden">{t.title}</p>
+    {/* The arc is the visible tagline; the paragraph above carries it for assistive tech. */}
     <svg class="arc" data-locale={locale} viewBox="0 50 1000 520" aria-hidden="true">
       <defs>
         <path
@@ -75,11 +73,12 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
   </div>
 
   <div class="cta">
-    <p class="caption">
+    {/* The page's main heading names who the site is about, which is what people search for. */}
+    <h1 id="hero-heading" class="caption">
       <span class="caption-part">{captionLead}</span>
       <span class="caption-sep"> · </span>
       <span class="caption-part">{captionTail}</span>
-    </p>
+    </h1>
     <div class="actions">
       <Button href="#contact">{t.contact}</Button>
       <resume-download data-locale={locale} data-site-key={siteKey}>
@@ -234,6 +233,7 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     padding: 0 var(--space-12);
     font-family: var(--font-mono);
     font-size: var(--type-hero-caption);
+    font-weight: var(--weight-regular);
     line-height: var(--leading-loose);
     letter-spacing: var(--tracking-caption);
     color: var(--ink-label);
