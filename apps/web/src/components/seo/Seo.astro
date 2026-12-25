@@ -1,8 +1,10 @@
 ---
 import { profile } from '../../content/profile.ts';
-import { alternatePath, LOCALES, ogLocale, type Locale } from '../../i18n/locales.ts';
+import { skillName, skillRings } from '../../content/skills.ts';
+import { alternatePath, htmlLang, LOCALES, ogLocale, type Locale } from '../../i18n/locales.ts';
 import { common } from '../../i18n/messages/common.ts';
 import { seo, type SeoKey } from '../../i18n/messages/seo.ts';
+import { serializeJsonLd, structuredData } from '../../lib/seo/structured-data.ts';
 
 interface Props {
   locale: Locale;
@@ -12,7 +14,7 @@ interface Props {
 }
 
 const { locale, seoKey, path } = Astro.props;
-const { og, ...pages } = seo(locale);
+const { og, person, ...pages } = seo(locale);
 const { title, description } = pages[seoKey];
 const site = Astro.site ?? new URL(Astro.url.origin);
 // One image for both locales. Social apps cache previews by image URL, so a new image needs a new
@@ -24,19 +26,29 @@ const indexable = seoKey !== 'notFound';
 const canonical = absolute(locale);
 const alternates = LOCALES.map((target) => ({ hreflang: target, href: absolute(target) }));
 const otherLocales = LOCALES.filter((target) => target !== locale);
-// Structured data deliberately omits email and phone; they stay visible links only.
-const person = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: profile.name,
-  jobTitle: profile.role[locale],
-  url: new URL(alternatePath(locale, '/'), site).href,
-  sameAs: [profile.github.url, profile.linkedin.url],
-  knowsLanguage: profile.languageCodes,
-};
+const graph = structuredData({
+  siteUrl: new URL('/', site).href,
+  siteName: common(locale).siteName,
+  siteLanguages: LOCALES.map(htmlLang),
+  person: {
+    name: profile.name,
+    alternateNames: profile.alternateNames,
+    jobTitle: profile.role[locale],
+    description: person.description,
+    city: profile.city,
+    countryCode: profile.countryCode,
+    employer: profile.employer,
+    knowsAbout: skillRings.flat().map((skill) => skillName(skill, locale)),
+    knowsLanguage: profile.languageCodes,
+    sameAs: [profile.github.url, profile.linkedin.url],
+  },
+  ...(seoKey === 'home'
+    ? { profilePage: { url: canonical, name: title, language: htmlLang(locale) } }
+    : {}),
+});
 // Astro can't interpolate into <script>, so set:html is the only way to emit JSON-LD. The input is
-// our own constants, and escaping `<` keeps a stray "</script>" from ever closing the tag.
-const personJson = JSON.stringify(person).replaceAll('<', String.raw`\u003c`);
+// our own constants, and serializeJsonLd escapes `<`.
+const graphJson = serializeJsonLd(graph);
 ---
 
 <title>{title}</title>
@@ -70,5 +82,5 @@ const personJson = JSON.stringify(person).replaceAll('<', String.raw`\u003c`);
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 
-{/* eslint-disable-next-line astro/no-set-html-directive -- trusted constants, `<` escaped above */}
-<script is:inline type="application/ld+json" set:html={personJson} />
+{/* eslint-disable-next-line astro/no-set-html-directive -- trusted constants, `<` escaped by serializeJsonLd */}
+<script is:inline type="application/ld+json" set:html={graphJson} />

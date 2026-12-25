@@ -6,10 +6,15 @@ export const seo = defineMessages({
     og: {
       alt: 'Jakub Łobos: an animated card that turns from “Websites with personality.” into “Open to work!”',
     },
-    home: {
-      title: 'Jakub Łobos — Software Engineer Portfolio',
+    // The structured data's description of the person (lib/seo/structured-data.ts).
+    person: {
       description:
-        'Portfolio of Jakub Łobos, a software engineer building web apps with React and TypeScript and designing them in Figma.',
+        'Software engineer in Kraków, Poland, building web apps with React and TypeScript and designing them in Figma.',
+    },
+    home: {
+      title: 'Jakub Łobos — Software Engineer in Kraków, Poland',
+      description:
+        'Jakub Łobos builds web apps with React and TypeScript and designs them in Figma. See the experience and skills, or send a message.',
     },
     privacy: {
       title: 'Privacy policy — Jakub Łobos',
@@ -25,10 +30,14 @@ export const seo = defineMessages({
     og: {
       alt: 'Jakub Łobos: animowana karta, która zmienia hasło „Websites with personality.” na „Open to work!”',
     },
-    home: {
-      title: 'Jakub Łobos — portfolio Software Engineera',
+    person: {
       description:
-        'Portfolio Jakuba Łobosa — Software Engineera, który tworzy aplikacje webowe w React i TypeScript i projektuje je w Figmie.',
+        'Programista i Software Engineer z Krakowa. Tworzy aplikacje webowe w React i TypeScript i projektuje je w Figmie.',
+    },
+    home: {
+      title: 'Jakub Łobos — programista i Software Engineer z Krakowa',
+      description:
+        'Jakub Łobos tworzy aplikacje webowe w React i TypeScript i projektuje je w Figmie. Zobacz doświadczenie i umiejętności albo napisz wiadomość.',
     },
     privacy: {
       title: 'Polityka prywatności — Jakub Łobos',
@@ -42,5 +51,8 @@ export const seo = defineMessages({
   },
 });
 
-/** The pages that carry a title and description; `og` is the share image's own text. */
-export type SeoKey = Exclude<keyof ReturnType<typeof seo>, 'og'>;
+/**
+ * The pages that carry a title and description; `og` is the share image's own text and `person`
+ * the structured data's.
+ */
+export type SeoKey = Exclude<keyof ReturnType<typeof seo>, 'og' | 'person'>;
