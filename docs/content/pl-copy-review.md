@@ -13,7 +13,7 @@ date and the word "approved" once the owner has gone through every row (T-034, A
 > Strings the redesign introduced or changed are also listed, with notes, in the hand-written
 > [Polish redesign drafts](pl-redesign-drafts.md).
 
-Strings: 288 across 19 areas.
+Strings: 289 across 19 areas.
 
 ## Owner sign-off
 
@@ -277,7 +277,8 @@ Source: `apps/web/src/i18n/messages/seo.ts`
 
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
-| `og.alt` | Jakub Łobos: an animated card that turns from “Websites with personality.” into “Open to work!” | Jakub Łobos: animowana karta, która zmienia hasło „Websites with personality.” na „Open to work!” |   |
+| `og.animatedAlt` | Jakub Łobos: an animated card over a planet’s horizon at dawn. “Engineering centered around the user” and “Hire someone who can shape it” give way to “Your idea needs shaping.” A glowing shape then turns into a button, a switch, a cursor and a chat bubble before the title returns. | Jakub Łobos: animowana karta nad horyzontem planety o świcie. Hasła „Engineering centered around the user” i „Hire someone who can shape it” ustępują miejsca hasłu „Your idea needs shaping.” Świecący kształt zmienia się potem w przycisk, przełącznik, kursor i dymek czatu, a na koniec wraca tytuł. |   |
+| `og.staticAlt` | Jakub Łobos: “Engineering centered around the user” arched over a planet’s horizon at dawn, with “Hire someone who can shape it” below | Jakub Łobos: napis „Engineering centered around the user” wygięty w łuk nad horyzontem planety o świcie, a pod nim „Hire someone who can shape it” |   |
 | `home.title` | Jakub Łobos — Software Engineer Portfolio | Jakub Łobos — portfolio Software Engineera |   |
 | `home.description` | Portfolio of Jakub Łobos, a software engineer building web apps with React and TypeScript and designing them in Figma. | Portfolio Jakuba Łobosa — Software Engineera, który tworzy aplikacje webowe w React i TypeScript i projektuje je w Figmie. |   |
 | `privacy.title` | Privacy policy — Jakub Łobos | Polityka prywatności — Jakub Łobos |   |

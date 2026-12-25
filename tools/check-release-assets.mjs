@@ -16,8 +16,6 @@ const dist = resolve(values.dist);
 
 const SITE_URL = 'https://jakublobos.com';
 const API_URL = 'https://api.jakublobos.com';
-// WhatsApp's documented cap, the strictest of the apps we target; larger images get no preview.
-const OG_MAX_BYTES = 600 * 1024;
 const problems = [];
 
 function read(name) {
@@ -28,17 +26,58 @@ function read(name) {
   }
 }
 
-// Social image: one 1200x630 GIF for both locales (T-095).
-const ogName = 'og/og-animation-v2.gif';
-const gif = read(ogName);
-if (gif === undefined) problems.push(`missing ${ogName}`);
-else {
-  const isGif = /^GIF8[79]a$/.test(gif.subarray(0, 6).toString('latin1'));
-  if (!isGif) problems.push(`${ogName} is not a GIF`);
-  else if (gif.readUInt16LE(6) !== 1200 || gif.readUInt16LE(8) !== 630) {
-    problems.push(`${ogName} is ${gif.readUInt16LE(6)}x${gif.readUInt16LE(8)}, expected 1200x630`);
+function gifSize(file) {
+  if (!/^GIF8[79]a$/.test(file.subarray(0, 6).toString('latin1'))) return undefined;
+  return [file.readUInt16LE(6), file.readUInt16LE(8)];
+}
+
+// Walks the segments to the frame header (SOFn; C4, C8 and CC share the range but aren't frames).
+function jpegSize(file) {
+  if (file.length < 4 || file.readUInt16BE(0) !== 0xffd8) return undefined;
+  let offset = 2;
+  while (offset + 9 <= file.length && file[offset] === 0xff) {
+    const marker = file[offset + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return [file.readUInt16BE(offset + 7), file.readUInt16BE(offset + 5)];
+    }
+    offset += 2 + file.readUInt16BE(offset + 2);
   }
-  if (gif.length > OG_MAX_BYTES) problems.push(`${ogName} is ${gif.length} bytes, over 600 KB`);
+  return undefined;
+}
+
+// Share images, in the pages' order: the animated GIF for apps that can use it, then the still card.
+// LinkedIn and Telegram take at most 5 MB. WhatsApp documents 600 KB (reports say 300 KB) and shows
+// no image above it, so the still stays under 300 KB.
+const SHARE_IMAGES = [
+  { name: 'og/og-animation-v3.gif', format: 'GIF', size: gifSize, maxBytes: 5_000_000 },
+  { name: 'og/og-static-v3.jpg', format: 'JPEG', size: jpegSize, maxBytes: 300 * 1024 },
+];
+for (const { name, format, size, maxBytes } of SHARE_IMAGES) {
+  const file = read(name);
+  if (file === undefined) {
+    problems.push(`missing ${name}`);
+    continue;
+  }
+  const dimensions = size(file)?.join('x');
+  if (dimensions === undefined) problems.push(`${name} is not a ${format}`);
+  else if (dimensions !== '1200x630') problems.push(`${name} is ${dimensions}, expected 1200x630`);
+  if (file.length > maxBytes) problems.push(`${name} is ${file.length} bytes, over ${maxBytes}`);
+}
+// The pages must point at exactly these files: og:image in order, and the still card for X.
+const shareUrlPattern = /<meta (?:property="og:image"|name="twitter:image") content="([^"]+)"/g;
+const expectedShareUrls = [...SHARE_IMAGES, SHARE_IMAGES[1]].map(({ name }) => `/${name}`);
+for (const page of ['index.html', 'pl.html']) {
+  const urls = [...(read(page)?.toString() ?? '').matchAll(shareUrlPattern)].map(([, url]) => url);
+  const paths = urls.map((url) => URL.parse(url)?.pathname);
+  if (paths.join() !== expectedShareUrls.join()) {
+    problems.push(`${page} share images are [${urls}], expected [${expectedShareUrls}]`);
+  }
+  if (values.release) {
+    for (const url of urls) {
+      if (!url.startsWith(`${SITE_URL}/`))
+        problems.push(`${page} share image ${url} is not under ${SITE_URL}`);
+    }
+  }
 }
 
 const sitemap = read('sitemap-0.xml');
