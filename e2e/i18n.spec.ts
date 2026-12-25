@@ -2,40 +2,32 @@ import { expect, gotoLocale, test, type Locale } from './fixtures.ts';
 import { SITE } from './ports.ts';
 
 const LOCALES: readonly Locale[] = ['en', 'pl'];
-const ANIMATED_IMAGE = `${SITE}/og/og-animation-v3.gif`;
-const STATIC_IMAGE = `${SITE}/og/og-static-v3.jpg`;
+const SHARE_IMAGE = `${SITE}/og/og-animation-v3.gif`;
 
 test.describe('@i18n head metadata', () => {
   test.use({ locale: 'en-US' });
 
   for (const locale of LOCALES) {
-    test(`${locale}: lang, title, hreflang and OG images are set`, async ({ page }) => {
+    test(`${locale}: lang, title, hreflang and OG image are set`, async ({ page }) => {
       await gotoLocale(page, locale);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page).toHaveTitle(/\S/);
-      // OGP structured properties describe the og:image before them, so the order carries meaning.
+      // Exactly one image: Discord shows every og:image (and a differing twitter:image) separately.
       const imageTags = await page
-        .locator('meta[property^="og:image"]')
+        .locator('meta[property^="og:image"], meta[name^="twitter:image"]')
         .evaluateAll((tags) =>
-          tags.map((tag) => [tag.getAttribute('property'), tag.getAttribute('content')]),
+          tags.map((tag) => [
+            tag.getAttribute('property') ?? tag.getAttribute('name'),
+            tag.getAttribute('content'),
+          ]),
         );
       expect(imageTags).toEqual([
-        ['og:image', ANIMATED_IMAGE],
+        ['og:image', SHARE_IMAGE],
         ['og:image:type', 'image/gif'],
         ['og:image:width', '1200'],
         ['og:image:height', '630'],
         ['og:image:alt', expect.stringMatching(/\S/)],
-        ['og:image', STATIC_IMAGE],
-        ['og:image:type', 'image/jpeg'],
-        ['og:image:width', '1200'],
-        ['og:image:height', '630'],
-        ['og:image:alt', expect.stringMatching(/\S/)],
       ]);
-      await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
-        'content',
-        STATIC_IMAGE,
-      );
-      await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute('content', /\S/);
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
         'href',
         `${SITE}/`,
@@ -51,16 +43,11 @@ test.describe('@i18n head metadata', () => {
     });
   }
 
-  // Checks the file signature, not Content-Type: the Node edge emulator has no GIF or JPEG type.
-  test('both share images are served', async ({ request }) => {
-    for (const { url, signature } of [
-      { url: ANIMATED_IMAGE, signature: Buffer.from('GIF89a') },
-      { url: STATIC_IMAGE, signature: Buffer.from([0xff, 0xd8, 0xff]) },
-    ]) {
-      const response = await request.get(url);
-      expect(response.status(), url).toBe(200);
-      expect((await response.body()).subarray(0, signature.length), url).toEqual(signature);
-    }
+  // Checks the file signature, not Content-Type: the Node edge emulator has no GIF type.
+  test('the share image is served', async ({ request }) => {
+    const response = await request.get(SHARE_IMAGE);
+    expect(response.status()).toBe(200);
+    expect((await response.body()).subarray(0, 6).toString('latin1')).toBe('GIF89a');
   });
 
   test('the two locales have different titles', async ({ page }) => {
