@@ -15,9 +15,18 @@ const { locale, seoKey, path } = Astro.props;
 const { og, ...pages } = seo(locale);
 const { title, description } = pages[seoKey];
 const site = Astro.site ?? new URL(Astro.url.origin);
-// One image for both locales. Social apps cache previews by image URL, so a new image needs a new
-// file name. Apps that don't animate GIFs show the first frame, which is a complete card on its own.
-const ogImage = new URL('/og/og-animation-v2.gif', site).href;
+// Shared by both locales; apps cache previews by image URL, so a new image needs a new file name.
+// The GIF comes first (its first frame is the card); the small JPEG serves apps that can't use it.
+const animatedImage = {
+  url: new URL('/og/og-animation-v3.gif', site).href,
+  type: 'image/gif',
+  alt: og.animatedAlt,
+};
+const staticImage = {
+  url: new URL('/og/og-static-v3.jpg', site).href,
+  type: 'image/jpeg',
+  alt: og.staticAlt,
+};
 const absolute = (target: Locale) => new URL(alternatePath(target, path), site).href;
 
 const indexable = seoKey !== 'notFound';
@@ -61,14 +70,21 @@ const personJson = JSON.stringify(person).replaceAll('<', String.raw`\u003c`);
 {otherLocales.map((other) => (
   <meta property="og:locale:alternate" content={ogLocale(other)} />
 ))}
-<meta property="og:image" content={ogImage} />
-<meta property="og:image:type" content="image/gif" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={og.alt} />
+{[animatedImage, staticImage].map((image) => (
+  <>
+    <meta property="og:image" content={image.url} />
+    <meta property="og:image:type" content={image.type} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={image.alt} />
+  </>
+))}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
+{/* X shows only a GIF's first frame, so its card gets the lighter still image. */}
+<meta name="twitter:image" content={staticImage.url} />
+<meta name="twitter:image:alt" content={staticImage.alt} />
 
 {/* eslint-disable-next-line astro/no-set-html-directive -- trusted constants, `<` escaped above */}
 <script is:inline type="application/ld+json" set:html={personJson} />

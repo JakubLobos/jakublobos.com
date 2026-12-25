@@ -2,9 +2,12 @@ import { defineMessages } from '../t.ts';
 
 export const seo = defineMessages({
   en: {
-    // Alt text of the shared, English-only animated share image (T-095).
+    // Alt texts of the two English-only share images: the animated GIF and its still fallback.
     og: {
-      alt: 'Jakub Łobos: an animated card that turns from “Websites with personality.” into “Open to work!”',
+      animatedAlt:
+        'Jakub Łobos: an animated card over a planet’s horizon at dawn. “Engineering centered around the user” and “Hire someone who can shape it” give way to “Your idea needs shaping.” A glowing shape then turns into a button, a switch, a cursor and a chat bubble before the title returns.',
+      staticAlt:
+        'Jakub Łobos: “Engineering centered around the user” arched over a planet’s horizon at dawn, with “Hire someone who can shape it” below',
     },
     home: {
       title: 'Jakub Łobos — Software Engineer Portfolio',
@@ -23,7 +26,10 @@ export const seo = defineMessages({
   },
   pl: {
     og: {
-      alt: 'Jakub Łobos: animowana karta, która zmienia hasło „Websites with personality.” na „Open to work!”',
+      animatedAlt:
+        'Jakub Łobos: animowana karta nad horyzontem planety o świcie. Hasła „Engineering centered around the user” i „Hire someone who can shape it” ustępują miejsca hasłu „Your idea needs shaping.” Świecący kształt zmienia się potem w przycisk, przełącznik, kursor i dymek czatu, a na koniec wraca tytuł.',
+      staticAlt:
+        'Jakub Łobos: napis „Engineering centered around the user” wygięty w łuk nad horyzontem planety o świcie, a pod nim „Hire someone who can shape it”',
     },
     home: {
       title: 'Jakub Łobos — portfolio Software Engineera',
