@@ -47,23 +47,21 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
           d="M 500 1648 A 818 818 0 1 1 500 12 A 818 818 0 1 1 500 1648"
         ></path>
       </defs>
-      <g class="arc-turn">
-        <text class="arc-one" text-anchor="middle">
-          <textPath href="#hero-arc-inner" startOffset="50%">
-            {t.title}
-          </textPath>
-        </text>
-        <text class="arc-two" text-anchor="middle">
-          <textPath href="#hero-arc-outer" startOffset="50%">
-            {t.arc.first}
-          </textPath>
-        </text>
-        <text class="arc-two" text-anchor="middle">
-          <textPath href="#hero-arc-inner" startOffset="50%">
-            {t.arc.second}
-          </textPath>
-        </text>
-      </g>
+      <text class="arc-one" text-anchor="middle">
+        <textPath href="#hero-arc-inner" startOffset="50%">
+          {t.title}
+        </textPath>
+      </text>
+      <text class="arc-two" text-anchor="middle">
+        <textPath href="#hero-arc-outer" startOffset="50%">
+          {t.arc.first}
+        </textPath>
+      </text>
+      <text class="arc-two" text-anchor="middle">
+        <textPath href="#hero-arc-inner" startOffset="50%">
+          {t.arc.second}
+        </textPath>
+      </text>
     </svg>
   </div>
 
@@ -202,12 +200,6 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     letter-spacing: 0.2px;
   }
 
-  /* The arc circle's centre. */
-  .arc-turn {
-    transform-box: view-box;
-    transform-origin: 500px 830px;
-  }
-
   /* Forced colours leave SVG fills alone, so the title would keep its theme ink. */
   @media (forced-colors: active) {
     .arc {
@@ -342,12 +334,11 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     }
   }
 
-  /* Scrolling away: the title sinks, shrinks and fades while its words slide along the arc, and the
-     sky sinks a little slower (the prototype's parallax). Scroll-driven, so no script runs. */
+  /* Scrolling away: the title sinks, shrinks and fades, and the sky sinks a little slower (the
+     prototype's parallax). Scroll-driven, so no script runs. */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll()) {
       .stage,
-      .arc-turn,
       .sky {
         /* Longhands only: the minifier folds a shorthand plus the timeline into one shorthand,
            which browsers reject. */
@@ -360,10 +351,6 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 
       .stage {
         animation-name: hero-title-away;
-      }
-
-      .arc-turn {
-        animation-name: hero-arc-slide;
       }
 
       .sky {
@@ -381,13 +368,6 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     to {
       opacity: 0;
       transform: translate3d(0, 30vh, 0) scale(0.94);
-    }
-  }
-
-  /* The prototype moves the text 24% along the arc's circle: 86.4 degrees. */
-  @keyframes hero-arc-slide {
-    to {
-      transform: rotate(86.4deg);
     }
   }
 
