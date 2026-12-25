@@ -217,7 +217,7 @@ const chapters: readonly ExperienceChapter[] = [
           pl: {
             title: 'Czat wsparcia na żywo',
             description:
-              'Własny czat na WebSocketach, który łączy osoby szukające pomocy, wolontariuszy i administratorów.',
+              'Dedykowany czat na WebSocketach, który łączy osoby szukające pomocy, wolontariuszy i administratorów.',
             tags: ['WebSocket', 'React'],
           },
         },
@@ -244,15 +244,15 @@ const chapters: readonly ExperienceChapter[] = [
         shape: 'pair',
         copy: {
           en: {
-            title: 'Conversation dashboard',
+            title: 'Conversation management',
             description:
-              'Pairs each person seeking help with a volunteer and keeps every ongoing conversation in one calm place.',
+              'Pairs people seeking help with volunteers and gives admins an intuitive way to manage chats. Admins can moderate conversations, review reports and much more.',
             tags: ['React', 'TypeScript'],
           },
           pl: {
-            title: 'Panel rozmów',
+            title: 'Zarządzanie rozmowami',
             description:
-              'Łączy każdą osobę szukającą pomocy z wolontariuszem i trzyma wszystkie trwające rozmowy w jednym spokojnym miejscu.',
+              'Łączy osoby szukające pomocy z wolontariuszami i pozwala zarządzać czatami administratorom w intuicyjny sposób. Administrator ma możliwość moderacji rozmów, przeglądania zgłoszeń i wiele innych funkcji.',
             tags: ['React', 'TypeScript'],
           },
         },
