@@ -1,32 +1,58 @@
 ---
-// The prototype's grain overlay. Its SVG noise renders as a flat grey in Chromium, so the look is a
-// flat overlay: one colour, no image and no filter.
+// back: the prototype's overlay, whose SVG noise renders as a flat grey in Chromium: one colour that
+// lifts the sky. front: real film grain for phones and tablets, a pre-rendered tile (tools/decor).
 interface Props {
+  layer?: 'back' | 'front';
   class?: string;
 }
 
-const { class: className } = Astro.props;
+const { layer = 'back', class: className } = Astro.props;
 ---
 
-<div class:list={['grain', className]} aria-hidden="true"></div>
+<div class:list={['grain', `grain-${layer}`, className]} aria-hidden="true"></div>
 
 <style>
   .grain {
     position: absolute;
     inset: 0;
     pointer-events: none;
+  }
+
+  .grain-back {
     background: var(--grain-tone);
     opacity: 0.4;
     mix-blend-mode: overlay;
   }
 
-  :global(:root[data-theme='dark']) .grain {
+  .grain-front {
+    display: none;
+    opacity: 0.24;
+    mask-image: linear-gradient(black 65%, transparent 90%);
+  }
+
+  /* No blend mode: it would re-blend the turning planet and the drifting fog on every frame. */
+  @media (width < 760px), (pointer: coarse) {
+    .grain-front {
+      display: block;
+      background: url('../../assets/decor/grain.webp') 0 0 / var(--grain-size);
+    }
+  }
+
+  :global(:root[data-theme='dark']) .grain-back {
     opacity: 0.35;
   }
 
+  :global(:root[data-theme='dark']) .grain-front {
+    opacity: 0.18;
+  }
+
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .grain {
+    :global(:root:not([data-theme='light'])) .grain-back {
       opacity: 0.35;
+    }
+
+    :global(:root:not([data-theme='light'])) .grain-front {
+      opacity: 0.18;
     }
   }
 

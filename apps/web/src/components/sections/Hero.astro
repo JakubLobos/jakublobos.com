@@ -34,6 +34,7 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 
   <div class="stage">
     <Planet placement="hero" />
+    <Grain layer="front" />
     <p class="visually-hidden">{t.title}</p>
     {/* The arc is the visible tagline; the paragraph above carries it for assistive tech. */}
     <svg class="arc" data-locale={locale} viewBox="0 50 1000 520" aria-hidden="true">
@@ -107,12 +108,13 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 <style>
   .hero {
     --stage-w: var(--hero-stage-w);
+    --pad-top: var(--hero-pad-top);
 
     position: relative;
     display: flex;
     flex-direction: column;
     min-height: calc(100svh - var(--hero-chrome-h));
-    padding: var(--hero-pad-top) 0 var(--space-32);
+    padding: var(--pad-top) 0 var(--space-32);
     color: var(--ink-primary);
   }
 
@@ -171,6 +173,14 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     z-index: 0;
     width: var(--stage-w);
     margin-left: calc(50% - var(--stage-w) / 2);
+  }
+
+  /* Over the sky and the planet but under the title, from the top of the sky. A little wider than
+     the screen, so rounding never bares an edge. */
+  .stage :global(.grain-front) {
+    inset: calc(-1 * (var(--pad-top) + var(--hero-sky-above))) auto auto calc(50% - 51vw);
+    width: 102vw;
+    height: 100svh;
   }
 
   .arc {
@@ -310,9 +320,9 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
   @media (width < 760px) {
     .hero {
       --stage-w: var(--hero-stage-w-mobile);
+      --pad-top: var(--hero-pad-top-mobile);
 
       min-height: calc(100svh - var(--hero-chrome-h-mobile));
-      padding-top: var(--hero-pad-top-mobile);
     }
 
     .arc-one {
@@ -321,6 +331,14 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 
     .arc-two {
       display: inline;
+    }
+  }
+
+  /* The Polish cookie text is a line longer, so on short phones the title makes room for the
+     banner while it is open. The planet stays: the caption is readable where it fades. */
+  @media (width < 760px) and (height < 720px) {
+    :global(body:has(cookie-banner [role='region']:not([hidden]))) .arc[data-locale='pl'] {
+      translate: 0 var(--space-12);
     }
   }
 
@@ -337,6 +355,10 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
   /* Scrolling away: the title sinks, shrinks and fades, and the sky sinks a little slower (the
      prototype's parallax). Scroll-driven, so no script runs. */
   @media (prefers-reduced-motion: no-preference) {
+    .arc {
+      transition: translate var(--duration-surface) var(--ease-glide);
+    }
+
     @supports (animation-timeline: scroll()) {
       .stage,
       .sky {
