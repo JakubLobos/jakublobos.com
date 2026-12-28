@@ -2,5 +2,5 @@
 
 ## Claude Code specifics
 
-- Subagents: `task-implementer` (Opus, medium effort) implements one task in its own worktree and opens a PR; the orchestrator (Opus, xhigh effort) writes the briefs, reviews on GitHub, merges into the integration branch and keeps `CHANGELOG.md`. Dispatch implementers with `isolation: "worktree"`.
+- Subagents: `task-implementer` (Opus, medium effort) implements one task in its own worktree and opens a PR; the orchestrator (Opus, xhigh effort) writes the briefs, reviews on GitHub, merges into `main` and keeps `CHANGELOG.md`. Dispatch implementers with `isolation: "worktree"`.
 - UI icons are inline SVG components in `components/ui/` (`aria-hidden`, `currentColor`), never emoji or emoji-style glyphs.
