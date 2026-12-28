@@ -339,7 +339,6 @@
   --type-section: clamp(2.75rem, 5.6vw, 4.75rem); /* section headings */
   --type-chapter: clamp(2.875rem, 5.2vw, 4.25rem); /* experience chapters */
   --type-menu: clamp(2.375rem, 11vw, 3.25rem); /* mobile menu links */
-  --type-prompt: clamp(1.875rem, 3.4vw, 2.875rem); /* guestbook prompt */
   --type-feature: clamp(1.875rem, 3vw, 2.375rem); /* feature titles */
   --type-aside-lg: clamp(1.5rem, 2.4vw, 2.125rem); /* serif italic sub-lines */
   --type-aside: clamp(1.25rem, 2vw, 1.625rem);

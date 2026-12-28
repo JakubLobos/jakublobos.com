@@ -76,9 +76,9 @@ The pastels are fills only. Text in a paint colour uses the `-text` variant, whi
 | JetBrains Mono 400                      | `--font-mono`    | `.mono-label`: eyebrows, captions, counters              |
 
 - The Astro Fonts API (`astro.config.ts`) self-hosts every family with `latin` + `latin-ext` subsets. Preloaded: Instrument Serif 400 and Poppins 500.
-- Sizes are rem, and fluid sizes run from 390 to 1440 px wide: `--type-display-xl` (contact), `--type-quote*` (guestbook quote, three steps by length), `--type-display` (intro), `--type-section`, `--type-chapter`, `--type-menu`, `--type-prompt`, `--type-feature`, `--type-aside*`, then fixed `--type-lead` … `--type-micro`.
+- Sizes are rem, and fluid sizes run from 390 to 1440 px wide: `--type-display-xl` (contact), `--type-quote*` (guestbook quote, three steps by length), `--type-display` (intro), `--type-section`, `--type-chapter`, `--type-menu`, `--type-feature`, `--type-aside*`, then fixed `--type-lead` … `--type-micro`.
 - Mono labels are upper-cased in the messages, not with `text-transform`, so Polish keeps its exact letters.
-- `components/ui/SectionHeading.astro` is the one section heading: eyebrow, title, `lead` (sans) or `aside` (italic serif), sizes `section | prompt | display`.
+- `components/ui/SectionHeading.astro` is the one section heading: eyebrow, title, `lead` (sans) or `aside` (italic serif), sizes `section | display`.
 
 ## 5. Glass surfaces
 

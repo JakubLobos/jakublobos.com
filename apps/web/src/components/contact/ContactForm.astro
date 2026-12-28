@@ -147,6 +147,25 @@ const m = contactMessages(locale).form;
     margin-inline-start: auto;
   }
 
+  /* Phones centre the button and the notice, with the guestbook form's spacing. */
+  @media (width < 640px) {
+    .row {
+      justify-content: center;
+      padding-top: var(--space-16);
+    }
+
+    .actions {
+      justify-content: center;
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .notice {
+      margin-top: var(--space-12);
+      text-align: center;
+    }
+  }
+
   /* The button's faces: the script shows one at a time. */
   .state {
     display: inline-flex;

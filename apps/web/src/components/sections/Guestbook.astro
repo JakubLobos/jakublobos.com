@@ -18,13 +18,7 @@ const figureId = 'guestbook-figure';
 <section id="guestbook" class="guestbook" aria-labelledby="guestbook-heading">
   <Clouds />
   <div class="inner">
-    <SectionHeading
-      title={m.title}
-      id="guestbook-heading"
-      size="prompt"
-      align="center"
-      titleMaxWidth={640}
-    />
+    <SectionHeading title={m.title} id="guestbook-heading" align="center" />
     <GuestbookQuote locale={locale} id={figureId} />
     <GuestbookForm locale={locale} {figureId} />
   </div>
