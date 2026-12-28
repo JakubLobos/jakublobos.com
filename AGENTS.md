@@ -1,8 +1,6 @@
 # AGENTS.md: rules for every coding agent in this repository
 
-This repo is built by AI coding agents. Each agent implements one task from an orchestrator brief and opens a pull request; the orchestrator reviews it on GitHub and merges it. Read this file completely before any work.
-
-> **Redesign in progress.** The site is being rebuilt to the new "Skeuo" design on the `redesign` branch. Until that branch merges into `main`, every task branch starts from `origin/redesign` and every PR targets `redesign`. `CHANGELOG.md` lists what has landed and the decisions behind it. Where an older doc disagrees with this file, this file wins.
+This repo is built by AI coding agents. Each agent implements one task from an orchestrator brief and opens a pull request; the orchestrator reviews it on GitHub and merges it. Read this file completely before any work. Where an older doc disagrees with this file, this file wins.
 
 ## Where things are
 
@@ -16,7 +14,7 @@ This repo is built by AI coding agents. Each agent implements one task from an o
 | Security and testing rules | `docs/security.md`, `docs/testing.md`                                                             |
 | Why decisions were made    | `docs/decisions/` (ADRs), `docs/decisions/open-questions.md`, and the decisions in `CHANGELOG.md` |
 
-`tasks/` holds the task history of the previous design. Don't add to `tasks/`.
+`tasks/` holds old task history. Don't add to it.
 
 ## Stack (pinned; don't change without an ADR)
 
@@ -38,14 +36,14 @@ pnpm test:e2e                    # Playwright + axe against the built site; E2E_
 
 ## How a task flows
 
-1. **Worktree.** Work only in your own git worktree, on the branch `task/<number>-<name>` created from the current `origin/redesign` (`git fetch origin && git checkout -b task/T03-ui-base origin/redesign`). Never touch the main working directory or another agent's worktree. Install dependencies in your worktree.
+1. **Worktree.** Work only in your own git worktree, on the branch `task/<number>-<name>` created from the current `origin/main` (`git fetch origin && git checkout -b task/T03-ui-base origin/main`). Never touch the main working directory or another agent's worktree. Install dependencies in your worktree.
 2. **Baseline.** Run `pnpm verify` before changing anything. If it is red, stop and report it.
 3. **Build it.** Stay inside the brief's scope and files. Test while you go.
-4. **Check it.** `pnpm verify` and the e2e specs the brief names must pass. For UI, compare your page with the prototype yourself at 390 and 1440 px wide, in both themes and both languages.
-5. **Pull request.** Stage explicit paths (never `git add -A`: unrelated tools drop folders in the repo root), push, and open a PR to `redesign` with `gh` (`C:\Program Files\GitHub CLI\gh.exe` if it is not on PATH). The description covers the scope, what you checked (summaries of real command output), and how to verify it (pages, viewports, states, steps). Don't commit screenshots. Don't edit `CHANGELOG.md`: the orchestrator keeps it.
+4. **Check it.** `pnpm verify` and the e2e specs the brief names must pass. For UI, compare your page with `docs/design-system.md` and its screenshots yourself at 390 and 1440 px wide, in both themes and both languages.
+5. **Pull request.** Stage explicit paths (never `git add -A`: unrelated tools drop folders in the repo root), push, and open a PR to `main` with `gh` (`C:\Program Files\GitHub CLI\gh.exe` if it is not on PATH). The description covers the scope, what you checked (summaries of real command output), and how to verify it (pages, viewports, states, steps). Don't commit screenshots. Don't edit `CHANGELOG.md`: the orchestrator keeps it.
 6. **Review rounds.** The orchestrator reviews on GitHub: comments on lines plus one summary whose first line is the verdict. In a fix round, read every open thread, fix, push, and reply in each thread: what you changed, with the commit hash, or why you disagree. Never resolve threads yourself.
 7. **Signatures.** Everyone writes from the same GitHub account, so every comment starts with a signature: `[coding-agent T03]` (your task number) for you, `[orchestrator]` for the orchestrator.
-8. **Never merge** and never rewrite pushed history. To pick up newer `redesign` work, merge `origin/redesign` into your branch.
+8. **Never merge** and never rewrite pushed history. To pick up newer `main` work, merge `origin/main` into your branch.
 
 ## Non-negotiable rules
 
@@ -55,7 +53,7 @@ pnpm test:e2e                    # Playwright + axe against the built site; E2E_
 4. **Server TypeScript runs with Node type stripping.** Erasable syntax only: no `enum`, `namespace`, or constructor parameter properties. Relative imports end in `.ts`. Use `import type` for types.
 5. **Security.** No `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`set:html`/`eval` (one approved exception: JSON-LD in `components/seo/Seo.astro`, `docs/security.md` §3). Untrusted text goes in via `textContent`. Prepared SQL statements only. Never log message bodies, emails, names, IPs, or secrets. **Never put the owner's real phone number anywhere in the repo, a PR or a comment** (code, content, fixtures, docs, screenshots); it exists only in the API env (`CONTACT_PHONE`, ADR-0015) and is shown only after the Turnstile check. Use `+48000000000` in fixtures. Secrets never go in `PUBLIC_*` vars or client code.
 6. **CSP compatibility.** No `style="…"` attributes, no `define:vars`, no inline event handlers. Dynamic styling via `element.style.setProperty('--var', …)` or `data-*` attributes.
-7. **Design.** Match the prototype's look, but never copy its code, structure or styles: it is a mock with weak code, and the current app's behaviour, states and data flow stay. If the prototype lacks a state the app has (loading, empty, error, disabled), keep the state and design it in the same style. Tokens only (`styles/tokens.css`): no hard-coded colours, spacing, type sizes, radii, shadows or durations; every colour must work in the light and the dark theme. **Never nest cards**: no card, panel or framed element inside another. Reuse the existing components and helpers before writing new ones.
+7. **Design.** Match the look in `docs/design-system.md` and its screenshots, and keep the app's behaviour, states and data flow. If they don't show a state (loading, empty, error, disabled), design it in the same style. Tokens only (`styles/tokens.css`): no hard-coded colours, spacing, type sizes, radii, shadows or durations; every colour must work in the light and the dark theme. **Never nest cards**: no card, panel or framed element inside another. Reuse the existing components and helpers before writing new ones.
 8. **Animation and performance.** Motion code lives in its own modules (`scripts/` for the DOM, `lib/` for the maths), never inside form or data scripts. Use the shared frame loop: it stops when nothing moves, nothing is visible, or the tab is hidden. Animate `transform` and `opacity`; no layout reads inside a frame loop; no per-pixel work in JavaScript (drawing that heavy belongs in WebGL); static decoration is a pre-rendered image, not a live filter. Every animation has a reduced-motion version and a version without WebGL or JavaScript. The bar for every animated section: with the CPU throttled 4×, an average of at least 60 fps and 95 % of frames under 20 ms. Text and controls render before any decoration loads.
 9. **i18n.** No hard-coded UI strings. Add EN **and** PL to the area's message module or content file.
 10. **Accessibility.** Semantic HTML, keyboard support, visible focus, reduced-motion and forced-colors support, AA contrast in both themes, axe clean.
