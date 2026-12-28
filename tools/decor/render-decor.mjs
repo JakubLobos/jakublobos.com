@@ -1,11 +1,12 @@
-// Pre-renders the sky decoration (fog, guestbook clouds, night planet) into WebP files,
+// Pre-renders the sky decoration (fog, guestbook clouds, night planet, grain) into WebP files,
 // so the site never runs an SVG turbulence filter or a CSS filter at runtime (T05).
 // Run manually: `node tools/decor/render-decor.mjs`. The outputs are committed; astro:assets
 // re-encodes them to AVIF/WebP at build. The art parameters are the prototype's.
-/* global document, Image -- rasterise() runs part of its code in the page */
+/* global document, Image, ImageData -- rasterise() and encodeTile() run part of their code in the page */
 import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createRng } from '../../apps/web/src/lib/motion/rng.ts';
 
 const OUT = fileURLToPath(new URL('../../apps/web/src/assets/decor/', import.meta.url));
 
@@ -176,6 +177,34 @@ function cloudSvg({ seed, circles }) {
   </svg>`;
 }
 
+// The hero's film grain (Grain.astro). Black and white specks with the noise in their alpha, so the
+// overlay needs no blend mode. Few alpha levels keep the lossless file small.
+const GRAIN = { size: 192, seed: 7, levels: 8, clip: 2.5, soften: 0.22 };
+
+function grainPixels({ size, seed, levels, clip, soften }) {
+  const rng = createRng(seed);
+  const white = Array.from(
+    { length: size * size },
+    () => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng()),
+  );
+  // A small wrapped blur rounds the specks and keeps the tile seamless.
+  const at = (x, y) => white[((y + size) % size) * size + ((x + size) % size)];
+  const kernel = [soften, 1, soften];
+  const soft = white.map((_, i) => {
+    let sum = 0;
+    for (const [dy, ky] of kernel.entries())
+      for (const [dx, kx] of kernel.entries())
+        sum += kx * ky * at((i % size) + dx - 1, Math.floor(i / size) + dy - 1);
+    return sum;
+  });
+  const deviation = Math.sqrt(soft.reduce((sum, v) => sum + v * v, 0) / soft.length);
+  return soft.flatMap((v) => {
+    const tone = v > 0 ? 255 : 0;
+    const strength = Math.min(1, Math.abs(v) / deviation / clip);
+    return [tone, tone, tone, Math.round((Math.round(strength * levels) / levels) * 255)];
+  });
+}
+
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
@@ -211,6 +240,21 @@ async function rasterise(src, { filter = 'none', fadeTop = 0, quality = 0.9 } = 
   return Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
 }
 
+/** Encodes raw RGBA pixels of a square tile; quality 1 is lossless WebP in Chromium. */
+async function encodeTile(pixels, size) {
+  const dataUrl = await page.evaluate(
+    ({ pixels, size }) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const image = new ImageData(new Uint8ClampedArray(pixels), size, size);
+      canvas.getContext('2d').putImageData(image, 0, 0);
+      return canvas.toDataURL('image/webp', 1);
+    },
+    { pixels, size },
+  );
+  return Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
+}
+
 const svgUrl = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 
 function save(name, bytes) {
@@ -235,6 +279,8 @@ for (const [device, { width, sky, front, scale }] of Object.entries(FOG_SIZES)) 
 for (const [i, cloud] of CLOUDS.entries()) {
   save(`cloud-${i}.webp`, await rasterise(svgUrl(cloudSvg(cloud))));
 }
+
+save('grain.webp', await encodeTile(grainPixels(GRAIN), GRAIN.size));
 
 const planet = readFileSync(`${OUT}planet.webp`).toString('base64');
 save(

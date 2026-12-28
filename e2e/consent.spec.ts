@@ -124,6 +124,28 @@ test.describe('@consent consent: before a choice', () => {
   });
 });
 
+test.describe('@consent consent: the banner leaves the hero buttons free', () => {
+  // One viewport for each place the banner takes below desktop width.
+  const viewports = {
+    phone: { width: 390, height: 664 },
+    'phone on its side': { width: 844, height: 390 },
+    tablet: { width: 820, height: 1180 },
+  };
+  for (const [device, viewport] of Object.entries(viewports)) {
+    test(`${device}: "Reach me out" works while the banner is open`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await gotoLocale(page, 'en');
+      const banner = await bannerShown(page);
+      // A raw click: locator.click() would first scroll the button out from under the banner.
+      const box = await page.getByRole('link', { name: 'Reach me out' }).boundingBox();
+      if (!box) throw new Error('the hero button is not rendered');
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page).toHaveURL(/#contact$/);
+      await expect(banner).toBeVisible();
+    });
+  }
+});
+
 test.describe('@consent consent: "Only essential"', () => {
   test('counts cookielessly: no Google, no stored identifiers', async ({ page }) => {
     const traffic = watchTraffic(page);

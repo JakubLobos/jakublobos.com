@@ -231,6 +231,8 @@
   /* The prototype's grain: its SVG noise tile renders as this flat grey in Chromium (measured),
      so the visible grain is none; only the overlay's slight lift of the sky remains. */
   --grain-tone: rgb(189 189 189);
+  /* The film grain tile (192px): about two device pixels a speck on a phone. */
+  --grain-size: 128px;
 
   /* Section backgrounds, top to bottom. The dark stars are a separate layer (Stars.astro). */
   --gradient-sky: linear-gradient(
