@@ -126,6 +126,7 @@ test.describe('@nav mobile menu', () => {
 
   test('the cookie banner hides while the menu is open', async ({ page }) => {
     const banner = page.getByRole('region', { name: 'Cookie consent' });
+    await page.getByRole('button', { name: 'Cookie settings' }).click();
     await expect(banner).toBeVisible();
     await trigger(page).click();
     await expect(banner).toBeHidden();

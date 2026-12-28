@@ -4,13 +4,16 @@ import { consentStore } from './consent-store.ts';
 // Matches the design's delay; the banner never appears on first paint.
 const SHOW_DELAY_MS = 900;
 
+// The owner paused the banner on phones for now: there it opens only from "Cookie settings".
+const PHONE = '(width < 760px), (width < 1180px) and (height < 600px)';
+
 function isChoice(value: string | undefined): value is ConsentChoice {
   return value === 'all' || value === 'essential';
 }
 
 /**
- * The consent banner. It appears on its own while no choice is stored, without taking focus
- * (keyboard users reach it by tabbing; it sits last in the DOM). It reopens from the footer's
+ * The consent banner. While no choice is stored it appears on its own (not on phones), without
+ * taking focus (keyboard users reach it by tabbing; it sits last in the DOM). It reopens from the footer's
  * `[data-cookie-settings]` button, and that user-initiated open does move focus onto the banner.
  * After a choice, focus that was inside the banner returns to the footer button.
  */
@@ -27,6 +30,10 @@ class CookieBannerElement extends HTMLElement {
     const show = () => {
       clearTimeout(this.#timer);
       banner.hidden = false;
+    };
+
+    const showUnasked = () => {
+      if (!matchMedia(PHONE).matches) show();
     };
 
     const hide = () => {
@@ -61,13 +68,13 @@ class CookieBannerElement extends HTMLElement {
 
     // Another tab decided, or cleared the choice.
     const unsubscribe = consentStore.subscribe((state) => {
-      if (state === 'unknown') show();
+      if (state === 'unknown') showUnasked();
       else hide();
     });
     signal.addEventListener('abort', unsubscribe);
 
     if (consentStore.get() === 'unknown') {
-      this.#timer = window.setTimeout(show, SHOW_DELAY_MS);
+      this.#timer = window.setTimeout(showUnasked, SHOW_DELAY_MS);
     }
   }
 

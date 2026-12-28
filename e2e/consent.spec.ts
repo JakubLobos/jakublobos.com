@@ -49,8 +49,15 @@ function posthogPayloads(requests: Request[]): string {
     .join('\n');
 }
 
+const consentBanner = (page: Page) =>
+  page.getByRole('region', { name: /cookie consent|zgoda na pliki cookie/i });
+
+/** On phones the banner doesn't open by itself, so this opens it from the footer. */
 async function bannerShown(page: Page) {
-  const banner = page.getByRole('region', { name: /cookie consent|zgoda na pliki cookie/i });
+  const banner = consentBanner(page);
+  if ((page.viewportSize()?.width ?? 0) < 760) {
+    await page.locator('[data-cookie-settings]').click();
+  }
   await expect(banner).toBeVisible();
   return banner;
 }
@@ -84,7 +91,27 @@ async function settleAnalyticsStartup(page: Page): Promise<void> {
 }
 
 test.describe('@consent consent: before a choice', () => {
-  test('shows the banner without taking focus and sends nothing to analytics', async ({ page }) => {
+  test('on a phone the banner stays closed and nothing goes to analytics', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'wider screens show the banner');
+    await page.clock.install();
+    const traffic = watchTraffic(page);
+    await gotoLocale(page, 'en');
+    await settleAnalyticsStartup(page);
+    await page.clock.fastForward(5000);
+    await expect(consentBanner(page)).toBeHidden();
+    expect(traffic.google).toEqual([]);
+    expect(traffic.posthog).toEqual([]);
+    expect(await analyticsStorage(page)).toEqual([]);
+  });
+
+  test('shows the banner without taking focus and sends nothing to analytics', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'phones do not show the banner by themselves');
     const traffic = watchTraffic(page);
     await gotoLocale(page, 'en');
     const banner = await bannerShown(page);
@@ -125,25 +152,17 @@ test.describe('@consent consent: before a choice', () => {
 });
 
 test.describe('@consent consent: the banner leaves the hero buttons free', () => {
-  // One viewport for each place the banner takes below desktop width.
-  const viewports = {
-    phone: { width: 390, height: 664 },
-    'phone on its side': { width: 844, height: 390 },
-    tablet: { width: 820, height: 1180 },
-  };
-  for (const [device, viewport] of Object.entries(viewports)) {
-    test(`${device}: "Reach me out" works while the banner is open`, async ({ page }) => {
-      await page.setViewportSize(viewport);
-      await gotoLocale(page, 'en');
-      const banner = await bannerShown(page);
-      // A raw click: locator.click() would first scroll the button out from under the banner.
-      const box = await page.getByRole('link', { name: 'Reach me out' }).boundingBox();
-      if (!box) throw new Error('the hero button is not rendered');
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      await expect(page).toHaveURL(/#contact$/);
-      await expect(banner).toBeVisible();
-    });
-  }
+  test('tablet: "Reach me out" works while the banner is open', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await gotoLocale(page, 'en');
+    const banner = await bannerShown(page);
+    // A raw click: locator.click() would first scroll the button out from under the banner.
+    const box = await page.getByRole('link', { name: 'Reach me out' }).boundingBox();
+    if (!box) throw new Error('the hero button is not rendered');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(banner).toBeVisible();
+  });
 });
 
 test.describe('@consent consent: "Only essential"', () => {
