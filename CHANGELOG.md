@@ -1,8 +1,10 @@
 # Changelog
 
-The redesign to the "Skeuo" look lands on the `redesign` branch, one pull request per task. The orchestrator updates this file after every merge into `redesign`: what changed, the PR, what was removed, and the decisions and deviations from the prototype.
+The orchestrator updates this file after every task merged into `main`: what changed, the PR, what was removed, and the decisions.
 
-## Unreleased: redesign
+## "Skeuo" redesign (merged into `main` on 2026-12-22, #67)
+
+"The prototype" below is the design mock the redesign was built from; it is not in the repo.
 
 ### Decisions (owner, 2026-12-21)
 
@@ -47,7 +49,7 @@ The bar for every animated section, with the CPU throttled 4×: an average of at
 
 **Process**
 
-Implementers are Opus agents at medium effort, each in its own worktree. They open one PR per task to `redesign`; the orchestrator reviews and merges. The PR from `redesign` to `main` is left for the owner to merge.
+Implementers were Opus agents at medium effort, each in its own worktree. They opened one PR per task to the `redesign` branch; the orchestrator reviewed and merged. `redesign` was merged into `main` in #67.
 
 ### Baseline before the redesign (`main` at 912b7fb)
 
@@ -61,7 +63,7 @@ Checked on 2026-12-21 before any change:
   - Firefox job: 2 failed and 3 flaky (CORS console errors, font downloads, focus).
   - T01 fixes the stability job; Firefox is left for a separate fix.
 
-### Merged into `redesign`
+### Tasks
 
 #### T01b: Vite security fix (#50)
 
