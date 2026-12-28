@@ -11,8 +11,8 @@ interface Props {
   lead?: string;
   /** Italic serif line under the title (Skills). */
   aside?: string;
-  /** `section` the default, `prompt` the guestbook's smaller title, `display` the contact's. */
-  size?: 'section' | 'prompt' | 'display';
+  /** `section` the default, `display` the contact's. */
+  size?: 'section' | 'display';
   align?: 'start' | 'center';
   titleMaxWidth?: 520 | 640;
 }
@@ -64,11 +64,6 @@ const label = eyebrow && (index ? `${index} — ${eyebrow}` : eyebrow);
     letter-spacing: var(--tracking-snug);
     color: var(--ink-primary);
     text-wrap: balance;
-  }
-
-  .heading[data-size='prompt'] :global(.title) {
-    font-size: var(--type-prompt);
-    line-height: var(--leading-snug);
   }
 
   .heading[data-size='display'] :global(.title) {

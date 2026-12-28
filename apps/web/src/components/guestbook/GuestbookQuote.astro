@@ -217,8 +217,13 @@ const s = m.status;
   /* Phones stack the form right under the quote, as the prototype does: only the shown panel
      takes room, so the status pushes the form down instead of leaving a gap when idle. */
   @media (width < 760px) {
+    .figure {
+      gap: 0;
+    }
+
     .panel {
       display: none;
+      margin-top: var(--space-24);
     }
 
     .figure:global(:not([data-typing])[data-status='checking']) [data-panel='checking'],

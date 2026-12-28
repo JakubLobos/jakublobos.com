@@ -54,8 +54,12 @@ const m = guestbook(locale);
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Phones get the full touch target. */
+  /* Phones get the full touch target; without a gap all six still fit one row at 320. */
   @media (width < 640px) {
+    .paints {
+      gap: 0;
+    }
+
     .chip {
       width: var(--control-min-h);
       height: var(--control-min-h);
