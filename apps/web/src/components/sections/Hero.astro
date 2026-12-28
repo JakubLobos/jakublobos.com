@@ -29,12 +29,12 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     <Stars variant="sky" />
     <div class="glow"></div>
     <Grain />
+    <Grain layer="film" />
     <Fog layer="back" />
   </div>
 
   <div class="stage">
     <Planet placement="hero" />
-    <Grain layer="front" />
     <p class="visually-hidden">{t.title}</p>
     {/* The arc is the visible tagline; the paragraph above carries it for assistive tech. */}
     <svg class="arc" data-locale={locale} viewBox="0 50 1000 520" aria-hidden="true">
@@ -108,13 +108,12 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
 <style>
   .hero {
     --stage-w: var(--hero-stage-w);
-    --pad-top: var(--hero-pad-top);
 
     position: relative;
     display: flex;
     flex-direction: column;
     min-height: calc(100svh - var(--hero-chrome-h));
-    padding: var(--pad-top) 0 var(--space-32);
+    padding: var(--hero-pad-top) 0 var(--space-32);
     color: var(--ink-primary);
   }
 
@@ -173,14 +172,6 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
     z-index: 0;
     width: var(--stage-w);
     margin-left: calc(50% - var(--stage-w) / 2);
-  }
-
-  /* Over the sky and the planet but under the title, from the top of the sky. A little wider than
-     the screen, so rounding never bares an edge. */
-  .stage :global(.grain-front) {
-    inset: calc(-1 * (var(--pad-top) + var(--hero-sky-above))) auto auto calc(50% - 51vw);
-    width: 102vw;
-    height: 100svh;
   }
 
   .arc {
@@ -320,9 +311,9 @@ const siteKey = typeof configuredKey === 'string' ? configuredKey : '';
   @media (width < 760px) {
     .hero {
       --stage-w: var(--hero-stage-w-mobile);
-      --pad-top: var(--hero-pad-top-mobile);
 
       min-height: calc(100svh - var(--hero-chrome-h-mobile));
+      padding-top: var(--hero-pad-top-mobile);
     }
 
     .arc-one {

@@ -1,12 +1,12 @@
 ---
-// back: the prototype's overlay, whose SVG noise renders as a flat grey in Chromium: one colour that
-// lifts the sky. front: real film grain for phones and tablets, a pre-rendered tile (tools/decor).
+// tone: the prototype's overlay, whose SVG noise renders as a flat grey in Chromium: one colour that
+// lifts the sky. film: real film grain for phones and tablets, a pre-rendered tile (tools/decor).
 interface Props {
-  layer?: 'back' | 'front';
+  layer?: 'tone' | 'film';
   class?: string;
 }
 
-const { layer = 'back', class: className } = Astro.props;
+const { layer = 'tone', class: className } = Astro.props;
 ---
 
 <div class:list={['grain', `grain-${layer}`, className]} aria-hidden="true"></div>
@@ -18,41 +18,40 @@ const { layer = 'back', class: className } = Astro.props;
     pointer-events: none;
   }
 
-  .grain-back {
+  .grain-tone {
     background: var(--grain-tone);
     opacity: 0.4;
     mix-blend-mode: overlay;
   }
 
-  .grain-front {
+  .grain-film {
     display: none;
-    opacity: 0.24;
-    mask-image: linear-gradient(black 65%, transparent 90%);
+    opacity: 0.12;
   }
 
-  /* No blend mode: it would re-blend the turning planet and the drifting fog on every frame. */
+  /* No blend mode: it would re-blend with the drifting fog on every frame. */
   @media (width < 760px), (pointer: coarse) {
-    .grain-front {
+    .grain-film {
       display: block;
       background: url('../../assets/decor/grain.webp') 0 0 / var(--grain-size);
     }
   }
 
-  :global(:root[data-theme='dark']) .grain-back {
+  :global(:root[data-theme='dark']) .grain-tone {
     opacity: 0.35;
   }
 
-  :global(:root[data-theme='dark']) .grain-front {
-    opacity: 0.18;
+  :global(:root[data-theme='dark']) .grain-film {
+    opacity: 0.09;
   }
 
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .grain-back {
+    :global(:root:not([data-theme='light'])) .grain-tone {
       opacity: 0.35;
     }
 
-    :global(:root:not([data-theme='light'])) .grain-front {
-      opacity: 0.18;
+    :global(:root:not([data-theme='light'])) .grain-film {
+      opacity: 0.09;
     }
   }
 
