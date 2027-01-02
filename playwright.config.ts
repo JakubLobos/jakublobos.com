@@ -69,7 +69,15 @@ export default defineConfig({
       ? [
           {
             name: 'firefox',
-            use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } },
+            use: {
+              ...devices['Desktop Firefox'],
+              viewport: { width: 1440, height: 900 },
+              // Our COOP header moves the page to a new browsing context, where Playwright's
+              // Firefox loses the emulated colour scheme. Test browser only; the header still ships.
+              launchOptions: {
+                firefoxUserPrefs: { 'browser.tabs.remote.useCrossOriginOpenerPolicy': false },
+              },
+            },
           },
         ]
       : []),

@@ -3,6 +3,7 @@ import { defineMessages } from '../t.ts';
 // Section labels come from `common.sections`; the Menu label from `common.menu`.
 export const nav = defineMessages({
   en: {
+    home: 'Home',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     close: 'Close',
@@ -14,6 +15,7 @@ export const nav = defineMessages({
     languageName: { en: 'English', pl: 'Polski' },
   },
   pl: {
+    home: 'Strona główna',
     openMenu: 'Otwórz menu',
     closeMenu: 'Zamknij menu',
     close: 'Zamknij',

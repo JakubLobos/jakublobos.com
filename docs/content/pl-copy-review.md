@@ -13,7 +13,7 @@ date and the word "approved" once the owner has gone through every row (T-034, A
 > Strings the redesign introduced or changed are also listed, with notes, in the hand-written
 > [Polish redesign drafts](pl-redesign-drafts.md).
 
-Strings: 288 across 19 areas.
+Strings: 290 across 19 areas.
 
 ## Owner sign-off
 
@@ -50,6 +50,7 @@ Source: `apps/web/src/i18n/messages/nav.ts`
 
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
+| `home` | Home | Strona główna |   |
 | `openMenu` | Open menu | Otwórz menu |   |
 | `closeMenu` | Close menu | Zamknij menu |   |
 | `close` | Close | Zamknij |   |
@@ -117,7 +118,7 @@ Source: `apps/web/src/i18n/messages/experience.ts`
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
 | `title` | Where I work | Gdzie pracuję |   |
-| `lead` | The products I build, and the parts of them I’m proudest of. | Produkty, które tworzę, i ich części, z których jestem najbardziej dumny. |   |
+| `lead` | I’m Jakub Łobos, a software engineer in Kraków. Here are the products I build, and the parts of them I’m proudest of. | Jestem Jakub Łobos, programista z Krakowa. Oto produkty, które tworzę, i ich części, z których jestem najbardziej dumny. |   |
 | `link.webApp` | Web app code | Kod aplikacji webowej |   |
 | `link.uiLibrary` | UI library code | Kod biblioteki UI |   |
 
@@ -133,7 +134,7 @@ Source: `apps/web/src/i18n/messages/guestbook.ts`
 | `empty` | No marks yet. Be the first to leave one! | Nie ma jeszcze wpisów. Zostaw pierwszy! |   |
 | `loadError` | Couldn’t load the latest mark right now. | Nie udało się teraz wczytać najnowszego wpisu. |   |
 | `retry` | Try again | Spróbuj ponownie |   |
-| `form.tag` | NOTE | WPIS |   |
+| `form.label` | NOTE | WPIS |   |
 | `form.placeholder` | Leave your mark for the next visitor… | Zostaw ślad dla kolejnego gościa… |   |
 | `form.paintLegend` | Pick your paint | Wybierz kolor farby |   |
 | `form.submit` | Leave a mark | Zostaw ślad |   |
@@ -278,8 +279,9 @@ Source: `apps/web/src/i18n/messages/seo.ts`
 | Key | EN | PL | Owner correction |
 | --- | -- | -- | ---------------- |
 | `og.alt` | Jakub Łobos: an animated card over a planet’s horizon at dawn. “Engineering centered around the user” and “Hire someone who can shape it” give way to “Your idea needs shaping.” A glowing shape then turns into a button, a switch, a cursor and a chat bubble before the title returns. | Jakub Łobos: animowana karta nad horyzontem planety o świcie. Hasła „Engineering centered around the user” i „Hire someone who can shape it” ustępują miejsca hasłu „Your idea needs shaping.” Świecący kształt zmienia się potem w przycisk, przełącznik, kursor i dymek czatu, a na koniec wraca tytuł. |   |
-| `home.title` | Jakub Łobos — Software Engineer Portfolio | Jakub Łobos — portfolio Software Engineera |   |
-| `home.description` | Portfolio of Jakub Łobos, a software engineer building web apps with React and TypeScript and designing them in Figma. | Portfolio Jakuba Łobosa — Software Engineera, który tworzy aplikacje webowe w React i TypeScript i projektuje je w Figmie. |   |
+| `person.description` | Software engineer in Kraków, Poland, building web apps with React and TypeScript and designing them in Figma. | Programista i Software Engineer z Krakowa. Tworzy aplikacje webowe w React i TypeScript i projektuje je w Figmie. |   |
+| `home.title` | Jakub Łobos — Software Engineer in Kraków, Poland | Jakub Łobos — programista i Software Engineer z Krakowa |   |
+| `home.description` | Jakub Łobos builds web apps with React and TypeScript and designs them in Figma. See the experience and skills, or send a message. | Jakub Łobos tworzy aplikacje webowe w React i TypeScript i projektuje je w Figmie. Zobacz doświadczenie i umiejętności albo napisz wiadomość. |   |
 | `privacy.title` | Privacy policy — Jakub Łobos | Polityka prywatności — Jakub Łobos |   |
 | `privacy.description` | How jakublobos.com handles your data: the guestbook, the contact form, cookies and analytics. | Jak jakublobos.com przetwarza Twoje dane: księga gości, formularz kontaktowy, pliki cookie i analityka. |   |
 | `notFound.title` | Page not found — Jakub Łobos | Nie znaleziono strony — Jakub Łobos |   |

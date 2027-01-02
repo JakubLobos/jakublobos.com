@@ -1,6 +1,6 @@
 ---
-// Every status panel is rendered up front and stacked in one grid cell, so the tallest reserves
-// the space and an outcome arriving never moves the quote.
+// The review status lives in the gap between the quote and the form: it needs no row of its own, so
+// nothing is left empty while idle and nothing moves when an outcome arrives.
 import { SUBMISSION_REASONS } from '@portfolio/contracts';
 import type { Locale } from '../../i18n/locales.ts';
 import { guestbook } from '../../i18n/messages/guestbook.ts';
@@ -55,38 +55,44 @@ const s = m.status;
       <p class="note" data-say>
         {s.rejected.note}
       </p>
-      <p class="detail reasons">
-        {SUBMISSION_REASONS.map((reason) => (
-          <span class="reason" data-reason={reason} data-say>
-            {s.rejected.reasons[reason]}
-          </span>
-        ))}
-      </p>
-      <button type="button" class="action" data-action="retry">
-        {s.tryAgain}
-      </button>
+      <div class="outcome">
+        <p class="detail">
+          {SUBMISSION_REASONS.map((reason) => (
+            <span class="reason" data-reason={reason} data-say>
+              {s.rejected.reasons[reason]}
+            </span>
+          ))}
+        </p>
+        <button type="button" class="action" data-action="retry">
+          {s.tryAgain}
+        </button>
+      </div>
     </div>
     <div class="panel" data-panel="superseded">
       <p class="note" data-say>
         {s.superseded.note}
       </p>
-      <p class="detail" data-say>
-        {s.superseded.detail}
-      </p>
-      <button type="button" class="action" data-action="retry">
-        {s.tryAgain}
-      </button>
+      <div class="outcome">
+        <p class="detail" data-say>
+          {s.superseded.detail}
+        </p>
+        <button type="button" class="action" data-action="retry">
+          {s.tryAgain}
+        </button>
+      </div>
     </div>
     <div class="panel" data-panel="slow">
       <p class="note" data-say>
         {s.slow.note}
       </p>
-      <p class="detail" data-say>
-        {s.slow.detail}
-      </p>
-      <button type="button" class="action" data-action="recheck">
-        {s.checkAgain}
-      </button>
+      <div class="outcome">
+        <p class="detail" data-say>
+          {s.slow.detail}
+        </p>
+        <button type="button" class="action" data-action="recheck">
+          {s.checkAgain}
+        </button>
+      </div>
     </div>
     <!-- Screen readers hear each state change here; the panels above are not live. -->
     <p class="visually-hidden" role="status" aria-live="polite" data-status-live></p>
@@ -98,10 +104,9 @@ const s = m.status;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-24);
     width: 100%;
     max-width: var(--content-max);
-    margin: 0;
+    margin: var(--guestbook-gap) 0 0;
     text-align: center;
   }
 
@@ -184,11 +189,16 @@ const s = m.status;
     display: inline-block;
   }
 
+  /* The gap under the quote. The stacked panels fit in it; where a line wraps, the tallest one
+     stretches it up front. */
   .status {
     display: grid;
+    align-items: start;
     justify-items: center;
+    box-sizing: border-box;
     width: 100%;
-    max-width: var(--heading-max-wide);
+    min-height: var(--guestbook-gap);
+    padding-block: var(--space-12) var(--space-20);
   }
 
   .panel {
@@ -214,16 +224,11 @@ const s = m.status;
     transform: none;
   }
 
-  /* Phones stack the form right under the quote, as the prototype does: only the shown panel
-     takes room, so the status pushes the form down instead of leaving a gap when idle. */
+  /* On phones the copy wraps to several lines, which would reserve a hole: only the shown panel
+     takes room there, and what the gap can't hold pushes the form down. */
   @media (width < 760px) {
-    .figure {
-      gap: 0;
-    }
-
     .panel {
       display: none;
-      margin-top: var(--space-24);
     }
 
     .figure:global(:not([data-typing])[data-status='checking']) [data-panel='checking'],
@@ -262,29 +267,34 @@ const s = m.status;
     display: inline;
   }
 
-  /* All four reasons share one cell, so the longest reserves the line count. */
-  .reasons {
-    display: grid;
-  }
-
   .reason {
-    grid-area: 1 / 1;
-    visibility: hidden;
+    display: none;
   }
 
   .figure:global([data-reason='inappropriate']) [data-reason='inappropriate'],
   .figure:global([data-reason='off_topic']) [data-reason='off_topic'],
   .figure:global([data-reason='impersonation']) [data-reason='impersonation'],
   .figure:global([data-reason='personal_data']) [data-reason='personal_data'] {
-    visibility: inherit;
+    display: inline;
   }
 
+  .outcome {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-6) var(--space-16);
+  }
+
+  /* A full-size target that takes only its line of text in the row. */
   .action {
     min-height: var(--control-min-h);
+    margin: calc((1lh - var(--control-min-h)) / 2) calc(-1 * var(--space-12));
     padding: 0 var(--space-12);
     font: inherit;
     font-size: var(--type-small);
     font-weight: var(--weight-medium);
+    line-height: var(--leading-ui);
     color: var(--ink-primary);
     text-decoration: underline;
     text-underline-offset: var(--space-4);
