@@ -51,18 +51,19 @@
   --field-bottom-focus: light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.065));
   --surface-field-hover: linear-gradient(180deg, var(--field-top-hover), var(--field-bottom-hover));
   --surface-field-focus: linear-gradient(180deg, var(--field-top-focus), var(--field-bottom-focus));
-  /* Field light: a ring on the border and a soft glow just outside it, lit where the pointer is
-     (--mx/--my from scripts/motion/field-glow.ts, the centre without it). */
+  /* Field light: a ring on the border and a soft glow outside it, lit where the pointer is
+     (--mx/--my from scripts/motion/field-glow.ts, the centre without it). The blue of the drop
+     buttons; dark takes it brighter, so it still reads as light on the night glass. */
   --field-ring-w: 1.5px;
-  --field-glow-spread: 4px;
+  --field-glow-w: 4px; /* the lit band around the field, before the blur */
+  --field-glow-fade: 20px; /* room for the blur to fade out */
   --field-light-size: 240px 150px;
-  --field-light-core: light-dark(rgb(42 100 224 / 0.95), rgb(169 198 255 / 0.95));
-  --field-light-edge: light-dark(rgb(138 124 240 / 0.4), rgb(196 184 255 / 0.35));
-  --field-light-clear: light-dark(rgb(138 124 240 / 0), rgb(196 184 255 / 0));
-  --field-glow-core: light-dark(rgb(42 100 224 / 0.5), rgb(150 185 255 / 0.45));
-  --field-glow-edge: light-dark(rgb(138 124 240 / 0.18), rgb(196 184 255 / 0.15));
-  --field-glow-blur: blur(5px);
-  --field-glow-opacity: 0.9;
+  --field-light-core: light-dark(rgb(34 86 206), rgb(120 168 255));
+  --field-light-edge: light-dark(rgb(48 104 222 / 0.4), rgb(64 122 250 / 0.45));
+  --field-light-clear: light-dark(rgb(48 104 222 / 0), rgb(64 122 250 / 0));
+  --field-glow-core: light-dark(rgb(34 86 206 / 0.9), rgb(56 114 250));
+  --field-glow-edge: light-dark(rgb(48 104 222 / 0.3), rgb(56 114 250 / 0.4));
+  --field-glow-blur: blur(9px);
   /* Focus: a full light ring, blue through violet to white; its glow copy is blurred. */
   --field-ring-blue: light-dark(rgb(70 120 240), rgb(170 200 255));
   --field-ring-violet: light-dark(rgb(130 120 250 / 0.95), rgb(205 195 255 / 0.95));
