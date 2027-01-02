@@ -11,6 +11,7 @@ interface TurnstileOptions {
   appearance: 'interaction-only';
   language: string;
   callback: (token: string) => void;
+  'before-interactive-callback': () => void;
   'error-callback': () => void;
   'expired-callback': () => void;
   'timeout-callback': () => void;
@@ -69,7 +70,7 @@ function loadTurnstile(): Promise<Turnstile> {
 }
 
 export interface TokenRequest {
-  /** Where an interactive challenge, if Cloudflare asks for one, is shown. */
+  /** Where an interactive challenge, if Cloudflare asks for one, is shown (`data-interactive`). */
   readonly widget: HTMLElement;
   /** Empty (local development) switches to the fake flow. */
   readonly siteKey: string;
@@ -95,6 +96,7 @@ export async function obtainToken({
       clearTimeout(challenge.timer);
       if (challenge.id !== undefined) turnstile.remove(challenge.id);
       widget.replaceChildren();
+      delete widget.dataset.interactive;
       finish();
     };
     const fail = () => {
@@ -114,6 +116,9 @@ export async function obtainToken({
         settle(() => {
           resolve(token);
         });
+      },
+      'before-interactive-callback': () => {
+        widget.dataset.interactive = '';
       },
       'error-callback': fail,
       'expired-callback': fail,

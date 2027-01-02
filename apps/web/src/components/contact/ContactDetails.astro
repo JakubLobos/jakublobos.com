@@ -49,9 +49,11 @@ const social = [
         </span>
         <span class="value nojs">{m.phone.noScript}</span>
         <span class="result" data-result></span>
-        <span class="failed" data-failed aria-live="polite"></span>
         <span class="visually-hidden" data-announce aria-live="polite"></span>
-        <div class="widget" data-widget></div>
+        <div class="below">
+          <span class="failed" data-failed aria-live="polite"></span>
+          <div class="widget" data-widget></div>
+        </div>
       </phone-reveal>
     </dd>
   </div>
@@ -78,6 +80,8 @@ const social = [
   .details {
     /* A failed check's message under the phone item. */
     --contact-failed-max: 220px;
+    /* Fits the number, so "Show number", "Verifying…" and the number all take the same room. */
+    --contact-phone-w: 15ch;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -105,8 +109,12 @@ const social = [
   }
 
   dd {
+    display: flex;
+    justify-content: center;
     min-width: 0;
     margin: 0;
+    font-size: var(--type-small);
+    line-height: var(--leading-ui);
   }
 
   /* Links, the reveal button and the revealed number all read as one kind of value. */
@@ -144,6 +152,7 @@ const social = [
     display: flex;
     flex-direction: column;
     align-items: center;
+    min-width: var(--contact-phone-w);
   }
 
   /* Set by the script, which the unused-selector lint can't see (hence :global on the attribute). */
@@ -157,7 +166,6 @@ const social = [
     display: inline-flex;
     align-items: center;
     gap: var(--space-8);
-    font-size: var(--type-small);
   }
 
   .reveal-row:not(:has(.reveal)),
@@ -176,11 +184,18 @@ const social = [
     text-underline-offset: 0.2em;
   }
 
-  /* Hangs below the row on wide screens, so a failed check never reflows the other items. */
-  .failed {
+  /* Hangs below the row on wide screens, so neither a failed check nor a challenge reflows it. */
+  .below {
     position: absolute;
     top: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* A challenge is wider than the phone column. */
     width: max-content;
+  }
+
+  .failed {
     max-width: var(--contact-failed-max);
     margin-top: var(--space-4);
     font-size: var(--type-caption);
@@ -194,7 +209,8 @@ const social = [
     display: none;
   }
 
-  .widget {
+  /* Turnstile fills the widget even when it asks nothing, so the gap waits for a real challenge. */
+  .widget:global([data-interactive]) {
     margin-top: var(--space-10);
   }
 
@@ -232,7 +248,7 @@ const social = [
       border-left: 0;
     }
 
-    .failed {
+    .below {
       position: static;
     }
   }
