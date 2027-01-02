@@ -32,7 +32,8 @@ const figureId = 'guestbook-figure';
     --guestbook-pad-top: clamp(96px, 11vw, 150px);
     --guestbook-pad-bottom: clamp(72px, 8vw, 110px);
     --guestbook-gutter: clamp(20px, 5vw, 56px);
-    --guestbook-gap: clamp(48px, 7vw, 88px);
+    /* Above and below the quote (GuestbookQuote.astro); the review status sits in the lower one. */
+    --guestbook-gap: 88px;
   }
 
   .guestbook {
@@ -46,9 +47,8 @@ const figureId = 'guestbook-figure';
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    gap: var(--guestbook-gap);
     box-sizing: border-box;
     max-width: var(--guestbook-max);
     min-height: var(--guestbook-min-h);
@@ -59,12 +59,9 @@ const figureId = 'guestbook-figure';
   @media (width < 760px) {
     .guestbook {
       --guestbook-min-h: 0;
+      --guestbook-gap: 48px;
       --guestbook-pad-top: 112px;
       --guestbook-pad-bottom: 120px;
-    }
-
-    .inner {
-      justify-content: flex-start;
     }
   }
 </style>
