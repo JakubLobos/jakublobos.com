@@ -37,7 +37,12 @@ async function leaveMark(page: Page, text: string, paint?: string): Promise<void
 
 test.describe('@guestbook display states', () => {
   // Mocked 500s and aborts are logged by the browser as failed resource loads.
-  test.use({ ignoredConsoleErrors: [/Failed to load resource|net::ERR|status of 500/i] });
+  // Firefox words an abort as a CORS request that "did not succeed"; a real CORS block reads otherwise.
+  test.use({
+    ignoredConsoleErrors: [
+      /Failed to load resource|net::ERR|status of 500|CORS request did not succeed/i,
+    ],
+  });
 
   const visitor = (page: Page) => page.locator('last-visitor');
 

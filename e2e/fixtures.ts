@@ -21,6 +21,9 @@ const STUBBED_HOST_SUFFIXES = [
   'challenges.cloudflare.com',
 ];
 
+// Firefox reports a font load cancelled by leaving the page (NS_BINDING_ABORTED) as an error.
+const CANCELLED_FONT = /downloadable font: download failed .*status=2152398850/;
+
 function isStubbedHost(hostname: string): boolean {
   return STUBBED_HOST_SUFFIXES.some(
     (suffix) => hostname === suffix || hostname.endsWith(`.${suffix}`),
@@ -50,7 +53,7 @@ export const test = base.extend<Options>({
       const text = message.text();
       if (
         message.type() === 'error' &&
-        !ignoredConsoleErrors.some((pattern) => pattern.test(text))
+        ![CANCELLED_FONT, ...ignoredConsoleErrors].some((pattern) => pattern.test(text))
       ) {
         problems.push(`console.error: ${text}`);
       }
