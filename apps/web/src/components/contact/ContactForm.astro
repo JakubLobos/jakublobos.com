@@ -54,31 +54,33 @@ const m = contactMessages(locale).form;
     </div>
 
     <div class="row">
-      <div class="actions">
-        <Button type="submit" minWidth="form" data-submit>
-          <span class="state" data-when="idle">
-            {m.submit}
-          </span>
-          <span class="state" data-when="retry" hidden>
-            {m.retry}
-          </span>
-          <span class="state" data-when="sending" hidden>
-            {m.sending}
-          </span>
-          <span class="state" data-when="sent" hidden>
-            <CheckIcon />
-            {m.sent}
-          </span>
-        </Button>
-        <span class="status" aria-live="polite" data-status></span>
-        <button type="button" class="again" data-again hidden>
-          {m.sendAnother}
-        </button>
+      <Button type="submit" minWidth="form" data-submit>
+        <span class="state" data-when="idle">
+          {m.submit}
+        </span>
+        <span class="state" data-when="retry" hidden>
+          {m.retry}
+        </span>
+        <span class="state" data-when="sending" hidden>
+          {m.sending}
+        </span>
+        <span class="state" data-when="sent" hidden>
+          <CheckIcon />
+          {m.sent}
+        </span>
+      </Button>
+      <div class="aside">
+        <div class="outcome">
+          <span class="status" aria-live="polite" data-status></span>
+          <button type="button" class="again" data-again hidden>
+            {m.sendAnother}
+          </button>
+        </div>
+        <p class="notice">
+          {m.notice} <a href={alternatePath(locale, '/privacy')}>{m.privacy}</a>
+        </p>
       </div>
     </div>
-    <p class="notice">
-      {m.notice} <a href={alternatePath(locale, '/privacy')}>{m.privacy}</a>
-    </p>
 
     <p class="nojs">{m.noScript}</p>
   </form>
@@ -92,7 +94,6 @@ const m = contactMessages(locale).form;
   /* Form geometry from the prototype. */
   contact-form {
     --contact-pair-min: 250px;
-    --contact-status-max: 420px;
     display: block;
   }
 
@@ -111,13 +112,40 @@ const m = contactMessages(locale).form;
     align-items: start;
   }
 
+  /* The button comes first for the keyboard and on phones; wider screens put the text on its left. */
   .row {
     display: flex;
-    flex-wrap: wrap-reverse;
+    flex-direction: row-reverse;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-14) var(--space-20);
+    gap: var(--space-20);
     padding-top: var(--space-10);
+  }
+
+  /* The outcome replaces the notice in the same cell, so the button and the page below stay put. */
+  .aside {
+    flex: 1;
+    display: grid;
+    align-items: center;
+    min-width: 0;
+    text-align: end;
+    text-wrap: balance;
+  }
+
+  .outcome,
+  .aside .notice {
+    grid-area: 1 / 1;
+  }
+
+  .outcome {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4) var(--space-16);
+  }
+
+  .aside:has(.status:not(:empty)) .notice {
+    visibility: hidden;
   }
 
   .notice,
@@ -138,31 +166,21 @@ const m = contactMessages(locale).form;
     color: var(--ink-primary);
   }
 
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-14) var(--space-20);
-    margin-inline-start: auto;
-  }
-
-  /* Phones centre the button and the notice, with the guestbook form's spacing. */
+  /* Phones centre the button and the text under it, with the guestbook form's spacing. */
   @media (width < 640px) {
     .row {
-      justify-content: center;
+      flex-direction: column;
+      gap: var(--space-24);
       padding-top: var(--space-16);
     }
 
-    .actions {
-      justify-content: center;
-      margin-inline: auto;
+    .aside {
+      align-items: start;
       text-align: center;
     }
 
-    .notice {
-      margin-top: var(--space-12);
-      text-align: center;
+    .outcome {
+      justify-content: center;
     }
   }
 
@@ -178,7 +196,6 @@ const m = contactMessages(locale).form;
   }
 
   .status {
-    max-width: var(--contact-status-max);
     font-size: var(--type-caption);
     line-height: var(--leading-ui);
     color: var(--ink-body);
