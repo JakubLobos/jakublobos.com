@@ -41,10 +41,10 @@ test.describe('@nav desktop', () => {
     await expect(header.getByRole('button', { name: /theme/i })).toBeVisible();
     await expect(header.getByRole('button', { name: 'Open menu' })).toBeHidden();
     // No home link on the home page; the subpages get one.
-    await expect(header.getByRole('link', { name: 'Jakub Łobos' })).toHaveCount(0);
+    await expect(header.getByRole('link', { name: 'Home', exact: true })).toHaveCount(0);
 
     await page.goto('/privacy');
-    await header.getByRole('link', { name: 'Jakub Łobos' }).click();
+    await header.getByRole('link', { name: 'Home', exact: true }).click();
     await expect(page).toHaveURL('/');
   });
 

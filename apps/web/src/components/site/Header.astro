@@ -17,13 +17,15 @@ interface Props {
 
 const { locale, path } = Astro.props;
 const m = common(locale);
+const n = nav(locale);
 ---
 
 <header data-site-header>
   {path !== '/' && (
     <a class="home" href={navHref(locale, path)} data-home-chip>
       <GlassCard class="home-glass" shape="pill" pad="none" aria-hidden="true" />
-      {m.siteName}
+      <Icon name="arrow-right" size="sm" />
+      {n.home}
     </a>
   )}
   <div class="pill" data-nav-pill>
@@ -38,7 +40,7 @@ const m = common(locale);
     <button
       type="button"
       class="burger chip-button"
-      aria-label={nav(locale).openMenu}
+      aria-label={n.openMenu}
       aria-haspopup="dialog"
       aria-controls="mobile-menu"
       aria-expanded="false"
@@ -79,21 +81,27 @@ const m = common(locale);
     pointer-events: auto;
   }
 
-  /* The padding makes room for the chip; the negative margin keeps the name where it was. */
+  /* Set like the nav links and as tall as the pill. The negative margin puts the arrow, not the
+     chip's edge, on the bar's gutter. */
   .home {
     grid-column: 1;
     justify-self: start;
     position: relative;
-    padding: var(--space-6) var(--space-12);
-    margin-inline: calc(-1 * var(--space-12));
-    font-family: var(--font-display);
-    font-size: var(--type-aside);
-    line-height: var(--leading-aside);
-    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    height: calc(var(--control-icon-size) + 2 * var(--space-6));
+    padding-inline: var(--space-20);
+    margin-inline: calc(-1 * var(--space-20));
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: var(--type-nav);
+    font-weight: var(--weight-medium);
+    color: var(--ink-strong);
   }
 
   .home:hover {
-    color: var(--accent);
+    color: var(--ink-primary);
   }
 
   .home > :global(.home-glass) {
@@ -154,6 +162,7 @@ const m = common(locale);
 
     /* The chip's glass lines up with the right group's instead of hugging the screen edge. */
     .home {
+      padding-inline: var(--space-16);
       margin-inline: 0;
     }
 
@@ -178,6 +187,14 @@ const m = common(locale);
 
     .home {
       transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    .home > :global(.icon) {
+      transition: transform var(--duration-fast) var(--ease-settle);
+    }
+
+    .home:hover > :global(.icon) {
+      transform: translateX(var(--space-2));
     }
   }
 
